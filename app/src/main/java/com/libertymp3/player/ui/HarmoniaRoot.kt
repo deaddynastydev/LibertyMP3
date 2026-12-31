@@ -296,7 +296,8 @@ fun HarmoniaRoot(
                                 .weight(1f)
                                 .fillMaxWidth()
                         ) {
-                            if (externalState.customSource != null) {
+                            if (externalState.customSource != null && externalState.customUseWeb) {
+                                // The site did not expose any audio: show it in the embedded WebView.
                                 CustomSourceScreen(
                                     state = externalState,
                                     favoriteIds = favoriteIds,
@@ -314,6 +315,7 @@ fun HarmoniaRoot(
                                     onShowDisclaimer = viewModel::showExternalDisclaimer,
                                 )
                             } else {
+                                // Built-in sources and adaptive custom sites share the same panel screen.
                                 ExternalSourceScreen(
                                     state = externalState,
                                     favoriteIds = favoriteIds,
@@ -332,6 +334,11 @@ fun HarmoniaRoot(
                                     onToggleFavorite = viewModel::toggleFavorite,
                                     onDownloadClick = viewModel::toggleDownload,
                                     onShowDisclaimer = viewModel::showExternalDisclaimer,
+                                    onDeleteCustom = if (externalState.customSource != null) {
+                                        {
+                                            externalState.customSource?.let { viewModel.removeCustomSource(it.id) }
+                                        }
+                                    } else null,
                                 )
                             }
                         }

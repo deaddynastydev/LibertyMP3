@@ -4,7 +4,7 @@
 
 **语言：** [English](README.md) | [Русский](README.ru.md) | [Português (Brasil)](README.pt-BR.md) | 简体中文
 
-**版本：** 0.3.0
+**版本：** 0.3.1
 
 > **Android 兼容性：** LibertyMP3 支持 **Android 8.0 Oreo（API 26）及以上版本**。
 > 使用 `compileSdk 36` / `targetSdk 36` 构建，并已在 **Android 16（API 36）** 上测试。
@@ -27,7 +27,7 @@
 - **更多第三方来源：Zaycev.net、Hitmo.net 和 Hitmos.fm** — 可在首页「更多音乐来源」卡片中查看各来源的榜单与搜索。首次打开任一第三方来源前，会显示阻断式警告页面：LibertyMP3 与这些网站没有任何关联，**用户需对收听和使用其音乐承担个人责任**。同意状态保存在设备本地；可随时在设置或来源页面顶部的提示条中重新查看警告。
 - **突破 25 首的持续加载** — Zaycev.net、Hitmo.net 和 Hitmos.fm 的栏目、卡片网格和曲目列表会在滚动时自动加载下一页（无限滚动，并提供「加载更多」按钮作为后备）。
 - **外部来源栏目** — 曲风、热门榜单、高评分歌曲、精选歌单、热门专辑、热门歌手和新歌发行；点击卡片可进入可分页加载的曲目列表。
-- **自定义音乐网站** — 通过内置来源右侧的「添加网站」按钮添加任意网站链接。应用会自动查找直接音频链接、`<audio>`/HTML 音频链接以及 RSS/Atom 订阅源；若无法提取，则在内置 WebView 中打开该网站。自定义网站保存在设备本地，可在添加对话框或来源页面中删除，同样适用第三方责任警告。
+- **自适应自定义音乐网站** — 通过内置来源右侧的「添加网站」按钮添加任意网站链接。应用会分析网站一次，并像内置来源一样进行适配：相同的 7 个栏目（曲风、热门榜单、高评分歌曲、精选歌单、热门专辑、热门歌手、新歌发行）、可进入曲目列表的卡片、搜索、分页与无限滚动。它支持 HTML 曲目列表、`<audio>`/直接链接、JSON-LD（MusicRecording / MusicAlbum / MusicPlaylist）、内嵌 JSON（Next.js/RSC、`data-*` 属性）、RSS/Atom 订阅源与播客订阅源；当网站没有曲风/歌手导航时，应用仍会自动按曲风、歌手和专辑分组。若找不到可播放的音频，则在内置 WebView 中打开该网站。自定义网站保存在设备本地，可在添加对话框或来源页面中删除；播放时使用浏览器请求头，因此支持防盗链网站。同样适用第三方责任警告。
 - **电台** — 由 radio-vibe.com 提供支持的独立「电台」标签页：热门、评分榜、曲风和国家/地区、电台搜索以及电台列表无限加载；MP3 与 HLS（`.m3u8`）流可在后台播放器中播放（内置轻量 HLS 模块）。
 - **6 套主题** — 跟随设备（跟随系统深浅色模式与壁纸取色，Android 12+ Material You）、浅色、深色、柔和奶油、蔚蓝晴空、深蓝太空。
 - **4 种语言** — English、Русский、Português、简体中文，以及「跟随系统」。可在设置中切换语言，并接入 Android 13+ 的系统按应用语言设置。
@@ -52,17 +52,22 @@
 | ![俄语电台](screenshots/30_radio_russian.png) | ![自定义网站警告](screenshots/31_warning_custom_site.png) |
 | ![Hitmos.fm 榜单](screenshots/32_hitmos_top_charts.png) | ![Hitmo.net 专辑](screenshots/33_hitmo_albums.png) |
 | ![俄语首页](screenshots/34_home_russian.png) | ![首页](screenshots/35_home_english.png) |
+| ![首页上的自定义网站](screenshots/36_home_custom_sites.png) | ![自定义 Bandcamp 网站](screenshots/37_custom_bandcamp_top.png) |
+| ![Bandcamp 曲风详情](screenshots/38_custom_bandcamp_genre.png) | ![FreeStock 热门榜单](screenshots/39_custom_freestock_top.png) |
+| ![FreeStock 曲风](screenshots/40_custom_freestock_genres.png) | ![FreeStock 歌手](screenshots/41_custom_freestock_artists.png) |
+| ![FreeStock 搜索](screenshots/42_custom_freestock_search.png) | ![自定义 Ambientblog 网站](screenshots/43_custom_ambientblog_top.png) |
+| ![Ambientblog 曲风](screenshots/44_custom_ambientblog_genres.png) | ![WebView 回退](screenshots/45_custom_web_fallback.png) |
 
 更多截图见 [`screenshots/`](screenshots) 文件夹。
 
 ## 安装
 
-1. 打开 [GitHub Releases](https://github.com/deaddynastydev/LibertyMP3/releases/latest)，下载 `LibertyMP3-v0.3.0.apk`。
+1. 打开 [GitHub Releases](https://github.com/deaddynastydev/LibertyMP3/releases/latest)，下载 `LibertyMP3-v0.3.1.apk`。
 2. 在设备上允许「安装未知来源应用」，然后安装 APK。
 3. 或通过 ADB 安装：
 
 ```bash
-adb install -r LibertyMP3-v0.3.0.apk
+adb install -r LibertyMP3-v0.3.1.apk
 ```
 
 最低要求：**Android 8.0（API 26）**，流媒体播放与下载需要网络连接。
@@ -91,7 +96,7 @@ adb install -r LibertyMP3-v0.3.0.apk
 - **Hitmo.net** — `music.hitmo.net` 的公开页面（Top 100、搜索、曲风、精选歌单、专辑、歌手以及首页「Новинки музыки」歌单）；音频地址为 `p1.hitmo.net` 的直接 MP3 链接。
 - **Hitmos.fm** — `i.hitmos.fm` 的公开页面（重定向到 `rus.hitmos.fm`：热门榜单、高评分歌曲、新歌发行、曲风、歌单、专辑、歌手、搜索）；音频地址为 `pl1/pl2.hitmos.fm` 的直接 MP3 链接。
 - **栏目与持续加载：** 每个来源均提供曲风、热门榜单、高评分歌曲、精选歌单、热门专辑、热门歌手和新歌发行栏目（缺失的栏目会回退到最接近的分类）。卡片网格可进入曲目列表；列表与网格在滚动时会自动加载下一页（同时提供「加载更多」按钮），不再停留在 25 首。
-- **自定义网站：** 用户添加的链接显示在内置来源右侧，可在「添加音乐网站」对话框（或来源页面）中添加和删除。`CustomSiteParser` 会提取直接音频链接、`<audio>`/HTML 音频链接和 RSS/Atom 订阅源；若无法提取，则在内置 WebView 中打开该网站。直播 `.m3u8` 链接会直接作为 HLS 播放。
+- **自定义网站：** 用户添加的链接显示在内置来源右侧，并与内置来源一样拥有相同的 7 个栏目、卡片、搜索与分页。仓库会对网站进行一次抓取：从导航中发现曲风、歌手、专辑、歌单、榜单和新歌等分区，读取 HTML 曲目列表、`<audio>`/直接链接、JSON-LD、内嵌 JSON（Next.js/RSC、`data-*` 属性中的 JSON）、RSS/Atom 与播客订阅源，并在没有导航时根据曲目元数据自动按曲风、歌手和专辑分组。卡片页面按需加载并支持分页；若完全无法提取音频，则在内置 WebView 中打开网站。可在「添加音乐网站」对话框和来源页面中添加或删除自定义网站。播放器和下载器会发送浏览器 User-Agent 与同源 Referer，因此支持防盗链网站。
 - **电台：** 独立的**电台**标签页使用 `radio-vibe.com` 的公开页面（热门、评分榜、曲风、国家/地区、搜索以及分页电台列表）。电台以后台流形式播放，支持 MP3/HTTP(S) 与 HLS `.m3u8`（引入 `media3-exoplayer-hls`，并允许旧式 HTTP 流的明文传输）。
 - 这些来源的曲目与普通曲目一样可以播放、收藏和离线下载。
 - **警告页面：** 首次打开任一第三方来源（内置或自定义）前，应用会显示阻断式警告页面，说明 LibertyMP3 与这些网站没有任何关联，仅播放和下载它们公开提供的音频，并且**收听或使用这些资源中的音乐即表示用户对遵守版权法、许可协议及这些网站的规定承担个人责任**。用户必须点击「我理解并承担个人责任」才能继续；点击「取消」则保持关闭。同意状态保存在本地（`external_disclaimer_accepted`），可在设置 →「关于第三方来源的免责声明」或每个来源页面顶部的提示条中重新查看。
@@ -110,7 +115,7 @@ adb install -r LibertyMP3-v0.3.0.apk
 
 - Kotlin、Jetpack Compose（BOM 2026.05.01，Material 3 1.4.0）、AGP 9.0.1（内置 Kotlin）、Compose 编译器插件 2.4.10、Gradle 9.1.0
 - Media3 ExoPlayer / MediaSession / HLS (`media3-exoplayer-hls`) 1.11.2
-- OkHttp 4.12、Gson 2.11、Coil 2.7
+- OkHttp 4.12、Gson 2.11、Coil 2.7, Jsoup 1.18.3
 - `compileSdk = 36`、`targetSdk = 36`、`minSdk = 26`
 
 ## 项目结构
@@ -132,8 +137,10 @@ app/src/main/java/com/libertymp3/player/
 │   ├── SettingsStore.kt        主题与应用内语言管理
 │   ├── ExternalSources.kt      内置来源、栏目、卡片与自定义网站模型
 │   ├── ExternalParsers.kt      Zaycev JSON 与 Hitmo/Hitmos HTML/RSC 解析、分页
-│   ├── ExternalMusicRepository.kt 内置来源与自定义网站的分页加载
-│   ├── CustomSiteParser.kt     自定义网站的直接音频/HTML/RSS 提取
+│   ├── ExternalMusicRepository.kt 内置来源的分页加载
+│   ├── CustomSiteModels.kt     自适应自定义网站爬虫的数据模型
+│   ├── CustomSiteParser.kt     通用 HTML / JSON-LD / 内嵌 JSON / RSS / 播客解析器
+│   ├── CustomSiteRepository.kt 自适应爬虫：栏目、详情、搜索、分页
 │   ├── CustomSourceStore.kt    已保存的自定义网站（SharedPreferences）
 │   ├── RadioParsers.kt         radio-vibe.com 电台、曲风与国家解析
 │   └── RadioRepository.kt      电台：热门、曲风、国家、评分、搜索
@@ -154,13 +161,22 @@ screenshots/                    应用截图
 
 Debug APK：`app/build/outputs/apk/debug/app-debug.apk`。
 
-单元测试（25 项）：archive.org 解析、MP3/Ogg/FLAC 选择与私有文件过滤、URL 编码、分享链接往返、6 项推荐引擎测试（冷启动、艺人/专辑加权、下载优于收藏、多样性上限、历史信号、排除已知曲目）、5 项 Zaycev / Hitmo / Hitmos 解析测试，以及 6 项 Zaycev 歌单/歌手、Hitmo/Hitmos 卡片、分页上限、radio-vibe.com 解析和自定义网站提取测试。
+单元测试（31 项）：archive.org 解析、MP3/Ogg/FLAC 选择与私有文件过滤、URL 编码、分享链接往返、6 项推荐引擎测试（冷启动、艺人/专辑加权、下载优于收藏、多样性上限、历史信号、排除已知曲目）、5 项 Zaycev / Hitmo / Hitmos 解析测试、6 项歌单/歌手、卡片、分页上限、radio-vibe.com 解析和自定义网站提取测试，以及 6 项自适应自定义网站解析测试（HTML 容器、iTunes 订阅源、JSON-LD + data-tralbum、转义 RSC JSON、JSON API、URL 分类、分页样式与时长）。
 
 ## 隐私与权限
 
 - 无账号、无统计、无广告；所有个性化均在本地完成。
 - 权限：`INTERNET`、`ACCESS_NETWORK_STATE`（流媒体/下载）、`WAKE_LOCK` + `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_MEDIA_PLAYBACK`（后台播放）、`POST_NOTIFICATIONS`（Android 13+ 媒体通知）。仅允许明文 HTTP 流量，以便播放旧式网络电台流。
 - 网络请求会访问 archive.org（音乐、元数据、封面）、您打开的第三方来源（zaycev.net、music.hitmo.net、rus.hitmos.fm、radio-vibe.com）、您添加的网站、GitHub Pages（分享落地页）以及 github.com（仅在您打开 GitHub 链接或未安装应用时打开分享链接）。
+
+## 版本 0.3.1
+
+- **自适应自定义网站：** 用户添加的网站现在与内置来源一样工作——相同的 7 个栏目（曲风、热门榜单、高评分歌曲、精选歌单、热门专辑、热门歌手、新歌发行）、可进入曲目列表的卡片、搜索、分页与无限滚动。
+- **通用网站爬虫：** 从网站导航中发现曲风、歌手、专辑、歌单、榜单和新歌等分区；解析 HTML 曲目列表、`<audio>`/直接链接、JSON-LD、内嵌 JSON（Next.js/RSC、`data-*` 属性）、RSS/Atom 与播客订阅源；当网站没有现成导航时，会根据曲目元数据自动按曲风、歌手和专辑分组。
+- **保留 WebView 回退：** 对于无法提取音频的网站，仍在内置 WebView 中打开；自定义网站依旧保存在设备本地，可在添加对话框或来源页面中删除。
+- **支持防盗链网站播放：** 播放器和下载器会为自定义网站音频发送浏览器 User-Agent 和同源 Referer。
+- 新增 Jsoup 1.18.3 用于 HTML 解析；新增 6 项自定义网站解析单元测试（共 31 项）；新界面文字已翻译为英语、俄语、葡萄牙语和中文。
+
 
 ## 版本 0.3.0
 

@@ -231,4 +231,8 @@
     <plurals name="items_count">
         <item quantity="other">%d 项</item>
     </plurals>
+    <!-- v0.3.1: adaptive custom sites -->
+    <string name="custom_search_hint">在 %1$s 中搜索…</string>
+    <string name="custom_all_tracks">全部曲目</string>
+    <string name="custom_site_analyzing">正在分析网站…</string>
 </resources>

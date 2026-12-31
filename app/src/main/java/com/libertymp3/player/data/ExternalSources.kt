@@ -64,6 +64,8 @@ data class ExternalCard(
     val imageUrl: String? = null,
     val targetRef: String,
     val kind: ExternalCardKind,
+    /** Optional number of tracks behind the card (shown as a localized "N tracks" hint). */
+    val count: Int? = null,
 )
 
 data class ExternalPage(

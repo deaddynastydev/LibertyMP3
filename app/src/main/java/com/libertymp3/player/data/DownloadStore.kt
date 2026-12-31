@@ -106,12 +106,26 @@ class DownloadStore(
         val part = File(baseDir, "$fileName.part")
 
         try {
+            val isCustomSite = track.identifier.startsWith("custom_")
+            val userAgent = if (isCustomSite) {
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            } else {
+                "LibertyMP3/0.3.1 (Android; offline cache)"
+            }
             val requestBuilder = Request.Builder()
                 .url(track.streamUrl)
-                .header("User-Agent", "LibertyMP3/0.2.0 (Android; offline cache)")
+                .header("User-Agent", userAgent)
                 .header("Accept-Language", "ru-RU,ru;q=0.9,en;q=0.8")
             if (track.source == ExternalSource.ZAYCEV.displayName) {
                 requestBuilder.header("Referer", "https://zaycev.net/")
+            } else if (isCustomSite) {
+                // Hotlink-protected custom sites expect a same-origin Referer for their audio files.
+                val referer = runCatching {
+                    val uri = java.net.URI(track.pageUrl)
+                    val host = uri.host
+                    if (!host.isNullOrBlank()) "${uri.scheme ?: "https"}://$host/" else null
+                }.getOrNull()
+                if (referer != null) requestBuilder.header("Referer", referer)
             }
             val request = requestBuilder.build()
             client.newCall(request).execute().use { response ->

@@ -20,7 +20,9 @@ import com.libertymp3.player.data.ArchiveRepository
 import com.libertymp3.player.data.DownloadState
 import com.libertymp3.player.data.DownloadStore
 import com.libertymp3.player.data.CustomSource
+import com.libertymp3.player.data.CustomSiteRepository
 import com.libertymp3.player.data.CustomSourceStore
+import com.libertymp3.player.data.CustomWebFallbackException
 import com.libertymp3.player.data.DownloadedTrack
 import com.libertymp3.player.data.ExternalCard
 import com.libertymp3.player.data.ExternalMusicRepository
@@ -146,6 +148,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val downloadStore: DownloadStore = container.downloadStore
     private val historyStore: ListeningHistoryStore = container.historyStore
     private val externalRepository: ExternalMusicRepository = container.externalMusicRepository
+    private val customSiteRepository: CustomSiteRepository = container.customSiteRepository
     private val radioRepository: RadioRepository = container.radioRepository
     private val customSourceStore: CustomSourceStore = container.customSourceStore
 
@@ -535,7 +538,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun removeCustomSource(id: String) {
         customSourceStore.remove(id)
-        if (_external.value.customSource?.id == id) {
+        val current = _external.value.customSource
+        if (current?.id == id) {
+            customSiteRepository.invalidate(current)
             closeExternalSource()
         }
     }
@@ -581,45 +586,69 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun selectExternalPanel(panel: ExternalPanel) {
         val state = _external.value
-        val source = state.source ?: return
+        val source = state.source
+        val custom = state.customSource
+        if (source == null && custom == null) return
         externalSearchJob?.cancel()
-        _external.value = ExternalUiState(
-            source = source,
-            panel = panel,
-            isLoading = true,
-        )
+        _external.value = if (custom != null) {
+            ExternalUiState(customSource = custom, panel = panel, isLoading = true)
+        } else {
+            ExternalUiState(source = source, panel = panel, isLoading = true)
+        }
         loadExternalPage(page = 1, append = false)
     }
 
     fun openExternalCard(card: ExternalCard) {
         val state = _external.value
-        val source = state.source ?: return
+        val source = state.source
+        val custom = state.customSource
+        if (source == null && custom == null) return
         externalSearchJob?.cancel()
-        _external.value = ExternalUiState(
-            source = source,
-            panel = state.panel,
-            detailRef = card.targetRef,
-            detailTitle = card.title,
-            isLoading = true,
-        )
+        _external.value = if (custom != null) {
+            ExternalUiState(
+                customSource = custom,
+                panel = state.panel,
+                detailRef = card.targetRef,
+                detailTitle = card.title,
+                isLoading = true,
+            )
+        } else {
+            ExternalUiState(
+                source = source,
+                panel = state.panel,
+                detailRef = card.targetRef,
+                detailTitle = card.title,
+                isLoading = true,
+            )
+        }
         loadExternalPage(page = 1, append = false)
     }
 
     fun externalBackToPanel() {
         val state = _external.value
-        val source = state.source ?: return
+        val source = state.source
+        val custom = state.customSource
+        if (source == null && custom == null) return
         externalSearchJob?.cancel()
-        _external.value = ExternalUiState(
-            source = source,
-            panel = state.panel ?: source.defaultPanel,
-            isLoading = true,
-        )
+        _external.value = if (custom != null) {
+            ExternalUiState(
+                customSource = custom,
+                panel = state.panel ?: ExternalPanel.TOP_CHARTS,
+                isLoading = true,
+            )
+        } else {
+            ExternalUiState(
+                source = source,
+                panel = state.panel ?: source!!.defaultPanel,
+                isLoading = true,
+            )
+        }
         loadExternalPage(page = 1, append = false)
     }
 
     fun onExternalQueryChange(query: String) {
         val state = _external.value
-        val source = state.source ?: return
+        if (state.source == null && state.customSource == null) return
         _external.update { it.copy(query = query) }
         externalSearchJob?.cancel()
         val trimmed = query.trim()
@@ -630,56 +659,83 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (trimmed.length < 2) return
         externalSearchJob = viewModelScope.launch {
             delay(650)
-            startExternalSearch(source, trimmed)
+            startExternalSearch(trimmed)
         }
     }
 
     fun submitExternalSearch() {
         val state = _external.value
-        val source = state.source ?: return
+        if (state.source == null && state.customSource == null) return
         externalSearchJob?.cancel()
         val query = state.query.trim()
         if (query.isEmpty()) {
             externalBackToPanel()
             return
         }
-        startExternalSearch(source, query)
+        startExternalSearch(query)
     }
 
-    private fun startExternalSearch(source: ExternalSource, query: String) {
+    private fun startExternalSearch(query: String) {
         externalJob?.cancel()
-        _external.value = ExternalUiState(
-            source = source,
-            panel = _external.value.panel,
-            activeQuery = query,
-            query = query,
-            isLoading = true,
-        )
+        val state = _external.value
+        val custom = state.customSource
+        _external.value = if (custom != null) {
+            ExternalUiState(
+                customSource = custom,
+                panel = state.panel,
+                activeQuery = query,
+                query = query,
+                isLoading = true,
+            )
+        } else {
+            ExternalUiState(
+                source = state.source,
+                panel = state.panel,
+                activeQuery = query,
+                query = query,
+                isLoading = true,
+            )
+        }
         loadExternalPage(page = 1, append = false)
     }
 
     fun refreshExternal() {
         val state = _external.value
         when {
-            state.customSource != null -> openCustomSource(state.customSource, force = true)
+            state.customSource != null -> {
+                val custom = state.customSource
+                customSiteRepository.invalidate(custom)
+                if (state.customUseWeb) {
+                    openCustomSource(custom, force = true)
+                } else {
+                    externalJob?.cancel()
+                    _external.update { it.copy(isLoading = true, isLoadingMore = false, error = null) }
+                    loadExternalPage(page = 1, append = false)
+                }
+            }
+
             state.source != null -> loadExternalPage(page = 1, append = false)
         }
     }
 
     fun loadMoreExternal() {
         val state = _external.value
-        if (state.source == null || state.isLoading || state.isLoadingMore || !state.hasMore) return
+        if ((state.source == null && state.customSource == null) || state.customUseWeb) return
+        if (state.isLoading || state.isLoadingMore || !state.hasMore) return
         _external.update { it.copy(isLoadingMore = true) }
         loadExternalPage(page = state.nextPage, append = true)
     }
 
     private fun loadExternalPage(page: Int, append: Boolean) {
         val snapshot = _external.value
-        val source = snapshot.source ?: return
+        val source = snapshot.source
+        val custom = snapshot.customSource
+        if (source == null && custom == null) return
+        val defaultPanel = source?.defaultPanel ?: ExternalPanel.TOP_CHARTS
         val request = when {
             snapshot.activeQuery != null -> ExternalRequest.Search(snapshot.activeQuery)
             snapshot.detailRef != null -> ExternalRequest.Detail(snapshot.detailRef)
-            else -> ExternalRequest.Panel(snapshot.panel ?: source.defaultPanel)
+            else -> ExternalRequest.Panel(snapshot.panel ?: defaultPanel)
         }
         externalJob?.cancel()
         if (!append) {
@@ -687,14 +743,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         externalJob = viewModelScope.launch {
             try {
-                val result: ExternalPage = when (request) {
-                    is ExternalRequest.Search -> externalRepository.search(source, request.query, page)
-                    is ExternalRequest.Detail -> externalRepository.loadDetail(source, request.ref, page)
-                    is ExternalRequest.Panel -> externalRepository.loadPanel(source, request.panel, page)
+                val result: ExternalPage = if (custom != null) {
+                    when (request) {
+                        is ExternalRequest.Search -> customSiteRepository.search(custom, request.query, page)
+                        is ExternalRequest.Detail -> customSiteRepository.loadDetail(custom, request.ref, page)
+                        is ExternalRequest.Panel -> customSiteRepository.loadPanel(custom, request.panel, page)
+                    }
+                } else {
+                    val src = source!!
+                    when (request) {
+                        is ExternalRequest.Search -> externalRepository.search(src, request.query, page)
+                        is ExternalRequest.Detail -> externalRepository.loadDetail(src, request.ref, page)
+                        is ExternalRequest.Panel -> externalRepository.loadPanel(src, request.panel, page)
+                    }
                 }
                 TrackRegistry.register(result.tracks)
                 _external.update { state ->
-                    if (state.source != source) return@update state
+                    val same = if (custom != null) state.customSource?.id == custom.id else state.source == source
+                    if (!same) return@update state
                     val tracks = if (append) {
                         (state.tracks + result.tracks).distinctBy { it.id }
                     } else {
@@ -713,14 +779,31 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         error = null,
                         hasMore = result.hasMore,
                         nextPage = result.nextPage,
+                        customUseWeb = false,
                     )
+                }
+            } catch (e: CustomWebFallbackException) {
+                _external.update { state ->
+                    if (custom != null && state.customSource?.id == custom.id) {
+                        state.copy(
+                            customUseWeb = true,
+                            customFinalUrl = e.finalUrl,
+                            tracks = emptyList(),
+                            cards = emptyList(),
+                            isLoading = false,
+                            isLoadingMore = false,
+                            error = null,
+                            hasMore = false,
+                        )
+                    } else state
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.w("LibertyMP3", "External source ${source.key} failed: ${e.javaClass.name}: ${e.message}", e)
+                Log.w("LibertyMP3", "External source ${custom?.name ?: source?.key} failed: ${e.javaClass.name}: ${e.message}", e)
                 _external.update { state ->
-                    if (state.source != source) {
+                    val same = if (custom != null) state.customSource?.id == custom.id else state.source == source
+                    if (!same) {
                         state
                     } else {
                         state.copy(
@@ -737,45 +820,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private fun openCustomSource(source: CustomSource, force: Boolean = false) {
         val current = _external.value
         if (!force && current.customSource?.id == source.id && !current.isLoading &&
-            (current.tracks.isNotEmpty() || current.customUseWeb)
+            (current.tracks.isNotEmpty() || current.cards.isNotEmpty() || current.customUseWeb)
         ) {
             return
         }
         externalJob?.cancel()
         externalSearchJob?.cancel()
         customJob?.cancel()
-        _external.value = ExternalUiState(customSource = source, isLoading = true)
-        customJob = viewModelScope.launch {
-            try {
-                val result = externalRepository.loadCustomSource(source)
-                TrackRegistry.register(result.tracks)
-                _external.update { state ->
-                    if (state.customSource?.id != source.id) {
-                        state
-                    } else {
-                        state.copy(
-                            tracks = result.tracks,
-                            customUseWeb = result.useWeb,
-                            customFinalUrl = result.finalUrl,
-                            isLoading = false,
-                            error = null,
-                            hasMore = false,
-                        )
-                    }
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.w("LibertyMP3", "Custom source ${source.name} failed: ${e.javaClass.name}: ${e.message}", e)
-                _external.update { state ->
-                    if (state.customSource?.id != source.id) {
-                        state
-                    } else {
-                        state.copy(isLoading = false, error = e.message ?: "error")
-                    }
-                }
-            }
-        }
+        _external.value = ExternalUiState(
+            customSource = source,
+            panel = ExternalPanel.TOP_CHARTS,
+            isLoading = true,
+        )
+        loadExternalPage(page = 1, append = false)
     }
 
     private sealed interface ExternalRequest {

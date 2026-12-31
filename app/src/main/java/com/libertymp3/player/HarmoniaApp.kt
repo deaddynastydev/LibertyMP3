@@ -5,6 +5,7 @@ import android.content.Context
 import com.google.gson.Gson
 import com.libertymp3.player.data.ArchiveApi
 import com.libertymp3.player.data.ArchiveRepository
+import com.libertymp3.player.data.CustomSiteRepository
 import com.libertymp3.player.data.CustomSourceStore
 import com.libertymp3.player.data.DownloadStore
 import com.libertymp3.player.data.ExternalMusicRepository
@@ -38,7 +39,7 @@ class AppContainer(context: Context) {
         .cache(Cache(File(appContext.cacheDir, "archive_http_cache"), 24L * 1024 * 1024))
         .addInterceptor { chain ->
             val request = chain.request().newBuilder()
-                .header("User-Agent", "LibertyMP3/0.2.0 (Android; free music player)")
+                .header("User-Agent", "LibertyMP3/0.3.1 (Android; free music player)")
                 .build()
             chain.proceed(request)
         }
@@ -50,7 +51,7 @@ class AppContainer(context: Context) {
         .followRedirects(true)
         .addInterceptor { chain ->
             val request = chain.request().newBuilder()
-                .header("User-Agent", "LibertyMP3/0.2.0 (Android; offline cache)")
+                .header("User-Agent", "LibertyMP3/0.3.1 (Android; offline cache)")
                 .build()
             chain.proceed(request)
         }
@@ -66,6 +67,7 @@ class AppContainer(context: Context) {
 
     val archiveRepository: ArchiveRepository = ArchiveRepository(ArchiveApi(httpClient))
     val externalMusicRepository: ExternalMusicRepository = ExternalMusicRepository(externalClient)
+    val customSiteRepository: CustomSiteRepository = CustomSiteRepository(externalClient)
     val radioRepository: RadioRepository = RadioRepository(externalClient)
     val customSourceStore: CustomSourceStore = CustomSourceStore(appContext, gson)
     val settingsStore: SettingsStore = SettingsStore(appContext)

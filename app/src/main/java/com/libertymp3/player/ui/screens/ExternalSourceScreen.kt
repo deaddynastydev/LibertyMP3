@@ -30,10 +30,14 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.WarningAmber
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -48,7 +52,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -101,17 +107,22 @@ fun ExternalSourceScreen(
     onDownloadClick: (Track) -> Unit,
     onShowDisclaimer: () -> Unit,
     modifier: Modifier = Modifier,
+    onDeleteCustom: (() -> Unit)? = null,
 ) {
-    val source = state.source ?: return
+    val source = state.source
+    val custom = state.customSource
+    if (source == null && custom == null) return
     val colors = MaterialTheme.colorScheme
     val style = LocalHarmoniaStyle.current
     val focusManager = LocalFocusManager.current
-    val panel = state.panel ?: source.defaultPanel
+    val panel = state.panel ?: source?.defaultPanel ?: ExternalPanel.TOP_CHARTS
+    val sourceName = custom?.name ?: source!!.displayName
+    var confirmDelete by remember { mutableStateOf(false) }
 
     val listState = rememberLazyListState()
     val gridState = rememberLazyGridState()
 
-    LaunchedEffect(state.panel, state.detailRef, state.activeQuery, state.source) {
+    LaunchedEffect(state.panel, state.detailRef, state.activeQuery, state.source, state.customSource) {
         runCatching { listState.scrollToItem(0) }
         runCatching { gridState.scrollToItem(0) }
     }
@@ -154,12 +165,14 @@ fun ExternalSourceScreen(
             Spacer(Modifier.width(4.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(source.labelRes),
+                    text = custom?.name ?: stringResource(source!!.labelRes),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = stringResource(source.descriptionRes),
+                    text = custom?.url ?: stringResource(source!!.descriptionRes),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
                     maxLines = 1,
@@ -173,6 +186,15 @@ fun ExternalSourceScreen(
                     Icon(
                         imageVector = Icons.Rounded.Refresh,
                         contentDescription = stringResource(R.string.external_refresh),
+                    )
+                }
+            }
+            if (custom != null && onDeleteCustom != null) {
+                IconButton(onClick = { confirmDelete = true }) {
+                    Icon(
+                        imageVector = Icons.Rounded.Delete,
+                        contentDescription = stringResource(R.string.custom_source_delete),
+                        tint = colors.error,
                     )
                 }
             }
@@ -208,7 +230,15 @@ fun ExternalSourceScreen(
             value = state.query,
             onValueChange = onQueryChange,
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text(stringResource(R.string.external_search_hint, source.displayName)) },
+            placeholder = {
+                Text(
+                    if (custom != null) {
+                        stringResource(R.string.custom_search_hint, custom.name)
+                    } else {
+                        stringResource(R.string.external_search_hint, sourceName)
+                    }
+                )
+            },
             leadingIcon = {
                 Icon(Icons.Rounded.Search, contentDescription = null)
             },
@@ -277,9 +307,9 @@ fun ExternalSourceScreen(
                 Spacer(Modifier.width(6.dp))
             }
             val title = when {
-                state.activeQuery != null -> stringResource(R.string.external_search_results_title, source.displayName)
+                state.activeQuery != null -> stringResource(R.string.external_search_results_title, sourceName)
                 state.detailTitle != null -> state.detailTitle
-                else -> stringResource(R.string.external_panel_title, stringResource(panel.labelRes), source.displayName)
+                else -> stringResource(R.string.external_panel_title, stringResource(panel.labelRes), sourceName)
             }
             Text(
                 text = title,
@@ -310,7 +340,11 @@ fun ExternalSourceScreen(
                         .weight(1f),
                     contentAlignment = Alignment.Center,
                 ) {
-                    LoadingState(text = stringResource(R.string.external_loading))
+                    LoadingState(
+                        text = stringResource(
+                            if (custom != null) R.string.custom_site_analyzing else R.string.external_loading
+                        )
+                    )
                 }
             }
 
@@ -405,6 +439,30 @@ fun ExternalSourceScreen(
             }
         }
     }
+
+    if (confirmDelete && custom != null) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.custom_source_delete_title)) },
+            text = { Text(stringResource(R.string.custom_source_delete_text, custom.name)) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        confirmDelete = false
+                        onDeleteCustom?.invoke()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = colors.error, contentColor = colors.onError),
+                ) {
+                    Text(stringResource(R.string.custom_source_delete))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) {
+                    Text(stringResource(R.string.warning_decline))
+                }
+            },
+        )
+    }
 }
 
 @Composable
@@ -482,19 +540,29 @@ private fun ExternalCardTile(
                     )
                 }
             }
+            val displayTitle = if (card.targetRef == "filter:all") {
+                stringResource(R.string.custom_all_tracks)
+            } else {
+                card.title
+            }
+            val countLabel = card.count?.let { pluralStringResource(R.plurals.tracks_count, it, it) }
+            val subtitleLine = listOfNotNull(
+                card.subtitle?.takeIf { it.isNotBlank() },
+                countLabel,
+            ).joinToString(" · ").takeIf { it.isNotBlank() }
             Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
                 Text(
-                    text = card.title,
+                    text = displayTitle,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 2,
                     minLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (!card.subtitle.isNullOrBlank()) {
+                if (subtitleLine != null) {
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        text = card.subtitle,
+                        text = subtitleLine,
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.onSurfaceVariant,
                         maxLines = 1,

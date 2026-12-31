@@ -236,4 +236,8 @@
         <item quantity="one">%d item</item>
         <item quantity="other">%d itens</item>
     </plurals>
+    <!-- v0.3.1: adaptive custom sites -->
+    <string name="custom_search_hint">Buscar em %1$s…</string>
+    <string name="custom_all_tracks">Todas as faixas</string>
+    <string name="custom_site_analyzing">Analisando site…</string>
 </resources>

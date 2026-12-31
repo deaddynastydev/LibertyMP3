@@ -246,4 +246,8 @@
         <item quantity="many">%d элементов</item>
         <item quantity="other">%d элемента</item>
     </plurals>
+    <!-- v0.3.1: adaptive custom sites -->
+    <string name="custom_search_hint">Поиск на %1$s…</string>
+    <string name="custom_all_tracks">Все треки</string>
+    <string name="custom_site_analyzing">Анализ сайта…</string>
 </resources>
