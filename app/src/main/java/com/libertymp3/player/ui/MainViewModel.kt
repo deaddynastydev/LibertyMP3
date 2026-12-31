@@ -42,8 +42,14 @@ import com.libertymp3.player.data.ShareLinks
 import com.libertymp3.player.data.ThemeMode
 import com.libertymp3.player.data.Track
 import com.libertymp3.player.data.TrackRegistry
+import com.libertymp3.player.data.UpdateCheckResult
+import com.libertymp3.player.data.UpdateDownloadResult
+import com.libertymp3.player.data.UpdateError
+import com.libertymp3.player.data.UpdateReleaseInfo
+import com.libertymp3.player.data.UpdateRepository
 import com.libertymp3.player.playback.PlaybackService
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,6 +59,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class HomeUiState(
     val categoryId: String = FeedCatalog.defaultCategory.id,
@@ -139,6 +146,30 @@ data class RadioUiState(
     val hasLoaded: Boolean = false,
 )
 
+enum class UpdatePhase {
+    IDLE,
+    CHECKING,
+    UP_TO_DATE,
+    AVAILABLE,
+    DOWNLOADING,
+    READY,
+    NEEDS_PERMISSION,
+    ERROR,
+}
+
+data class UpdateUiState(
+    val dialogVisible: Boolean = false,
+    val phase: UpdatePhase = UpdatePhase.IDLE,
+    val available: UpdateReleaseInfo? = null,
+    val progressPercent: Int? = null,
+    val downloadedBytes: Long = 0L,
+    val totalBytes: Long = 0L,
+    val apkPath: String? = null,
+    val error: UpdateError? = null,
+    val manual: Boolean = false,
+    val fromDownload: Boolean = false,
+)
+
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val container = (application as HarmoniaApp).container
@@ -151,6 +182,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val customSiteRepository: CustomSiteRepository = container.customSiteRepository
     private val radioRepository: RadioRepository = container.radioRepository
     private val customSourceStore: CustomSourceStore = container.customSourceStore
+    private val updateRepository: UpdateRepository = container.updateRepository
 
     val theme: StateFlow<ThemeMode> = settingsStore.theme
     val favorites: StateFlow<List<Track>> = favoritesStore.favorites
@@ -186,6 +218,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _radio = MutableStateFlow(RadioUiState())
     val radio: StateFlow<RadioUiState> = _radio.asStateFlow()
 
+    private val _update = MutableStateFlow(UpdateUiState())
+    val update: StateFlow<UpdateUiState> = _update.asStateFlow()
+
     private val app = application
     private var controller: MediaController? = null
     private val controllerFuture = MediaController.Builder(
@@ -203,6 +238,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var customJob: Job? = null
     private var radioJob: Job? = null
     private var radioSearchJob: Job? = null
+    private var updateJob: Job? = null
     private var recommendationPool: List<Track>? = null
     private var lastRecordedTrackId: String? = null
 
@@ -283,6 +319,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
 
         loadFeedPage(FeedCatalog.defaultCategory, page = 1, append = false)
+        checkForUpdates(manual = false)
     }
 
     // ---------------------------------------------------------------------
@@ -1034,6 +1071,323 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // ---------------------------------------------------------------------
+    // App updates (GitHub releases)
+    // ---------------------------------------------------------------------
+
+    fun checkForUpdates(manual: Boolean = true) {
+        val current = _update.value
+        if (updateJob?.isActive == true) {
+            if (current.phase == UpdatePhase.CHECKING) {
+                if (manual) _update.update { it.copy(dialogVisible = true, manual = true) }
+            } else if (manual) {
+                _update.update { it.copy(dialogVisible = true) }
+            }
+            return
+        }
+        if (!manual &&
+            current.phase != UpdatePhase.IDLE &&
+            current.phase != UpdatePhase.AVAILABLE &&
+            current.phase != UpdatePhase.ERROR
+        ) {
+            return
+        }
+        if (manual && (current.phase == UpdatePhase.DOWNLOADING ||
+                current.phase == UpdatePhase.READY ||
+                current.phase == UpdatePhase.NEEDS_PERMISSION)
+        ) {
+            _update.update { it.copy(dialogVisible = true) }
+            return
+        }
+
+        updateJob?.cancel()
+        _update.update {
+            if (manual) {
+                it.copy(
+                    dialogVisible = true,
+                    phase = UpdatePhase.CHECKING,
+                    error = null,
+                    fromDownload = false,
+                    manual = true,
+                )
+            } else {
+                it.copy(
+                    phase = UpdatePhase.CHECKING,
+                    error = null,
+                    fromDownload = false,
+                    manual = false,
+                )
+            }
+        }
+        updateJob = viewModelScope.launch {
+            val result = try {
+                withContext(Dispatchers.IO) { updateRepository.checkLatest() }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                UpdateCheckResult.Failure(UpdateError.UNKNOWN)
+            }
+            val treatAsManual = manual || _update.value.manual
+            when (result) {
+                is UpdateCheckResult.Available -> {
+                    val dismissed = settingsStore.dismissedUpdateVersion.value
+                    val showDialog = treatAsManual || dismissed != result.info.versionName
+                    _update.update {
+                        it.copy(
+                            dialogVisible = showDialog,
+                            phase = UpdatePhase.AVAILABLE,
+                            available = result.info,
+                            error = null,
+                            progressPercent = null,
+                            downloadedBytes = 0L,
+                            totalBytes = result.info.apkSize,
+                            apkPath = null,
+                            manual = treatAsManual,
+                            fromDownload = false,
+                        )
+                    }
+                }
+
+                is UpdateCheckResult.UpToDate -> {
+                    _update.update {
+                        if (treatAsManual) {
+                            it.copy(
+                                dialogVisible = true,
+                                phase = UpdatePhase.UP_TO_DATE,
+                                available = null,
+                                error = null,
+                                progressPercent = null,
+                                apkPath = null,
+                                manual = true,
+                                fromDownload = false,
+                            )
+                        } else {
+                            it.copy(
+                                phase = UpdatePhase.IDLE,
+                                available = null,
+                                error = null,
+                                progressPercent = null,
+                                apkPath = null,
+                                manual = false,
+                                fromDownload = false,
+                            )
+                        }
+                    }
+                }
+
+                is UpdateCheckResult.Failure -> {
+                    _update.update {
+                        if (treatAsManual) {
+                            it.copy(
+                                dialogVisible = true,
+                                phase = UpdatePhase.ERROR,
+                                error = result.error,
+                                progressPercent = null,
+                                manual = true,
+                                fromDownload = false,
+                            )
+                        } else {
+                            it.copy(
+                                phase = if (it.available != null) UpdatePhase.AVAILABLE else UpdatePhase.IDLE,
+                                error = null,
+                                manual = false,
+                                fromDownload = false,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    fun downloadUpdate() {
+        val info = _update.value.available ?: return
+        if (info.apkUrl == null) {
+            _update.update {
+                it.copy(
+                    dialogVisible = true,
+                    phase = UpdatePhase.ERROR,
+                    error = UpdateError.NO_APK,
+                    fromDownload = true,
+                    manual = true,
+                )
+            }
+            return
+        }
+        if (updateJob?.isActive == true) return
+        updateJob?.cancel()
+        _update.update {
+            it.copy(
+                dialogVisible = true,
+                phase = UpdatePhase.DOWNLOADING,
+                error = null,
+                progressPercent = 0,
+                downloadedBytes = 0L,
+                totalBytes = info.apkSize,
+                apkPath = null,
+                manual = true,
+                fromDownload = false,
+            )
+        }
+        updateJob = viewModelScope.launch {
+            val result = try {
+                withContext(Dispatchers.IO) {
+                    updateRepository.downloadApk(info) { downloaded, total ->
+                        val percent = if (total > 0) {
+                            ((downloaded * 100) / total).toInt().coerceIn(0, 100)
+                        } else {
+                            null
+                        }
+                        _update.update { state ->
+                            if (state.phase == UpdatePhase.DOWNLOADING) {
+                                state.copy(
+                                    progressPercent = percent,
+                                    downloadedBytes = downloaded,
+                                    totalBytes = if (total > 0) total else state.totalBytes,
+                                )
+                            } else {
+                                state
+                            }
+                        }
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                UpdateDownloadResult.Failure(UpdateError.UNKNOWN)
+            }
+            when (result) {
+                is UpdateDownloadResult.Success -> {
+                    val file = result.file
+                    _update.update {
+                        if (it.phase == UpdatePhase.DOWNLOADING) {
+                            it.copy(
+                                dialogVisible = true,
+                                phase = UpdatePhase.READY,
+                                progressPercent = 100,
+                                downloadedBytes = file.length(),
+                                totalBytes = maxOf(it.totalBytes, file.length()),
+                                apkPath = file.absolutePath,
+                                error = null,
+                                fromDownload = false,
+                            )
+                        } else {
+                            it
+                        }
+                    }
+                }
+
+                is UpdateDownloadResult.Failure -> {
+                    _update.update {
+                        if (it.phase == UpdatePhase.DOWNLOADING) {
+                            it.copy(
+                                dialogVisible = true,
+                                phase = UpdatePhase.ERROR,
+                                error = result.error,
+                                progressPercent = null,
+                                fromDownload = true,
+                            )
+                        } else {
+                            it
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    fun cancelUpdateDownload() {
+        updateJob?.cancel()
+        updateJob = null
+        _update.update { state ->
+            if (state.phase != UpdatePhase.DOWNLOADING) {
+                state
+            } else {
+                state.copy(
+                    dialogVisible = true,
+                    phase = UpdatePhase.AVAILABLE,
+                    progressPercent = null,
+                    downloadedBytes = 0L,
+                    totalBytes = state.available?.apkSize ?: 0L,
+                    apkPath = null,
+                    error = null,
+                    fromDownload = false,
+                )
+            }
+        }
+    }
+
+    fun retryUpdate() {
+        val state = _update.value
+        when {
+            state.error == UpdateError.INSTALL -> _update.update {
+                it.copy(phase = UpdatePhase.READY, error = null, fromDownload = false)
+            }
+
+            state.fromDownload && state.available?.apkUrl != null -> downloadUpdate()
+
+            else -> checkForUpdates(manual = true)
+        }
+    }
+
+    fun dismissUpdateDialog() {
+        val state = _update.value
+        if (state.phase == UpdatePhase.CHECKING || state.phase == UpdatePhase.DOWNLOADING) {
+            updateJob?.cancel()
+            updateJob = null
+        }
+        val keepAvailable = state.available != null
+        if (keepAvailable) {
+            state.available?.versionName?.let { settingsStore.setDismissedUpdateVersion(it) }
+        }
+        _update.update {
+            it.copy(
+                dialogVisible = false,
+                phase = if (keepAvailable) UpdatePhase.AVAILABLE else UpdatePhase.IDLE,
+                progressPercent = null,
+                downloadedBytes = 0L,
+                totalBytes = if (keepAvailable) it.available?.apkSize ?: 0L else 0L,
+                apkPath = null,
+                error = null,
+                manual = false,
+                fromDownload = false,
+            )
+        }
+    }
+
+    fun onInstallPermissionRequired() {
+        _update.update {
+            if (it.phase == UpdatePhase.READY) {
+                it.copy(phase = UpdatePhase.NEEDS_PERMISSION, error = null)
+            } else {
+                it
+            }
+        }
+    }
+
+    fun onInstallPermissionGranted() {
+        _update.update {
+            if (it.phase == UpdatePhase.NEEDS_PERMISSION) {
+                it.copy(phase = UpdatePhase.READY, error = null)
+            } else {
+                it
+            }
+        }
+    }
+
+    fun onInstallerLaunchFailed() {
+        _update.update {
+            it.copy(
+                dialogVisible = true,
+                phase = UpdatePhase.ERROR,
+                error = UpdateError.INSTALL,
+                progressPercent = null,
+                manual = true,
+                fromDownload = true,
+            )
+        }
+    }
+
+    // ---------------------------------------------------------------------
     // Playback
     // ---------------------------------------------------------------------
 
@@ -1067,6 +1421,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         c.prepare()
         c.play()
         syncFromController()
+    }
+
+    fun pauseForStreaming() {
+        val c = controller ?: return
+        if (c.isPlaying) {
+            c.pause()
+            syncFromController()
+        }
     }
 
     fun togglePlayPause() {

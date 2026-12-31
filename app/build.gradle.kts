@@ -1,4 +1,4 @@
-plugins {
+﻿plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
 }
@@ -12,8 +12,8 @@ android {
         applicationId = "com.libertymp3.player"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.3.1"
+        versionCode = 5
+        versionName = "0.4.0"
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -26,6 +26,11 @@ android {
             "String",
             "GITHUB_URL",
             "\"https://github.com/deaddynastydev/LibertyMP3\""
+        )
+        buildConfigField(
+            "String",
+            "GITHUB_API_URL",
+            "\"https://api.github.com/repos/deaddynastydev/LibertyMP3\""
         )
     }
 

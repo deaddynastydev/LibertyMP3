@@ -31,6 +31,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Public
@@ -97,6 +98,7 @@ fun HomeScreen(
     onAddCustomSource: (String, String) -> Boolean,
     onDeleteCustomSource: (String) -> Unit,
     onOpenRadio: () -> Unit,
+    onOpenStreaming: () -> Unit,
     onRetry: () -> Unit,
     onLoadMore: () -> Unit,
     modifier: Modifier = Modifier,
@@ -130,6 +132,9 @@ fun HomeScreen(
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
             RadioBannerCard(onOpenRadio = onOpenRadio)
+        }
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            StreamingBannerCard(onOpenStreaming = onOpenStreaming)
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
             ExternalSourcesCard(
@@ -423,6 +428,67 @@ private fun RadioBannerCard(onOpenRadio: () -> Unit) {
                 imageVector = Icons.Rounded.ChevronRight,
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun StreamingBannerCard(onOpenStreaming: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val style = LocalHarmoniaStyle.current
+    Surface(
+        onClick = onOpenStreaming,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = colors.surfaceContainer.copy(alpha = style.cardAlpha),
+        contentColor = colors.onSurface,
+        border = BorderStroke(1.dp, style.cardBorder ?: colors.outlineVariant),
+        tonalElevation = 0.dp,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 13.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = colors.primary,
+                contentColor = colors.onPrimary,
+                modifier = Modifier.size(46.dp),
+                tonalElevation = 0.dp,
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Rounded.Headphones,
+                        contentDescription = null,
+                        modifier = Modifier.size(25.dp),
+                    )
+                }
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.streaming_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = stringResource(R.string.streaming_home_card_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            Icon(
+                imageVector = Icons.Rounded.ChevronRight,
+                contentDescription = null,
+                tint = colors.primary,
+                modifier = Modifier.size(22.dp),
             )
         }
     }

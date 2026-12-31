@@ -13,6 +13,7 @@ import com.libertymp3.player.data.FavoritesStore
 import com.libertymp3.player.data.ListeningHistoryStore
 import com.libertymp3.player.data.RadioRepository
 import com.libertymp3.player.data.SettingsStore
+import com.libertymp3.player.data.UpdateRepository
 import okhttp3.Cache
 import okhttp3.OkHttpClient
 import java.io.File
@@ -39,7 +40,7 @@ class AppContainer(context: Context) {
         .cache(Cache(File(appContext.cacheDir, "archive_http_cache"), 24L * 1024 * 1024))
         .addInterceptor { chain ->
             val request = chain.request().newBuilder()
-                .header("User-Agent", "LibertyMP3/0.3.1 (Android; free music player)")
+                .header("User-Agent", "LibertyMP3/0.4.0 (Android; free music player)")
                 .build()
             chain.proceed(request)
         }
@@ -51,7 +52,7 @@ class AppContainer(context: Context) {
         .followRedirects(true)
         .addInterceptor { chain ->
             val request = chain.request().newBuilder()
-                .header("User-Agent", "LibertyMP3/0.3.1 (Android; offline cache)")
+                .header("User-Agent", "LibertyMP3/0.4.0 (Android; offline cache)")
                 .build()
             chain.proceed(request)
         }
@@ -65,6 +66,20 @@ class AppContainer(context: Context) {
         .followSslRedirects(true)
         .build()
 
+    private val updateClient: OkHttpClient = OkHttpClient.Builder()
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .callTimeout(30, TimeUnit.SECONDS)
+        .followRedirects(true)
+        .followSslRedirects(true)
+        .addInterceptor { chain ->
+            val request = chain.request().newBuilder()
+                .header("User-Agent", "LibertyMP3/0.4.0 (Android)")
+                .build()
+            chain.proceed(request)
+        }
+        .build()
+
     val archiveRepository: ArchiveRepository = ArchiveRepository(ArchiveApi(httpClient))
     val externalMusicRepository: ExternalMusicRepository = ExternalMusicRepository(externalClient)
     val customSiteRepository: CustomSiteRepository = CustomSiteRepository(externalClient)
@@ -74,4 +89,10 @@ class AppContainer(context: Context) {
     val favoritesStore: FavoritesStore = FavoritesStore(appContext, gson)
     val downloadStore: DownloadStore = DownloadStore(appContext, gson, downloadClient)
     val historyStore: ListeningHistoryStore = ListeningHistoryStore(appContext, gson)
+    val updateRepository: UpdateRepository = UpdateRepository(
+        apiClient = updateClient,
+        downloadClient = downloadClient,
+        gson = gson,
+        appContext = appContext
+    )
 }

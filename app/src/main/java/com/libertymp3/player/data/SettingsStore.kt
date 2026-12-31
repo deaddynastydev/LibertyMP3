@@ -50,6 +50,10 @@ class SettingsStore(context: Context) {
         MutableStateFlow(prefs.getBoolean(KEY_EXTERNAL_DISCLAIMER, false))
     val externalDisclaimerAccepted: StateFlow<Boolean> = _externalDisclaimerAccepted.asStateFlow()
 
+    private val _dismissedUpdateVersion =
+        MutableStateFlow(prefs.getString(KEY_DISMISSED_UPDATE_VERSION, null))
+    val dismissedUpdateVersion: StateFlow<String?> = _dismissedUpdateVersion.asStateFlow()
+
     fun setTheme(mode: ThemeMode) {
         prefs.edit().putString(KEY_THEME, mode.key).apply()
         _theme.value = mode
@@ -60,9 +64,15 @@ class SettingsStore(context: Context) {
         _externalDisclaimerAccepted.value = accepted
     }
 
+    fun setDismissedUpdateVersion(version: String?) {
+        prefs.edit().putString(KEY_DISMISSED_UPDATE_VERSION, version).apply()
+        _dismissedUpdateVersion.value = version
+    }
+
     private companion object {
         const val KEY_THEME = "theme"
         const val KEY_EXTERNAL_DISCLAIMER = "external_disclaimer_accepted"
+        const val KEY_DISMISSED_UPDATE_VERSION = "dismissed_update_version"
     }
 }
 

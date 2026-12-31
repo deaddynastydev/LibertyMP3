@@ -4,7 +4,7 @@
 
 **语言：** [English](README.md) | [Русский](README.ru.md) | [Português (Brasil)](README.pt-BR.md) | 简体中文
 
-**版本：** 0.3.1
+**版本：** 0.4.0
 
 > **Android 兼容性：** LibertyMP3 支持 **Android 8.0 Oreo（API 26）及以上版本**。
 > 使用 `compileSdk 36` / `targetSdk 36` 构建，并已在 **Android 16（API 36）** 上测试。
@@ -28,6 +28,8 @@
 - **突破 25 首的持续加载** — Zaycev.net、Hitmo.net 和 Hitmos.fm 的栏目、卡片网格和曲目列表会在滚动时自动加载下一页（无限滚动，并提供「加载更多」按钮作为后备）。
 - **外部来源栏目** — 曲风、热门榜单、高评分歌曲、精选歌单、热门专辑、热门歌手和新歌发行；点击卡片可进入可分页加载的曲目列表。
 - **自适应自定义音乐网站** — 通过内置来源右侧的「添加网站」按钮添加任意网站链接。应用会分析网站一次，并像内置来源一样进行适配：相同的 7 个栏目（曲风、热门榜单、高评分歌曲、精选歌单、热门专辑、热门歌手、新歌发行）、可进入曲目列表的卡片、搜索、分页与无限滚动。它支持 HTML 曲目列表、`<audio>`/直接链接、JSON-LD（MusicRecording / MusicAlbum / MusicPlaylist）、内嵌 JSON（Next.js/RSC、`data-*` 属性）、RSS/Atom 订阅源与播客订阅源；当网站没有曲风/歌手导航时，应用仍会自动按曲风、歌手和专辑分组。若找不到可播放的音频，则在内置 WebView 中打开该网站。自定义网站保存在设备本地，可在添加对话框或来源页面中删除；播放时使用浏览器请求头，因此支持防盗链网站。同样适用第三方责任警告。
+- **流媒体服务栏目** — 首页上的独立栏目可在应用内打开 Yandex Music、Zvuk（SberZvuk）、Apple Music、VK Music、YouTube Music、Spotify、Deezer 和 SoundCloud 的官方网页播放器。每次进入都会先显示强制责任提示：LibertyMP3 与这些服务无关联，不托管其音乐，也不绕过 DRM、登录、订阅或付费限制——收听仅限各服务自身条款允许的范围。内置浏览器保留 Cookie 与会话，支持刷新、「在浏览器中打开」、返回上一页，以及带重试的错误页面。
+- **从 GitHub 更新应用** — 启动时应用会检查 GitHub 最新版本，如有新版本则提示更新。APK 在应用内下载并显示进度，使用发布版的 SHA-256 摘要和应用签名证书进行校验，然后通过 Android 系统安装程序安装（包含必要的「安装未知应用」权限流程）。设置 →「应用更新」显示当前版本、可用更新以及手动「检查更新」按钮。
 - **电台** — 由 radio-vibe.com 提供支持的独立「电台」标签页：热门、评分榜、曲风和国家/地区、电台搜索以及电台列表无限加载；MP3 与 HLS（`.m3u8`）流可在后台播放器中播放（内置轻量 HLS 模块）。
 - **6 套主题** — 跟随设备（跟随系统深浅色模式与壁纸取色，Android 12+ Material You）、浅色、深色、柔和奶油、蔚蓝晴空、深蓝太空。
 - **4 种语言** — English、Русский、Português、简体中文，以及「跟随系统」。可在设置中切换语言，并接入 Android 13+ 的系统按应用语言设置。
@@ -57,17 +59,23 @@
 | ![FreeStock 曲风](screenshots/40_custom_freestock_genres.png) | ![FreeStock 歌手](screenshots/41_custom_freestock_artists.png) |
 | ![FreeStock 搜索](screenshots/42_custom_freestock_search.png) | ![自定义 Ambientblog 网站](screenshots/43_custom_ambientblog_top.png) |
 | ![Ambientblog 曲风](screenshots/44_custom_ambientblog_genres.png) | ![WebView 回退](screenshots/45_custom_web_fallback.png) |
+| ![首页上的流媒体服务](screenshots/46_home_streaming.png) | ![流媒体责任提示](screenshots/47_streaming_warning.png) |
+| ![流媒体服务列表](screenshots/48_streaming_services.png) | ![Yandex Music 网页播放器](screenshots/49_streaming_yandex.png) |
+| ![Apple Music 网页播放器](screenshots/50_streaming_apple.png) | ![VK Music 网页播放器](screenshots/51_streaming_vk.png) |
+| ![SoundCloud 加载错误及在浏览器中打开](screenshots/52_streaming_error.png) | ![有可用更新](screenshots/53_update_available.png) |
+| ![正在下载更新](screenshots/54_update_downloading.png) | ![就绪可安装](screenshots/55_update_ready.png) |
+| ![系统安装程序](screenshots/56_update_installer.png) | ![设置中的应用更新](screenshots/57_settings_updates.png) |
 
 更多截图见 [`screenshots/`](screenshots) 文件夹。
 
 ## 安装
 
-1. 打开 [GitHub Releases](https://github.com/deaddynastydev/LibertyMP3/releases/latest)，下载 `LibertyMP3-v0.3.1.apk`。
+1. 打开 [GitHub Releases](https://github.com/deaddynastydev/LibertyMP3/releases/latest)，下载 `LibertyMP3-v0.4.0.apk`。
 2. 在设备上允许「安装未知来源应用」，然后安装 APK。
 3. 或通过 ADB 安装：
 
 ```bash
-adb install -r LibertyMP3-v0.3.1.apk
+adb install -r LibertyMP3-v0.4.0.apk
 ```
 
 最低要求：**Android 8.0（API 26）**，流媒体播放与下载需要网络连接。
@@ -98,6 +106,8 @@ adb install -r LibertyMP3-v0.3.1.apk
 - **栏目与持续加载：** 每个来源均提供曲风、热门榜单、高评分歌曲、精选歌单、热门专辑、热门歌手和新歌发行栏目（缺失的栏目会回退到最接近的分类）。卡片网格可进入曲目列表；列表与网格在滚动时会自动加载下一页（同时提供「加载更多」按钮），不再停留在 25 首。
 - **自定义网站：** 用户添加的链接显示在内置来源右侧，并与内置来源一样拥有相同的 7 个栏目、卡片、搜索与分页。仓库会对网站进行一次抓取：从导航中发现曲风、歌手、专辑、歌单、榜单和新歌等分区，读取 HTML 曲目列表、`<audio>`/直接链接、JSON-LD、内嵌 JSON（Next.js/RSC、`data-*` 属性中的 JSON）、RSS/Atom 与播客订阅源，并在没有导航时根据曲目元数据自动按曲风、歌手和专辑分组。卡片页面按需加载并支持分页；若完全无法提取音频，则在内置 WebView 中打开网站。可在「添加音乐网站」对话框和来源页面中添加或删除自定义网站。播放器和下载器会发送浏览器 User-Agent 与同源 Referer，因此支持防盗链网站。
 - **电台：** 独立的**电台**标签页使用 `radio-vibe.com` 的公开页面（热门、评分榜、曲风、国家/地区、搜索以及分页电台列表）。电台以后台流形式播放，支持 MP3/HTTP(S) 与 HLS `.m3u8`（引入 `media3-exoplayer-hls`，并允许旧式 HTTP 流的明文传输）。
+- **流媒体服务：**首页的「流媒体服务」栏目会在内置 WebView 中打开 Yandex Music（`music.yandex.ru`）、Zvuk / SberZvuk（`zvuk.com`）、Apple Music（`music.apple.com`）、VK Music（`vk.com/audio`）、YouTube Music、Spotify、Deezer 和 SoundCloud，启用 Cookie、DOM 存储、浏览器 User-Agent 与媒体播放；对阻止内置浏览器的网站可使用「在浏览器中打开」。应用不会提取音频、绕过 DRM 或解锁付费功能；免费版、账号和订阅均由各服务自行决定。每次进入栏目之前都会显示强制的个人责任提示。
+- **GitHub 更新：**应用启动时会检查 `api.github.com/repos/deaddynastydev/LibertyMP3/releases/latest`（失败时静默处理），并在对话框中提示新版本；「稍后」会记住被忽略的版本，而设置 →「应用更新」始终可以手动检查。APK 下载到应用私有存储（`files/updates`），使用 GitHub 发布版的 `digest`（SHA-256）或 `.sha256` 文件校验，并在启动 Android 系统安装程序前将签名证书与已安装应用进行比对。
 - 这些来源的曲目与普通曲目一样可以播放、收藏和离线下载。
 - **警告页面：** 首次打开任一第三方来源（内置或自定义）前，应用会显示阻断式警告页面，说明 LibertyMP3 与这些网站没有任何关联，仅播放和下载它们公开提供的音频，并且**收听或使用这些资源中的音乐即表示用户对遵守版权法、许可协议及这些网站的规定承担个人责任**。用户必须点击「我理解并承担个人责任」才能继续；点击「取消」则保持关闭。同意状态保存在本地（`external_disclaimer_accepted`），可在设置 →「关于第三方来源的免责声明」或每个来源页面顶部的提示条中重新查看。
 - 法律说明：这些第三方网站的内容可能受版权保护。LibertyMP3 不托管也不分发这些内容；使用这些来源的风险由您自行承担。
@@ -144,6 +154,10 @@ app/src/main/java/com/libertymp3/player/
 │   ├── CustomSourceStore.kt    已保存的自定义网站（SharedPreferences）
 │   ├── RadioParsers.kt         radio-vibe.com 电台、曲风与国家解析
 │   └── RadioRepository.kt      电台：热门、曲风、国家、评分、搜索
+│   ├── StreamingServices.kt    内置流媒体服务目录（网页播放器 URL）
+│   ├── AppUpdate.kt           GitHub 发布解析、版本比较、SHA-256 辅助
+│   ├── UpdateRepository.kt    更新检查与校验后的 APK 下载
+│   └── UpdateInstaller.kt     系统安装程序 /「安装未知应用」辅助
 ├── playback/PlaybackService.kt MediaSessionService + ExoPlayer
 └── ui/                         ViewModel、主题、组件、页面
 docs/share/index.html           分享落地页（GitHub Pages）
@@ -161,13 +175,21 @@ screenshots/                    应用截图
 
 Debug APK：`app/build/outputs/apk/debug/app-debug.apk`。
 
-单元测试（31 项）：archive.org 解析、MP3/Ogg/FLAC 选择与私有文件过滤、URL 编码、分享链接往返、6 项推荐引擎测试（冷启动、艺人/专辑加权、下载优于收藏、多样性上限、历史信号、排除已知曲目）、5 项 Zaycev / Hitmo / Hitmos 解析测试、6 项歌单/歌手、卡片、分页上限、radio-vibe.com 解析和自定义网站提取测试，以及 6 项自适应自定义网站解析测试（HTML 容器、iTunes 订阅源、JSON-LD + data-tralbum、转义 RSC JSON、JSON API、URL 分类、分页样式与时长）。
+单元测试（41 项）：archive.org 解析、MP3/Ogg/FLAC 选择与私有文件过滤、URL 编码、分享链接往返、6 项推荐引擎测试（冷启动、艺人/专辑加权、下载优于收藏、多样性上限、历史信号、排除已知曲目）、5 项 Zaycev / Hitmo / Hitmos 解析测试、6 项歌单/歌手、卡片、分页上限、radio-vibe.com 解析和自定义网站提取测试、6 项自适应自定义网站解析测试（HTML 容器、iTunes 订阅源、JSON-LD + data-tralbum、转义 RSC JSON、JSON API、URL 分类、分页样式与时长），以及 10 项 GitHub 更新测试（版本解析/比较、APK/校验文件选择、发布摘要格式、拒绝草稿/预发布版本以及格式错误的 JSON）。
 
 ## 隐私与权限
 
 - 无账号、无统计、无广告；所有个性化均在本地完成。
-- 权限：`INTERNET`、`ACCESS_NETWORK_STATE`（流媒体/下载）、`WAKE_LOCK` + `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_MEDIA_PLAYBACK`（后台播放）、`POST_NOTIFICATIONS`（Android 13+ 媒体通知）。仅允许明文 HTTP 流量，以便播放旧式网络电台流。
-- 网络请求会访问 archive.org（音乐、元数据、封面）、您打开的第三方来源（zaycev.net、music.hitmo.net、rus.hitmos.fm、radio-vibe.com）、您添加的网站、GitHub Pages（分享落地页）以及 github.com（仅在您打开 GitHub 链接或未安装应用时打开分享链接）。
+- 权限：`INTERNET`、`ACCESS_NETWORK_STATE`（流媒体/下载）、`WAKE_LOCK` + `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_MEDIA_PLAYBACK`（后台播放）、`POST_NOTIFICATIONS`（Android 13+ 媒体通知）、`REQUEST_INSTALL_PACKAGES`（从 GitHub 在应用内更新 APK；每次安装都由用户在 Android 系统安装程序中确认）。仅允许明文 HTTP 流量，以便播放旧式网络电台流。
+- 网络请求会访问 archive.org（音乐、元数据、封面）、您打开的第三方来源（zaycev.net、music.hitmo.net、rus.hitmos.fm、radio-vibe.com）、您添加的网站、GitHub Pages（分享落地页）、GitHub API（api.github.com — 检查更新）以及 github.com（发布页面、下载 APK），以及在「流媒体服务」栏目中打开的服务网站（music.yandex.ru、zvuk.com、music.apple.com、vk.com、music.youtube.com、open.spotify.com、deezer.com、soundcloud.com 及其 CDN）。
+
+## 版本 0.4.0
+
+- **流媒体服务栏目：**首页上的独立栏目，内置浏览器打开 Yandex Music、Zvuk（SberZvuk）、Apple Music、VK Music、YouTube Music、Spotify、Deezer 和 SoundCloud。
+- **强制责任提示：**每次进入栏目时都会显示；说明 LibertyMP3 与这些服务无关联，不绕过 DRM、订阅或付费限制，收听仅限各服务自身条款允许的范围。
+- **网页播放器控制：**Cookie 与会话、浏览器 User-Agent、刷新、「在浏览器中打开」、按 WebView 历史返回、加载进度以及带重试的错误页面；打开网页播放器时原生播放器会暂停。
+- **GitHub 应用内更新：**启动时检查最新版本、带下载进度的更新对话框、SHA-256 与签名证书校验、带「安装未知应用」流程的 Android 系统安装程序、「稍后」记忆以及设置 →「应用更新」中的手动检查。
+- 新增 `REQUEST_INSTALL_PACKAGES` 权限和用于更新 APK 的 FileProvider；新增 10 项更新器单元测试（共 41 项）；新界面文字已翻译为英语、俄语、葡萄牙语和中文。
 
 ## 版本 0.3.1
 

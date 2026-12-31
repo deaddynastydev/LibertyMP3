@@ -64,9 +64,11 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.libertymp3.player.BuildConfig
 import com.libertymp3.player.R
 import com.libertymp3.player.ui.components.MiniPlayer
 import com.libertymp3.player.ui.components.ThemedBackground
+import com.libertymp3.player.ui.components.UpdateDialogHost
 import com.libertymp3.player.ui.screens.CustomSourceScreen
 import com.libertymp3.player.ui.screens.ExternalDisclaimerScreen
 import com.libertymp3.player.ui.screens.ExternalSourceScreen
@@ -77,6 +79,7 @@ import com.libertymp3.player.ui.screens.NowPlayingScreen
 import com.libertymp3.player.ui.screens.RadioScreen
 import com.libertymp3.player.ui.screens.SearchScreen
 import com.libertymp3.player.ui.screens.SettingsScreen
+import com.libertymp3.player.ui.screens.StreamingFlow
 import com.libertymp3.player.ui.theme.HarmoniaTheme
 import com.libertymp3.player.ui.theme.LocalHarmoniaStyle
 
@@ -100,6 +103,7 @@ fun HarmoniaRoot(
     val warningState by viewModel.warning.collectAsStateWithLifecycle()
     val customSources by viewModel.customSources.collectAsStateWithLifecycle()
     val radioState by viewModel.radio.collectAsStateWithLifecycle()
+    val updateState by viewModel.update.collectAsStateWithLifecycle()
 
     val externalVisible = externalState.source != null || externalState.customSource != null
     val favoriteIds = remember(favorites) { favorites.map { it.id }.toSet() }
@@ -107,6 +111,7 @@ fun HarmoniaRoot(
 
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var showNowPlaying by rememberSaveable { mutableStateOf(false) }
+    var streamingFlowVisible by rememberSaveable { mutableStateOf(false) }
 
     val context = LocalContext.current
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -148,17 +153,24 @@ fun HarmoniaRoot(
 
     // Back handlers: later-registered handlers take precedence.
     BackHandler(
-        enabled = !showNowPlaying && !externalVisible && selectedTab != 0 &&
-            warningState.visible.not()
+        enabled = !showNowPlaying && !externalVisible && !streamingFlowVisible &&
+            selectedTab != 0 && warningState.visible.not()
     ) {
         val consumedByRadio = selectedTab == 4 && viewModel.radioBackIfNeeded()
         if (!consumedByRadio) selectedTab = 0
     }
-    BackHandler(enabled = !showNowPlaying && externalVisible && !warningState.visible) {
+    BackHandler(
+        enabled = !showNowPlaying && externalVisible && !streamingFlowVisible &&
+            !warningState.visible
+    ) {
         viewModel.closeExternalSource()
     }
-    BackHandler(enabled = showNowPlaying && !warningState.visible) { showNowPlaying = false }
-    BackHandler(enabled = warningState.visible) { viewModel.dismissExternalDisclaimer() }
+    BackHandler(
+        enabled = showNowPlaying && !streamingFlowVisible && !warningState.visible
+    ) { showNowPlaying = false }
+    BackHandler(enabled = warningState.visible && !streamingFlowVisible) {
+        viewModel.dismissExternalDisclaimer()
+    }
 
     HarmoniaTheme(mode = themeMode) {
         ThemedBackground {
@@ -194,6 +206,7 @@ fun HarmoniaRoot(
                             onAddCustomSource = viewModel::addCustomSource,
                             onDeleteCustomSource = viewModel::removeCustomSource,
                             onOpenRadio = { selectedTab = 4 },
+                            onOpenStreaming = { streamingFlowVisible = true },
                             onRetry = viewModel::retryHome,
                             onLoadMore = viewModel::loadMoreHome,
                         )
@@ -256,6 +269,8 @@ fun HarmoniaRoot(
                             onThemeSelected = viewModel::setTheme,
                             onLanguageSelected = viewModel::setLanguage,
                             onShowDisclaimer = viewModel::showExternalDisclaimer,
+                            updateState = updateState,
+                            onCheckUpdates = { viewModel.checkForUpdates(manual = true) },
                         )
                     }
                 }
@@ -397,6 +412,32 @@ fun HarmoniaRoot(
                     )
                 }
             }
+
+            AnimatedVisibility(
+                visible = streamingFlowVisible,
+                enter = slideInVertically(initialOffsetY = { fullHeight -> fullHeight }) + fadeIn(),
+                exit = slideOutVertically(targetOffsetY = { fullHeight -> fullHeight }) + fadeOut(),
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                ThemedBackground {
+                    StreamingFlow(
+                        onExit = { streamingFlowVisible = false },
+                        onBeforeOpenService = viewModel::pauseForStreaming,
+                    )
+                }
+            }
+
+            UpdateDialogHost(
+                state = updateState,
+                currentVersion = BuildConfig.VERSION_NAME,
+                onDismiss = viewModel::dismissUpdateDialog,
+                onDownload = viewModel::downloadUpdate,
+                onCancelDownload = viewModel::cancelUpdateDownload,
+                onRetry = viewModel::retryUpdate,
+                onPermissionRequired = viewModel::onInstallPermissionRequired,
+                onPermissionGranted = viewModel::onInstallPermissionGranted,
+                onInstallerLaunchFailed = viewModel::onInstallerLaunchFailed,
+            )
         }
     }
 }

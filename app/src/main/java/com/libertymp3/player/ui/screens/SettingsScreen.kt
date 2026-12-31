@@ -23,9 +23,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.WarningAmber
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
@@ -45,6 +49,8 @@ import com.libertymp3.player.BuildConfig
 import com.libertymp3.player.R
 import com.libertymp3.player.data.AppLanguage
 import com.libertymp3.player.data.ThemeMode
+import com.libertymp3.player.ui.UpdatePhase
+import com.libertymp3.player.ui.UpdateUiState
 import com.libertymp3.player.ui.theme.LocalHarmoniaStyle
 import com.libertymp3.player.ui.theme.rememberHarmoniaStyle
 
@@ -55,6 +61,8 @@ fun SettingsScreen(
     onThemeSelected: (ThemeMode) -> Unit,
     onLanguageSelected: (AppLanguage) -> Unit,
     onShowDisclaimer: () -> Unit,
+    updateState: UpdateUiState,
+    onCheckUpdates: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -133,6 +141,18 @@ fun SettingsScreen(
 
         Spacer(Modifier.height(22.dp))
         SectionHeader(
+            title = stringResource(R.string.settings_updates_title),
+            subtitle = stringResource(R.string.settings_updates_hint),
+        )
+        Spacer(Modifier.height(10.dp))
+        UpdatesCard(
+            currentVersion = BuildConfig.VERSION_NAME,
+            updateState = updateState,
+            onCheckUpdates = onCheckUpdates,
+        )
+
+        Spacer(Modifier.height(22.dp))
+        SectionHeader(
             title = stringResource(R.string.settings_about),
             subtitle = null,
         )
@@ -203,15 +223,99 @@ fun SettingsScreen(
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(R.string.settings_warning_button))
                 }
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                )
             }
         }
         Spacer(Modifier.height(28.dp))
+    }
+}
+
+@Composable
+private fun UpdatesCard(
+    currentVersion: String,
+    updateState: UpdateUiState,
+    onCheckUpdates: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val style = LocalHarmoniaStyle.current
+    val checking = updateState.phase == UpdatePhase.CHECKING && updateState.manual
+    val available = updateState.available
+    Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = colors.surfaceContainer.copy(alpha = style.cardAlpha),
+        contentColor = colors.onSurface,
+        border = BorderStroke(1.dp, style.cardBorder ?: colors.outlineVariant),
+        tonalElevation = 0.dp,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Surface(
+                    shape = CircleShape,
+                    color = colors.primaryContainer,
+                    modifier = Modifier.size(36.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Rounded.SystemUpdate,
+                            contentDescription = null,
+                            tint = colors.onPrimaryContainer,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.about_version, currentVersion),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    if (available != null) {
+                        Text(
+                            text = stringResource(
+                                R.string.settings_update_available,
+                                available.versionName,
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.primary,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    } else if (updateState.phase == UpdatePhase.UP_TO_DATE) {
+                        Text(
+                            text = stringResource(R.string.update_latest_title),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            Button(
+                onClick = onCheckUpdates,
+                enabled = !checking,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(50),
+            ) {
+                if (checking) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(16.dp),
+                        strokeWidth = 2.dp,
+                        color = LocalContentColor.current,
+                    )
+                    Spacer(Modifier.width(8.dp))
+                }
+                Text(
+                    text = if (checking) {
+                        stringResource(R.string.settings_checking_updates)
+                    } else {
+                        stringResource(R.string.settings_check_updates)
+                    },
+                )
+            }
+        }
     }
 }
 

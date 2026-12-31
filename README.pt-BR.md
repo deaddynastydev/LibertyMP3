@@ -4,7 +4,7 @@
 
 **Idiomas:** [English](README.md) | [Русский](README.ru.md) | Português (Brasil) | [简体中文](README.zh-CN.md)
 
-**Versão:** 0.3.1
+**Versão:** 0.4.0
 
 > **Compatibilidade com Android:** o LibertyMP3 funciona no **Android 8.0 Oreo (API 26) ou superior**.
 > Compilado com `compileSdk 36` / `targetSdk 36` e testado no **Android 16 (API 36)**.
@@ -28,6 +28,8 @@
 - **Carregamento contínuo além de 25 faixas** — painéis, grades de cartões e listas de faixas do Zaycev.net, Hitmo.net e Hitmos.fm carregam automaticamente a próxima página ao rolar (rolagem infinita com botão “Carregar mais”).
 - **Painéis nas fontes externas** — Gêneros, Top paradas, Mais bem avaliadas, Coleções, Top álbuns, Artistas populares e Lançamentos; os cartões abrem listas de faixas tocáveis com paginação.
 - **Sites de música personalizados adaptativos** — adicione o link de qualquer site pelo botão “Adicionar site” à direita das fontes integradas. O app analisa o site uma vez e o adapta como as fontes integradas: os mesmos 7 painéis (Gêneros, Top paradas, Mais bem avaliadas, Coleções, Top álbuns, Artistas populares, Lançamentos), cartões que abrem listas de faixas, busca, paginação e rolagem infinita. Entende listas HTML de faixas, `<audio>`/links diretos, JSON-LD (MusicRecording / MusicAlbum / MusicPlaylist), JSON incorporado (Next.js/RSC, atributos `data-*`), feeds RSS/Atom e feeds de podcast; quando o site não tem navegação por gênero/artista, o app ainda agrupa faixas por gêneros, artistas e álbuns automaticamente. Se nada reproduzível for encontrado, o site abre em uma WebView integrada. Os sites personalizados ficam salvos no aparelho e podem ser excluídos na janela de adição ou na tela da fonte; a reprodução usa cabeçalhos de navegador para funcionar em sites com proteção de hotlink. O aviso de responsabilidade também se aplica a eles.
+- **Seção de serviços de streaming** — uma seção separada na tela inicial abre os players web oficiais do Yandex Music, Zvuk (SberZvuk), Apple Music, VK Music, YouTube Music, Spotify, Deezer e SoundCloud dentro do app. Toda entrada começa com um aviso obrigatório de responsabilidade: o LibertyMP3 não é afiliado a esses serviços, não hospeda suas músicas e não contorna DRM, login, assinaturas ou restrições pagas — a audição está disponível apenas nos termos de cada serviço. O navegador integrado mantém cookies/sessões, tem atualizar, “Abrir no navegador”, navegação para voltar e tela de erro com nova tentativa.
+- **Atualizações do app pelo GitHub** — ao iniciar, o app verifica a versão mais recente no GitHub e oferece atualizar quando uma nova versão é publicada. O APK é baixado dentro do app com progresso, verificado pelo digest SHA-256 da versão e pelo certificado de assinatura do app e instalado pelo instalador do Android (com o fluxo da permissão “Instalar apps desconhecidos”). Configurações → “Atualizações do app” mostra a versão atual, qualquer atualização disponível e um botão manual “Verificar atualizações”.
 - **Rádio** — aba dedicada “Rádio” com radio-vibe.com: Populares, Avaliação, Gêneros e Países, busca de estações e carregamento contínuo das listas. Streams MP3 e HLS (`.m3u8`) tocam no player em segundo plano (inclui módulo HLS leve).
 - **6 temas** — Dispositivo (segue o modo claro/escuro do sistema e as cores do papel de parede / Material You no Android 12+), Claro, Escuro, Creme suave, Azul celeste, Azul espacial profundo.
 - **4 idiomas** — English, Русский, Português, 简体中文 + “Padrão do sistema”. O idioma pode ser alterado em Configurações e também aparece nas configurações de idioma por app do Android 13+.
@@ -57,17 +59,23 @@
 | ![Gêneros do FreeStock](screenshots/40_custom_freestock_genres.png) | ![Artistas do FreeStock](screenshots/41_custom_freestock_artists.png) |
 | ![Busca no FreeStock](screenshots/42_custom_freestock_search.png) | ![Site próprio Ambientblog](screenshots/43_custom_ambientblog_top.png) |
 | ![Gêneros do Ambientblog](screenshots/44_custom_ambientblog_genres.png) | ![Fallback em WebView](screenshots/45_custom_web_fallback.png) |
+| ![Serviços de streaming na tela inicial](screenshots/46_home_streaming.png) | ![Aviso de responsabilidade dos streamings](screenshots/47_streaming_warning.png) |
+| ![Lista de serviços de streaming](screenshots/48_streaming_services.png) | ![Player web do Yandex Music](screenshots/49_streaming_yandex.png) |
+| ![Player web do Apple Music](screenshots/50_streaming_apple.png) | ![Player web do VK Music](screenshots/51_streaming_vk.png) |
+| ![Erro ao carregar o SoundCloud e abrir no navegador](screenshots/52_streaming_error.png) | ![Atualização disponível](screenshots/53_update_available.png) |
+| ![Baixando atualização](screenshots/54_update_downloading.png) | ![Pronto para instalar](screenshots/55_update_ready.png) |
+| ![Instalador do sistema](screenshots/56_update_installer.png) | ![Atualizações do app nas configurações](screenshots/57_settings_updates.png) |
 
 Mais capturas na pasta [`screenshots/`](screenshots).
 
 ## Instalação
 
-1. Abra o [GitHub Releases](https://github.com/deaddynastydev/LibertyMP3/releases/latest) e baixe `LibertyMP3-v0.3.1.apk`.
+1. Abra o [GitHub Releases](https://github.com/deaddynastydev/LibertyMP3/releases/latest) e baixe `LibertyMP3-v0.4.0.apk`.
 2. Permita a instalação de fontes desconhecidas no aparelho e instale o APK.
 3. Ou instale via ADB:
 
 ```bash
-adb install -r LibertyMP3-v0.3.1.apk
+adb install -r LibertyMP3-v0.4.0.apk
 ```
 
 Requisitos mínimos: **Android 8.0 (API 26)** e conexão com a internet para streaming e downloads.
@@ -98,6 +106,8 @@ O mix “Para você” é calculado inteiramente no dispositivo em `Recommendati
 - **Painéis e carregamento contínuo:** cada fonte oferece os painéis Gêneros, Top paradas, Mais bem avaliadas, Coleções, Top álbuns, Artistas populares e Lançamentos (seções indisponíveis usam o equivalente mais próximo). Grades de cartões abrem listas de faixas; listas e grades carregam automaticamente a próxima página ao rolar (com botão “Carregar mais”), sem parar em 25 faixas.
 - **Sites personalizados:** links adicionados pelo usuário aparecem à direita das fontes integradas e são adaptados com os mesmos 7 painéis, cartões, busca e paginação das fontes integradas. O repositório rastreia o site uma vez: descobre seções de gêneros, artistas, álbuns, coleções, paradas e lançamentos na navegação, lê listas HTML de faixas, `<audio>`/links diretos, JSON-LD, JSON incorporado (Next.js/RSC, atributos `data-*`), RSS/Atom e feeds de podcast, e agrupa faixas por gênero, artista e álbum quando não há navegação. Páginas de cartões são carregadas sob demanda com paginação; se nenhum áudio puder ser extraído, o site abre em uma WebView integrada. Os sites podem ser adicionados ou removidos na janela “Adicionar site de música” e na tela da fonte. O player e o download enviam User-Agent de navegador e Referer da mesma origem para funcionar em sites com proteção de hotlink.
 - **Rádio:** a aba separada **Rádio** usa as páginas públicas do `radio-vibe.com` (Populares, Avaliação, Gêneros, Países, busca, listas paginadas de estações). As estações tocam como streams em segundo plano; há suporte a MP3/HTTP(S) e HLS `.m3u8` (`media3-exoplayer-hls`, tráfego cleartext permitido para streams HTTP antigos).
+- **Serviços de streaming:** a seção “Serviços de streaming” na tela inicial abre Yandex Music (`music.yandex.ru`), Zvuk / SberZvuk (`zvuk.com`), Apple Music (`music.apple.com`), VK Music (`vk.com/audio`), YouTube Music, Spotify, Deezer e SoundCloud em uma WebView integrada com cookies, armazenamento DOM, User-Agent de navegador e reprodução de mídia; a ação “Abrir no navegador” fica disponível para sites que bloqueiam navegadores integrados. O app não extrai áudio, não contorna DRM nem desbloqueia recursos pagos; planos gratuitos, contas e assinaturas são definidos por cada serviço. Um aviso obrigatório de responsabilidade pessoal é exibido a cada entrada antes de abrir a seção.
+- **Atualizações pelo GitHub:** o app verifica `api.github.com/repos/deaddynastydev/LibertyMP3/releases/latest` ao iniciar (erros são silenciosos) e oferece versões mais recentes em um diálogo; “Depois” memoriza a versão dispensada, enquanto Configurações → Atualizações do app sempre oferece uma verificação manual. O APK é baixado no armazenamento privado do app (`files/updates`), conferido com o `digest` (SHA-256) da versão do GitHub ou com o arquivo `.sha256`, e seu certificado de assinatura é comparado com o do app instalado antes de abrir o instalador do Android.
 - Faixas dessas fontes podem ser tocadas, favoritadas e baixadas offline como qualquer outra faixa do app.
 - **Tela de aviso:** antes da primeira abertura de qualquer fonte de terceiros (integrada ou personalizada), o app mostra uma tela de aviso bloqueante. Ela informa que o LibertyMP3 não tem vínculo com esses sites, apenas reproduz/baixa áudios que eles disponibilizam publicamente, e que **ao ouvir ou usar músicas desses recursos o usuário assume responsabilidade pessoal por cumprir as leis de direitos autorais, licenças e regras desses sites**. O usuário precisa tocar em “Entendo e aceito a responsabilidade”; “Cancelar” mantém a fonte fechada. O aceite é salvo localmente (`external_disclaimer_accepted`) e pode ser revisto em Configurações → “Aviso sobre fontes externas” ou no banner no topo de cada fonte.
 - Nota legal: o conteúdo desses sites de terceiros pode estar protegido por direitos autorais. O LibertyMP3 não hospeda nem distribui esse conteúdo; você usa essas fontes por sua conta e risco.
@@ -144,6 +154,10 @@ app/src/main/java/com/libertymp3/player/
 │   ├── CustomSourceStore.kt    sites próprios salvos (SharedPreferences)
 │   ├── RadioParsers.kt         parsers de estações, gêneros e países do radio-vibe.com
 │   └── RadioRepository.kt      rádio: populares, gêneros, países, avaliação, busca
+│   ├── StreamingServices.kt    catálogo integrado de serviços de streaming (URLs dos players web)
+│   ├── AppUpdate.kt           parsing de versões do GitHub, comparação de versões, helpers SHA-256
+│   ├── UpdateRepository.kt    verificação de atualizações + download verificado do APK
+│   └── UpdateInstaller.kt     helpers do instalador de pacotes / “instalar apps desconhecidos”
 ├── playback/PlaybackService.kt MediaSessionService + ExoPlayer
 └── ui/                         ViewModel, tema, componentes, telas
 docs/share/index.html           landing page de compartilhamento (GitHub Pages)
@@ -161,13 +175,21 @@ Requisitos: JDK 17+ (testado com Zulu JDK 21), Android SDK Platform 36, Build-To
 
 APK de debug: `app/build/outputs/apk/debug/app-debug.apk`.
 
-Testes unitários (31): parsing do archive.org, seleção MP3/Ogg/FLAC e filtro de arquivos privados, codificação de URL, ida e volta de links de compartilhamento, 6 testes do motor de recomendação (início a frio, bônus de artista/álbum, downloads acima de favoritos, limites de diversidade, sinais de histórico, exclusão de faixas conhecidas), 5 testes dos parsers Zaycev / Hitmo / Hitmos, 6 testes de coleções/artistas, cartões, limites de paginação, parsers do radio-vibe.com e extração de áudio de sites próprios e 6 testes do parser adaptativo de sites próprios (contêineres HTML, feeds iTunes, JSON-LD + data-tralbum, JSON RSC escapado, JSON API, classificação de URLs, estilos de paginação e durações).
+Testes unitários (41): parsing do archive.org, seleção MP3/Ogg/FLAC e filtro de arquivos privados, codificação de URL, ida e volta de links de compartilhamento, 6 testes do motor de recomendação (início a frio, bônus de artista/álbum, downloads acima de favoritos, limites de diversidade, sinais de histórico, exclusão de faixas conhecidas), 5 testes dos parsers Zaycev / Hitmo / Hitmos, 6 testes de coleções/artistas, cartões, limites de paginação, parsers do radio-vibe.com e extração de áudio de sites próprios, 6 testes do parser adaptativo de sites próprios (contêineres HTML, feeds iTunes, JSON-LD + data-tralbum, JSON RSC escapado, JSON API, classificação de URLs, estilos de paginação e durações), além de 10 testes de atualizações pelo GitHub (parsing/comparação de versões, seleção de APK e arquivo de checksum, formatos de digest, rejeição de rascunhos/pré-lançamentos e JSON inválido).
 
 ## Privacidade e permissões
 
 - Sem contas, análises ou anúncios; toda a personalização acontece localmente.
-- Permissões: `INTERNET`, `ACCESS_NETWORK_STATE` (streaming/downloads), `WAKE_LOCK` + `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_MEDIA_PLAYBACK` (reprodução em segundo plano), `POST_NOTIFICATIONS` (notificação de mídia no Android 13+). O tráfego HTTP sem criptografia é permitido apenas para que streams antigos de rádio online possam tocar.
-- As requisições de rede vão para archive.org (música, metadados, capas), as fontes de terceiros que você abre (zaycev.net, music.hitmo.net, rus.hitmos.fm, radio-vibe.com), sites adicionados por você, GitHub Pages (página de compartilhamento) e github.com (somente ao abrir o link do GitHub ou um link de compartilhamento sem o app instalado).
+- Permissões: `INTERNET`, `ACCESS_NETWORK_STATE` (streaming/downloads), `WAKE_LOCK` + `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_MEDIA_PLAYBACK` (reprodução em segundo plano), `POST_NOTIFICATIONS` (notificação de mídia no Android 13+), `REQUEST_INSTALL_PACKAGES` (atualizações do APK pelo app a partir do GitHub; cada instalação é confirmada pelo usuário no instalador do Android). O tráfego HTTP sem criptografia é permitido apenas para rádios antigas.
+- As requisições de rede vão para archive.org (música, metadados, capas), as fontes de terceiros que você abre (zaycev.net, music.hitmo.net, rus.hitmos.fm, radio-vibe.com), sites adicionados por você, GitHub Pages (página de compartilhamento), GitHub API (api.github.com — verificação de atualizações) e github.com (página da versão, download do APK), além dos sites dos serviços de streaming abertos na seção “Serviços de streaming” (music.yandex.ru, zvuk.com, music.apple.com, vk.com, music.youtube.com, open.spotify.com, deezer.com, soundcloud.com e seus CDNs).
+
+## Versão 0.4.0
+
+- **Seção de serviços de streaming:** seção separada na tela inicial com navegador integrado para Yandex Music, Zvuk (SberZvuk), Apple Music, VK Music, YouTube Music, Spotify, Deezer e SoundCloud.
+- **Aviso obrigatório de responsabilidade:** exibido todas as vezes que o usuário entra na seção; explica que o LibertyMP3 não é afiliado aos serviços, não contorna DRM, assinaturas ou restrições pagas, e que a audição está disponível apenas nos termos de cada serviço.
+- **Controles do player web:** cookies e sessões, User-Agent de navegador, atualizar, “Abrir no navegador”, voltar pelo histórico da WebView, progresso de carregamento e tela de erro com nova tentativa; o player nativo pausa quando um player web é aberto.
+- **Atualizações do app pelo GitHub:** verificação da versão mais recente ao iniciar, diálogo de atualização com progresso de download, verificação de SHA-256 e certificado de assinatura, instalador do Android com o fluxo “Instalar apps desconhecidos”, memória de “Depois” e verificação manual em Configurações → Atualizações do app.
+- Adicionadas a permissão `REQUEST_INSTALL_PACKAGES` e o FileProvider para APKs de atualização; 10 novos testes unitários do atualizador (41 no total); novas strings traduzidas para inglês, russo, português e chinês.
 
 ## Versão 0.3.1
 
