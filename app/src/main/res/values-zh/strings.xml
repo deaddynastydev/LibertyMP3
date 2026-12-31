@@ -155,7 +155,7 @@
     <string name="language_portuguese">Português</string>
     <string name="language_chinese">简体中文</string>
 
-    <string name="about_text">LibertyMP3 免费且合法地播放来自 Internet Archive 的音乐：Creative Commons 网络厂牌发行、现场演出以及 78 转老唱片。可保存曲目离线收听，获得贴合口味的专属推荐，还能与朋友分享歌曲。没有广告、无需账号、没有订阅——只有音乐。其他第三方来源（Zaycev.net、Hitmo.net、Hitmos.fm）属于外部网站，您需自行对其音乐的使用负责。</string>
+    <string name="about_text">LibertyMP3 免费且合法地播放来自 Internet Archive 的音乐：Creative Commons 网络厂牌发行、现场演出以及 78 转老唱片。可保存曲目离线收听，获得贴合口味的专属推荐，还能与朋友分享歌曲。没有广告、无需账号、没有订阅——只有音乐。其他第三方来源（Zaycev.net、Hitmo.net、Hitmos.fm，含榜单、曲风、歌单、专辑、歌手与新歌发行）、您自行添加的音乐网站以及来自 radio-vibe.com 的网络电台均属于外部网站，您需自行对其音乐的使用负责。</string>
     <string name="about_note">在线播放和下载需要网络连接。</string>
     <string name="about_open_source">archive.org</string>
     <string name="about_github">GitHub</string>
@@ -166,11 +166,11 @@
     <string name="external_sources_title">更多音乐来源</string>
     <string name="external_sources_subtitle">第三方网站，使用责任由您自行承担。</string>
     <string name="source_zaycev">Zaycev.net</string>
-    <string name="source_zaycev_desc">Zaycev.net 榜单与搜索</string>
+    <string name="source_zaycev_desc">Zaycev.net 的榜单、歌单与搜索</string>
     <string name="source_hitmo">Hitmo.net</string>
-    <string name="source_hitmo_desc">Hitmo.net Top 100 与搜索</string>
+    <string name="source_hitmo_desc">Hitmo.net 的榜单、专辑、歌手与搜索</string>
     <string name="source_hitmos">Hitmos.fm</string>
-    <string name="source_hitmos_desc">Hitmos.fm 榜单与搜索</string>
+    <string name="source_hitmos_desc">Hitmos.fm 的榜单、曲风、歌手与搜索</string>
     <string name="external_search_hint">在 %1$s 搜索…</string>
     <string name="external_top_title">%1$s 热门曲目</string>
     <string name="external_search_results_title">%1$s 搜索结果</string>
@@ -186,4 +186,49 @@
     <string name="warning_decline">取消</string>
     <string name="warning_banner">第三方来源 · 使用责任由您自行承担</string>
     <string name="settings_warning_button">关于第三方来源的免责声明</string>
+    <!-- v0.3.0: panels, custom sources, radio -->
+    <string name="panel_genres">曲风</string>
+    <string name="panel_top_charts">热门榜单</string>
+    <string name="panel_rated">高评分歌曲</string>
+    <string name="panel_collections">精选歌单</string>
+    <string name="panel_albums">热门专辑</string>
+    <string name="panel_artists">热门歌手</string>
+    <string name="panel_new">新歌发行</string>
+    <string name="panel_radio_popular">热门电台</string>
+    <string name="panel_radio_genres">曲风</string>
+    <string name="panel_radio_rating">评分榜</string>
+    <string name="panel_radio_countries">国家/地区</string>
+    <string name="external_panel_title">%2$s 的%1$s</string>
+    <string name="nav_radio">电台</string>
+    <string name="radio_title">电台</string>
+    <string name="radio_subtitle">来自 radio-vibe.com 的电台</string>
+    <string name="radio_search_hint">搜索电台…</string>
+    <string name="radio_search_results_title">电台：%1$s</string>
+    <string name="radio_loading">正在加载电台…</string>
+    <string name="radio_empty_title">未找到电台</string>
+    <string name="radio_empty_subtitle">请尝试其他关键词或分类。</string>
+    <string name="radio_open">收听</string>
+    <string name="radio_card_title">电台</string>
+    <string name="radio_card_subtitle">全球 42,000+ 电台</string>
+    <string name="radio_stations_count">%1$s 个电台</string>
+    <plurals name="stations_count">
+        <item quantity="other">%d 个电台</item>
+    </plurals>
+    <string name="custom_source_add">添加网站</string>
+    <string name="custom_source_add_title">添加音乐网站</string>
+    <string name="custom_source_name_hint">名称（可选）</string>
+    <string name="custom_source_url_hint">https://example.com</string>
+    <string name="custom_source_invalid">请输入有效的 http(s) 链接</string>
+    <string name="custom_source_existing">已添加的网站</string>
+    <string name="custom_source_delete">删除</string>
+    <string name="custom_source_delete_title">删除网站？</string>
+    <string name="custom_source_delete_text">要将 %1$s 从您的来源中移除吗？</string>
+    <string name="custom_source_loading">正在加载网站…</string>
+    <string name="custom_source_tracks_title">网站中找到的音频</string>
+    <string name="custom_source_empty_title">此处没有可播放的内容</string>
+    <string name="custom_source_empty_subtitle">该网站未提供直接音频链接。请尝试其他链接或 RSS 订阅源。</string>
+    <string name="warning_text_1_custom">LibertyMP3 与该网站无关。应用仅播放该网站公开提供的音频。</string>
+    <plurals name="items_count">
+        <item quantity="other">%d 项</item>
+    </plurals>
 </resources>

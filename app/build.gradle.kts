@@ -12,8 +12,8 @@ android {
         applicationId = "com.libertymp3.player"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -72,6 +72,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4")
 
     implementation("androidx.media3:media3-exoplayer:1.11.2")
+    implementation("androidx.media3:media3-exoplayer-hls:1.11.2")
     implementation("androidx.media3:media3-session:1.11.2")
     implementation("androidx.media3:media3-common:1.11.2")
 

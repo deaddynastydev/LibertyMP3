@@ -4,7 +4,7 @@
 
 **语言：** [English](README.md) | [Русский](README.ru.md) | [Português (Brasil)](README.pt-BR.md) | 简体中文
 
-**版本：** 0.2.0
+**版本：** 0.3.0
 
 > **Android 兼容性：** LibertyMP3 支持 **Android 8.0 Oreo（API 26）及以上版本**。
 > 使用 `compileSdk 36` / `targetSdk 36` 构建，并已在 **Android 16（API 36）** 上测试。
@@ -25,6 +25,10 @@
   - 如果对方已安装 LibertyMP3，落地页会立即通过 `libertymp3://track?t=…` 深链打开应用，并在播放器中播放分享的曲目。
   - 如果未安装，页面会跳转到 [GitHub Releases](https://github.com/deaddynastydev/LibertyMP3/releases/latest) 供对方下载。
 - **更多第三方来源：Zaycev.net、Hitmo.net 和 Hitmos.fm** — 可在首页「更多音乐来源」卡片中查看各来源的榜单与搜索。首次打开任一第三方来源前，会显示阻断式警告页面：LibertyMP3 与这些网站没有任何关联，**用户需对收听和使用其音乐承担个人责任**。同意状态保存在设备本地；可随时在设置或来源页面顶部的提示条中重新查看警告。
+- **突破 25 首的持续加载** — Zaycev.net、Hitmo.net 和 Hitmos.fm 的栏目、卡片网格和曲目列表会在滚动时自动加载下一页（无限滚动，并提供「加载更多」按钮作为后备）。
+- **外部来源栏目** — 曲风、热门榜单、高评分歌曲、精选歌单、热门专辑、热门歌手和新歌发行；点击卡片可进入可分页加载的曲目列表。
+- **自定义音乐网站** — 通过内置来源右侧的「添加网站」按钮添加任意网站链接。应用会自动查找直接音频链接、`<audio>`/HTML 音频链接以及 RSS/Atom 订阅源；若无法提取，则在内置 WebView 中打开该网站。自定义网站保存在设备本地，可在添加对话框或来源页面中删除，同样适用第三方责任警告。
+- **电台** — 由 radio-vibe.com 提供支持的独立「电台」标签页：热门、评分榜、曲风和国家/地区、电台搜索以及电台列表无限加载；MP3 与 HLS（`.m3u8`）流可在后台播放器中播放（内置轻量 HLS 模块）。
 - **6 套主题** — 跟随设备（跟随系统深浅色模式与壁纸取色，Android 12+ Material You）、浅色、深色、柔和奶油、蔚蓝晴空、深蓝太空。
 - **4 种语言** — English、Русский、Português、简体中文，以及「跟随系统」。可在设置中切换语言，并接入 Android 13+ 的系统按应用语言设置。
 - **完整播放器** — 播放/暂停、上一首/下一首、拖动进度、随机播放、循环播放（关闭/列表/单曲）、播放队列、收藏、下载、带媒体通知的后台播放、音频焦点、耳机拔出处理以及不可用曲目自动跳过。
@@ -42,17 +46,23 @@
 | ![更多音乐来源](screenshots/18_home_sources_card.png) | ![责任警告页面](screenshots/19_warning_english.png) |
 | ![Zaycev.net 来源](screenshots/20_zaycev_net.png) | ![Hitmo.net 来源](screenshots/21_hitmo_net.png) |
 | ![Hitmos.fm 来源](screenshots/22_hitmos_fm.png) | ![俄语警告页面](screenshots/23_warning_russian.png) |
+| ![电台](screenshots/24_radio_popular.png) | ![电台曲风](screenshots/25_radio_genres.png) |
+| ![Zaycev.net 栏目](screenshots/26_zaycev_collections.png) | ![首页上的自定义网站](screenshots/27_home_custom_site.png) |
+| ![添加音乐网站](screenshots/28_add_music_site.png) | ![自定义来源页面](screenshots/29_custom_source.png) |
+| ![俄语电台](screenshots/30_radio_russian.png) | ![自定义网站警告](screenshots/31_warning_custom_site.png) |
+| ![Hitmos.fm 榜单](screenshots/32_hitmos_top_charts.png) | ![Hitmo.net 专辑](screenshots/33_hitmo_albums.png) |
+| ![俄语首页](screenshots/34_home_russian.png) | ![首页](screenshots/35_home_english.png) |
 
 更多截图见 [`screenshots/`](screenshots) 文件夹。
 
 ## 安装
 
-1. 打开 [GitHub Releases](https://github.com/deaddynastydev/LibertyMP3/releases/latest)，下载 `LibertyMP3-v0.2.0.apk`。
+1. 打开 [GitHub Releases](https://github.com/deaddynastydev/LibertyMP3/releases/latest)，下载 `LibertyMP3-v0.3.0.apk`。
 2. 在设备上允许「安装未知来源应用」，然后安装 APK。
 3. 或通过 ADB 安装：
 
 ```bash
-adb install -r LibertyMP3-v0.2.0.apk
+adb install -r LibertyMP3-v0.3.0.apk
 ```
 
 最低要求：**Android 8.0（API 26）**，流媒体播放与下载需要网络连接。
@@ -77,12 +87,15 @@ adb install -r LibertyMP3-v0.2.0.apk
 
 ## 第三方来源与责任声明
 
-- **Zaycev.net** — 公开的榜单与搜索 JSON API（`/api/external/pages/index/top`、`/pages/search/tracks`），通过 `track/filezmeta` 获取播放哈希，再通过 `track/play/{hash}` 获取临时签名音频地址。
-- **Hitmo.net** — `music.hitmo.net` 的公开页面（`/top`、`/search/{query}`），音频地址为 `p1.hitmo.net` 的直接 MP3 链接。
-- **Hitmos.fm** — `i.hitmos.fm` 的公开页面（重定向到 `rus.hitmos.fm`；`/` 与 `/search?q=…`），音频地址为 `pl1/pl2.hitmos.fm` 的直接 MP3 链接。
-- 这些来源的曲目同样可以播放、收藏以及下载后离线收听。
-- **警告页面：** 首次打开任一第三方来源前，应用会显示阻断式警告页面，说明 LibertyMP3 与 Zaycev.net、Hitmo.net、Hitmos.fm 没有任何关联，仅播放和下载这些网站公开提供的音频，并且**收听或使用这些资源中的音乐即表示用户对遵守版权法、许可协议及这些网站的规定承担个人责任**。用户必须点击「我理解并承担个人责任」才能继续；点击「取消」则保持关闭。同意状态保存在本地（`external_disclaimer_accepted`），可在 设置 →「关于第三方来源的免责声明」或来源页面顶部的提示条中重新查看。
-- 法律提示：第三方网站的内容可能受版权保护。LibertyMP3 不托管、不分发这些内容；使用这些来源的风险和责任由用户自行承担。
+- **Zaycev.net** — `zaycev.net/api/external` 公开 JSON API（榜单、新歌、搜索、曲风、精选歌单、歌手）；通过 `track/filezmeta` 获取播放哈希，再通过 `track/play/{hash}` 获取临时签名音频地址。
+- **Hitmo.net** — `music.hitmo.net` 的公开页面（Top 100、搜索、曲风、精选歌单、专辑、歌手以及首页「Новинки музыки」歌单）；音频地址为 `p1.hitmo.net` 的直接 MP3 链接。
+- **Hitmos.fm** — `i.hitmos.fm` 的公开页面（重定向到 `rus.hitmos.fm`：热门榜单、高评分歌曲、新歌发行、曲风、歌单、专辑、歌手、搜索）；音频地址为 `pl1/pl2.hitmos.fm` 的直接 MP3 链接。
+- **栏目与持续加载：** 每个来源均提供曲风、热门榜单、高评分歌曲、精选歌单、热门专辑、热门歌手和新歌发行栏目（缺失的栏目会回退到最接近的分类）。卡片网格可进入曲目列表；列表与网格在滚动时会自动加载下一页（同时提供「加载更多」按钮），不再停留在 25 首。
+- **自定义网站：** 用户添加的链接显示在内置来源右侧，可在「添加音乐网站」对话框（或来源页面）中添加和删除。`CustomSiteParser` 会提取直接音频链接、`<audio>`/HTML 音频链接和 RSS/Atom 订阅源；若无法提取，则在内置 WebView 中打开该网站。直播 `.m3u8` 链接会直接作为 HLS 播放。
+- **电台：** 独立的**电台**标签页使用 `radio-vibe.com` 的公开页面（热门、评分榜、曲风、国家/地区、搜索以及分页电台列表）。电台以后台流形式播放，支持 MP3/HTTP(S) 与 HLS `.m3u8`（引入 `media3-exoplayer-hls`，并允许旧式 HTTP 流的明文传输）。
+- 这些来源的曲目与普通曲目一样可以播放、收藏和离线下载。
+- **警告页面：** 首次打开任一第三方来源（内置或自定义）前，应用会显示阻断式警告页面，说明 LibertyMP3 与这些网站没有任何关联，仅播放和下载它们公开提供的音频，并且**收听或使用这些资源中的音乐即表示用户对遵守版权法、许可协议及这些网站的规定承担个人责任**。用户必须点击「我理解并承担个人责任」才能继续；点击「取消」则保持关闭。同意状态保存在本地（`external_disclaimer_accepted`），可在设置 →「关于第三方来源的免责声明」或每个来源页面顶部的提示条中重新查看。
+- 法律说明：这些第三方网站的内容可能受版权保护。LibertyMP3 不托管也不分发这些内容；使用这些来源的风险由您自行承担。
 
 ## 数据来源与合法性
 
@@ -96,7 +109,7 @@ adb install -r LibertyMP3-v0.2.0.apk
 ## 技术栈
 
 - Kotlin、Jetpack Compose（BOM 2026.05.01，Material 3 1.4.0）、AGP 9.0.1（内置 Kotlin）、Compose 编译器插件 2.4.10、Gradle 9.1.0
-- Media3 ExoPlayer / MediaSession 1.11.2
+- Media3 ExoPlayer / MediaSession / HLS (`media3-exoplayer-hls`) 1.11.2
 - OkHttp 4.12、Gson 2.11、Coil 2.7
 - `compileSdk = 36`、`targetSdk = 36`、`minSdk = 26`
 
@@ -116,7 +129,14 @@ app/src/main/java/com/libertymp3/player/
 │   ├── FavoritesStore.kt       收藏（SharedPreferences 中的 JSON）
 │   ├── ListeningHistoryStore.kt 最近播放历史
 │   ├── ShareLinks.kt           分享链接编解码
-│   └── SettingsStore.kt        主题与按应用语言管理
+│   ├── SettingsStore.kt        主题与应用内语言管理
+│   ├── ExternalSources.kt      内置来源、栏目、卡片与自定义网站模型
+│   ├── ExternalParsers.kt      Zaycev JSON 与 Hitmo/Hitmos HTML/RSC 解析、分页
+│   ├── ExternalMusicRepository.kt 内置来源与自定义网站的分页加载
+│   ├── CustomSiteParser.kt     自定义网站的直接音频/HTML/RSS 提取
+│   ├── CustomSourceStore.kt    已保存的自定义网站（SharedPreferences）
+│   ├── RadioParsers.kt         radio-vibe.com 电台、曲风与国家解析
+│   └── RadioRepository.kt      电台：热门、曲风、国家、评分、搜索
 ├── playback/PlaybackService.kt MediaSessionService + ExoPlayer
 └── ui/                         ViewModel、主题、组件、页面
 docs/share/index.html           分享落地页（GitHub Pages）
@@ -134,13 +154,24 @@ screenshots/                    应用截图
 
 Debug APK：`app/build/outputs/apk/debug/app-debug.apk`。
 
-单元测试（19 项）：archive.org 解析、MP3/Ogg/FLAC 选择与私有文件过滤、URL 编码、分享链接往返、6 项推荐引擎测试（冷启动、艺人/专辑加权、下载优于收藏、多样性上限、历史信号、排除已知曲目），以及 5 项 Zaycev / Hitmo / Hitmos 解析测试。
+单元测试（25 项）：archive.org 解析、MP3/Ogg/FLAC 选择与私有文件过滤、URL 编码、分享链接往返、6 项推荐引擎测试（冷启动、艺人/专辑加权、下载优于收藏、多样性上限、历史信号、排除已知曲目）、5 项 Zaycev / Hitmo / Hitmos 解析测试，以及 6 项 Zaycev 歌单/歌手、Hitmo/Hitmos 卡片、分页上限、radio-vibe.com 解析和自定义网站提取测试。
 
 ## 隐私与权限
 
-- 无账号、无统计分析、无广告；所有个性化均在本地完成。
-- 权限：`INTERNET`、`ACCESS_NETWORK_STATE`（流媒体/下载）、`WAKE_LOCK` + `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_MEDIA_PLAYBACK`（后台播放）、`POST_NOTIFICATIONS`（Android 13+ 媒体通知）。
-- 网络请求发往 archive.org（音乐、元数据、封面）、GitHub Pages（分享落地页）以及 github.com（仅在打开 GitHub 链接或未安装应用时打开分享链接时）。
+- 无账号、无统计、无广告；所有个性化均在本地完成。
+- 权限：`INTERNET`、`ACCESS_NETWORK_STATE`（流媒体/下载）、`WAKE_LOCK` + `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_MEDIA_PLAYBACK`（后台播放）、`POST_NOTIFICATIONS`（Android 13+ 媒体通知）。仅允许明文 HTTP 流量，以便播放旧式网络电台流。
+- 网络请求会访问 archive.org（音乐、元数据、封面）、您打开的第三方来源（zaycev.net、music.hitmo.net、rus.hitmos.fm、radio-vibe.com）、您添加的网站、GitHub Pages（分享落地页）以及 github.com（仅在您打开 GitHub 链接或未安装应用时打开分享链接）。
+
+## 版本 0.3.0
+
+- **外部来源栏目：** Zaycev.net、Hitmo.net 和 Hitmos.fm 现提供曲风、热门榜单、高评分歌曲、精选歌单、热门专辑、热门歌手和新歌发行，点击卡片可进入曲目列表。
+- **分页与无限加载：** 外部来源和电台不再局限于 25 首（滚动自动加载下一页，并提供「加载更多」按钮）。
+- **自定义音乐网站：** 可添加、使用和删除显示在内置来源右侧的自定义网站链接；自动发现音频（直接链接、HTML/`<audio>`、RSS/Atom），无法提取时回退到内置 WebView。
+- **电台标签页：** 来自 radio-vibe.com 的电台——热门、评分榜、曲风、国家/地区、搜索以及分页电台列表；支持 MP3 与 HLS 播放。
+- **6 标签底部导航**（首页、为你推荐、搜索、资料库、电台、设置）以及首页的电台横幅。
+- 第三方责任警告现在同样涵盖自定义网站。
+- 新增 6 项单元测试（共 25 项）；所有新界面文字均已翻译为英语、俄语、葡萄牙语和中文。
+
 
 ## 版本 0.2.0
 

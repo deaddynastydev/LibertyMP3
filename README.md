@@ -4,7 +4,7 @@
 
 **Languages:** English | [Русский](README.ru.md) | [Português (Brasil)](README.pt-BR.md) | [简体中文](README.zh-CN.md)
 
-**Version:** 0.2.0
+**Version:** 0.3.0
 
 > **Android compatibility:** LibertyMP3 works on **Android 8.0 Oreo (API 26) and newer**.
 > It is built with `compileSdk 36` / `targetSdk 36` and has been tested on **Android 16 (API 36)**.
@@ -25,6 +25,10 @@
   - If LibertyMP3 is installed, the landing page immediately launches the app via `libertymp3://track?t=…` (deep link) and opens the shared track in the player.
   - If the app is not installed, the page redirects to [GitHub Releases](https://github.com/deaddynastydev/LibertyMP3/releases/latest) so the person can download it.
 - **Additional third-party sources: Zaycev.net, Hitmo.net and Hitmos.fm** — charts and search on each source, right from the “More music sources” card on Home. Before any of these sources can be opened, a blocking warning screen explains that LibertyMP3 is not affiliated with those websites and that **the user bears personal responsibility** for listening to and using their music. Acceptance is stored on the device; the warning can be reopened from Settings or from the banner on each source screen.
+- **Live loading beyond 25 tracks** — panels, card grids and track lists on Zaycev.net, Hitmo.net and Hitmos.fm load the next page automatically as you scroll (infinite scroll with a “Load more” fallback).
+- **Panels on external sources** — Genres, Top charts, Rated tracks, Collections, Top albums, Popular artists and New releases; cards open into playable track lists with pagination.
+- **Your own music sites** — add any site link with the “Add site” chip shown to the right of the built-in sources. The app finds direct audio links, `<audio>`/HTML audio links and RSS/Atom feeds; if nothing can be extracted, the site opens inside an embedded WebView. Custom sites are saved on the device and can be deleted from the add dialog or the source screen. The responsibility warning applies to them too.
+- **Radio** — a dedicated Radio tab powered by radio-vibe.com: Popular, Rating, Genres and Countries, station search and infinite loading of station lists. MP3 and HLS (`.m3u8`) streams play in the background player (includes a lightweight HLS module).
 - **6 themes** — Device (follows system dark/light mode and wallpaper colors / Material You on Android 12+), Light, Dark, Soft cream, Azure blue, Deep space blue.
 - **4 languages** — English, Русский, Português, 简体中文, plus “System default”. The language can be changed in Settings and is also exposed to Android 13+ per-app language settings.
 - **Full-featured player** — play/pause, next/previous, seek, shuffle, repeat (off/all/one), queue, favorites, downloads, background playback with a media notification, audio focus, noisy-headphone handling, automatic skip of unavailable tracks.
@@ -42,17 +46,23 @@
 | ![More music sources](screenshots/18_home_sources_card.png) | ![Responsibility warning](screenshots/19_warning_english.png) |
 | ![Zaycev.net source](screenshots/20_zaycev_net.png) | ![Hitmo.net source](screenshots/21_hitmo_net.png) |
 | ![Hitmos.fm source](screenshots/22_hitmos_fm.png) | ![Russian warning](screenshots/23_warning_russian.png) |
+| ![Radio](screenshots/24_radio_popular.png) | ![Radio genres](screenshots/25_radio_genres.png) |
+| ![Zaycev.net panels](screenshots/26_zaycev_collections.png) | ![Custom site on Home](screenshots/27_home_custom_site.png) |
+| ![Add music site](screenshots/28_add_music_site.png) | ![Custom source screen](screenshots/29_custom_source.png) |
+| ![Radio in Russian](screenshots/30_radio_russian.png) | ![Custom site warning](screenshots/31_warning_custom_site.png) |
+| ![Hitmos.fm charts](screenshots/32_hitmos_top_charts.png) | ![Hitmo.net albums](screenshots/33_hitmo_albums.png) |
+| ![Home in Russian](screenshots/34_home_russian.png) | ![Home](screenshots/35_home_english.png) |
 
 More screenshots are in the [`screenshots/`](screenshots) folder.
 
 ## Installation
 
-1. Open [GitHub Releases](https://github.com/deaddynastydev/LibertyMP3/releases/latest) and download `LibertyMP3-v0.2.0.apk`.
+1. Open [GitHub Releases](https://github.com/deaddynastydev/LibertyMP3/releases/latest) and download `LibertyMP3-v0.3.0.apk`.
 2. Allow installation from unknown sources on your Android device and install the APK.
 3. Or install via ADB:
 
 ```bash
-adb install -r LibertyMP3-v0.2.0.apk
+adb install -r LibertyMP3-v0.3.0.apk
 ```
 
 Minimum requirements: **Android 8.0 (API 26)**, an internet connection for streaming and downloads.
@@ -77,11 +87,14 @@ The “For you” mix is computed entirely on the device in `RecommendationEngin
 
 ## External sources and responsibility
 
-- **Zaycev.net** — public chart and search JSON API (`/api/external/pages/index/top`, `/pages/search/tracks`), playback hashes via `track/filezmeta` and a temporary signed stream URL via `track/play/{hash}`.
-- **Hitmo.net** — public pages of `music.hitmo.net` (`/top`, `/search/{query}`); stream URLs are direct MP3 links from `p1.hitmo.net`.
-- **Hitmos.fm** — public pages of `i.hitmos.fm` (redirects to `rus.hitmos.fm`; `/` and `/search?q=…`); stream URLs are direct MP3 links from `pl1/pl2.hitmos.fm`.
+- **Zaycev.net** — public JSON API `zaycev.net/api/external` (top, new releases, search, genres, music collections, artists); playback hashes via `track/filezmeta` and a temporary signed stream URL via `track/play/{hash}`.
+- **Hitmo.net** — public pages of `music.hitmo.net` (top 100, search, genres, collections, albums, artists, the home “Новинки музыки” collection); stream URLs are direct MP3 links from `p1.hitmo.net`.
+- **Hitmos.fm** — public pages of `i.hitmos.fm` (redirects to `rus.hitmos.fm`: top charts, rated tracks, new releases, genres, collections, albums, artists, search); stream URLs are direct MP3 links from `pl1/pl2.hitmos.fm`.
+- **Panels and live loading:** every source exposes the panels Genres, Top charts, Rated tracks, Collections, Top albums, Popular artists and New releases (unavailable sections fall back to the closest equivalent). Card grids open into track lists; lists and grids load the next page automatically when you scroll (with a “Load more” fallback) instead of stopping at 25 tracks.
+- **Custom sites:** user-added links appear to the right of the built-in sources and can be added or deleted in the “Add music site” dialog (and on the source screen). `CustomSiteParser` extracts direct audio links, `<audio>`/HTML audio links and RSS/Atom feeds; when nothing can be extracted the website opens in an embedded WebView. Live `.m3u8` links play directly as HLS.
+- **Radio:** the separate **Radio** tab uses the public pages of `radio-vibe.com` (Popular, Rating, Genres, Countries, search, paginated station lists). Stations play as background streams; both MP3/HTTP(S) and HLS `.m3u8` are supported (`media3-exoplayer-hls`, cleartext allowed for legacy HTTP streams).
 - Tracks from these sources can be played, favorited and downloaded offline like any other track in the app.
-- **Warning screen:** before the first opening of any third-party source, the app shows a blocking warning screen. It states that LibertyMP3 is not affiliated with Zaycev.net, Hitmo.net or Hitmos.fm, only plays/downloads audio that those sites publicly provide, and that **by listening to or using music from these resources the user bears personal responsibility for complying with copyright law, licenses and the rules of those websites**. The user must press “I understand and accept responsibility”; “Cancel” keeps the sources closed. The acceptance is stored locally (`external_disclaimer_accepted`), can be reviewed again from Settings → “Disclaimer about external sources” or from the banner at the top of each source screen.
+- **Warning screen:** before the first opening of any third-party source (built-in or custom), the app shows a blocking warning screen. It states that LibertyMP3 is not affiliated with those websites, only plays/downloads audio that they publicly provide, and that **by listening to or using music from these resources the user bears personal responsibility for complying with copyright law, licenses and the rules of those websites**. The user must press “I understand and accept responsibility”; “Cancel” keeps the source closed. Acceptance is stored locally (`external_disclaimer_accepted`) and can be reviewed again from Settings → “Disclaimer about external sources” or from the banner at the top of each source screen.
 - Legal note: the content of these third-party websites may be protected by copyright. LibertyMP3 does not host or distribute it; you use those sources at your own responsibility.
 
 ## Data source and legality
@@ -96,7 +109,7 @@ The app does not host or redistribute music itself: everything is streamed or do
 ## Tech stack
 
 - Kotlin, Jetpack Compose (BOM 2026.05.01, Material 3 1.4.0), AGP 9.0.1 with built-in Kotlin, compose compiler plugin 2.4.10, Gradle 9.1.0
-- Media3 ExoPlayer / MediaSession 1.11.2
+- Media3 ExoPlayer / MediaSession / HLS (`media3-exoplayer-hls`) 1.11.2
 - OkHttp 4.12, Gson 2.11, Coil 2.7
 - `compileSdk = 36`, `targetSdk = 36`, `minSdk = 26`
 
@@ -116,7 +129,14 @@ app/src/main/java/com/libertymp3/player/
 │   ├── FavoritesStore.kt       favorites (JSON in SharedPreferences)
 │   ├── ListeningHistoryStore.kt recently played tracks
 │   ├── ShareLinks.kt           share link encode/decode
-│   └── SettingsStore.kt        theme + per-app language manager
+│   ├── SettingsStore.kt        theme + per-app language manager
+│   ├── ExternalSources.kt      built-in sources, panels, cards, custom source model
+│   ├── ExternalParsers.kt      Zaycev JSON + Hitmo/Hitmos HTML/RSC parsers, pagination
+│   ├── ExternalMusicRepository.kt paged loading for built-in sources and custom sites
+│   ├── CustomSiteParser.kt     direct audio / HTML / RSS extraction for custom sites
+│   ├── CustomSourceStore.kt    saved custom sites (SharedPreferences)
+│   ├── RadioParsers.kt         radio-vibe.com station, genre and country parsers
+│   └── RadioRepository.kt      radio: popular, genres, countries, rating, search
 ├── playback/PlaybackService.kt MediaSessionService + ExoPlayer
 └── ui/                         ViewModel, theme, components, screens
 docs/share/index.html           GitHub Pages share landing page
@@ -134,13 +154,24 @@ Requirements: JDK 17+ (tested with Zulu JDK 21), Android SDK Platform 36, Build-
 
 Debug APK: `app/build/outputs/apk/debug/app-debug.apk`.
 
-Unit tests (19): archive parsing, MP3/Ogg/FLAC selection and private-file filtering, URL encoding, share-link round-trips, 6 recommendation-engine tests (cold start, artist/album boost, downloads outweighing favorites, diversity caps, history signals, known-track exclusion) and 5 tests for the Zaycev / Hitmo / Hitmos parsers.
+Unit tests (25): archive parsing, MP3/Ogg/FLAC selection and private-file filtering, URL encoding, share-link round-trips, 6 recommendation-engine tests (cold start, artist/album boost, downloads outweighing favorites, diversity caps, history signals, known-track exclusion), 5 tests for the Zaycev / Hitmo / Hitmos parsers and 6 tests for Zaycev collections/artists, Hitmo/Hitmos cards, pagination limits, radio-vibe.com parsers and custom site extraction.
 
 ## Privacy and permissions
 
 - No accounts, analytics or ads; all personalization happens locally.
-- Permissions: `INTERNET`, `ACCESS_NETWORK_STATE` (streaming/downloads), `WAKE_LOCK` + `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_MEDIA_PLAYBACK` (background playback), `POST_NOTIFICATIONS` (media notification on Android 13+).
-- Network requests go to archive.org (music, metadata, artwork), GitHub Pages (share landing page) and github.com (only when you open the GitHub link or a share link when the app is not installed).
+- Permissions: `INTERNET`, `ACCESS_NETWORK_STATE` (streaming/downloads), `WAKE_LOCK` + `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_MEDIA_PLAYBACK` (background playback), `POST_NOTIFICATIONS` (media notification on Android 13+). Cleartext HTTP traffic is enabled only so legacy internet-radio streams can play.
+- Network requests go to archive.org (music, metadata, artwork), the third-party sources you open (zaycev.net, music.hitmo.net, rus.hitmos.fm, radio-vibe.com), user-added sites you open or refresh, GitHub Pages (share landing page) and github.com (only when you open the GitHub link or a share link when the app is not installed).
+
+## Version 0.3.0
+
+- **Panels on external sources:** Genres, Top charts, Rated tracks, Collections, Top albums, Popular artists and New releases on Zaycev.net, Hitmo.net and Hitmos.fm, with cards opening into track lists.
+- **Pagination / infinite scroll:** external sources and radio now load far beyond 25 tracks (automatic next-page loading plus a “Load more” fallback).
+- **Custom music sites:** add, use and delete your own site links shown to the right of the built-in sources; automatic audio discovery (direct audio, HTML/`<audio>`, RSS/Atom) with an embedded WebView fallback.
+- **Radio tab:** radio-vibe.com stations — Popular, Rating, Genres, Countries, search and paginated station lists; MP3 and HLS playback.
+- **6-tab bottom navigation** (Home, For you, Search, Library, Radio, Settings) and a Radio banner on Home.
+- The blocking third-party responsibility warning now also covers custom sites.
+- 6 new unit tests (25 total); all new strings translated into English, Russian, Portuguese and Chinese.
+
 
 ## Version 0.2.0
 

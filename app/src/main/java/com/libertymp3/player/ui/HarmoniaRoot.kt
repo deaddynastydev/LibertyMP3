@@ -12,29 +12,34 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,24 +49,32 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.libertymp3.player.R
 import com.libertymp3.player.ui.components.MiniPlayer
 import com.libertymp3.player.ui.components.ThemedBackground
+import com.libertymp3.player.ui.screens.CustomSourceScreen
 import com.libertymp3.player.ui.screens.ExternalDisclaimerScreen
 import com.libertymp3.player.ui.screens.ExternalSourceScreen
 import com.libertymp3.player.ui.screens.ForYouScreen
 import com.libertymp3.player.ui.screens.HomeScreen
 import com.libertymp3.player.ui.screens.LibraryScreen
 import com.libertymp3.player.ui.screens.NowPlayingScreen
+import com.libertymp3.player.ui.screens.RadioScreen
 import com.libertymp3.player.ui.screens.SearchScreen
 import com.libertymp3.player.ui.screens.SettingsScreen
 import com.libertymp3.player.ui.theme.HarmoniaTheme
@@ -85,7 +98,10 @@ fun HarmoniaRoot(
     val sharedTrack by viewModel.sharedTrack.collectAsStateWithLifecycle()
     val externalState by viewModel.external.collectAsStateWithLifecycle()
     val warningState by viewModel.warning.collectAsStateWithLifecycle()
+    val customSources by viewModel.customSources.collectAsStateWithLifecycle()
+    val radioState by viewModel.radio.collectAsStateWithLifecycle()
 
+    val externalVisible = externalState.source != null || externalState.customSource != null
     val favoriteIds = remember(favorites) { favorites.map { it.id }.toSet() }
     val downloadedIds = remember(downloads) { downloads.map { it.track.id }.toSet() }
 
@@ -106,8 +122,9 @@ fun HarmoniaRoot(
     }
 
     LaunchedEffect(selectedTab) {
-        if (selectedTab == 1) {
-            viewModel.openForYou()
+        when (selectedTab) {
+            1 -> viewModel.openForYou()
+            4 -> viewModel.openRadio()
         }
     }
 
@@ -129,13 +146,18 @@ fun HarmoniaRoot(
         if (player.currentTrack == null) showNowPlaying = false
     }
 
-    BackHandler(enabled = !showNowPlaying && externalState.source != null) {
+    // Back handlers: later-registered handlers take precedence.
+    BackHandler(
+        enabled = !showNowPlaying && !externalVisible && selectedTab != 0 &&
+            warningState.visible.not()
+    ) {
+        val consumedByRadio = selectedTab == 4 && viewModel.radioBackIfNeeded()
+        if (!consumedByRadio) selectedTab = 0
+    }
+    BackHandler(enabled = !showNowPlaying && externalVisible && !warningState.visible) {
         viewModel.closeExternalSource()
     }
-    BackHandler(enabled = showNowPlaying) { showNowPlaying = false }
-    BackHandler(enabled = !showNowPlaying && externalState.source == null && selectedTab != 0) {
-        selectedTab = 0
-    }
+    BackHandler(enabled = showNowPlaying && !warningState.visible) { showNowPlaying = false }
     BackHandler(enabled = warningState.visible) { viewModel.dismissExternalDisclaimer() }
 
     HarmoniaTheme(mode = themeMode) {
@@ -166,7 +188,12 @@ fun HarmoniaRoot(
                             onPlay = viewModel::playTracks,
                             onToggleFavorite = viewModel::toggleFavorite,
                             onDownloadClick = viewModel::toggleDownload,
+                            customSources = customSources,
                             onOpenExternalSource = viewModel::requestExternalSource,
+                            onOpenCustomSource = viewModel::requestCustomSource,
+                            onAddCustomSource = viewModel::addCustomSource,
+                            onDeleteCustomSource = viewModel::removeCustomSource,
+                            onOpenRadio = { selectedTab = 4 },
                             onRetry = viewModel::retryHome,
                             onLoadMore = viewModel::loadMoreHome,
                         )
@@ -208,6 +235,21 @@ fun HarmoniaRoot(
                             onDeleteDownload = viewModel::deleteDownload,
                         )
 
+                        4 -> RadioScreen(
+                            state = radioState,
+                            favoriteIds = favoriteIds,
+                            player = player,
+                            onSelectPanel = viewModel::selectRadioPanel,
+                            onOpenCard = viewModel::openRadioCard,
+                            onBackToPanel = viewModel::radioBackToPanel,
+                            onQueryChange = viewModel::onRadioQueryChange,
+                            onSubmitSearch = viewModel::submitRadioSearch,
+                            onRefresh = viewModel::refreshRadio,
+                            onLoadMore = viewModel::loadMoreRadio,
+                            onPlay = viewModel::playTracks,
+                            onToggleFavorite = viewModel::toggleFavorite,
+                        )
+
                         else -> SettingsScreen(
                             currentTheme = themeMode,
                             currentLanguage = language,
@@ -238,7 +280,7 @@ fun HarmoniaRoot(
             }
 
             AnimatedVisibility(
-                visible = externalState.source != null,
+                visible = externalVisible,
                 enter = slideInVertically(initialOffsetY = { fullHeight -> fullHeight }) + fadeIn(),
                 exit = slideOutVertically(targetOffsetY = { fullHeight -> fullHeight }) + fadeOut(),
                 modifier = Modifier.fillMaxSize(),
@@ -254,21 +296,44 @@ fun HarmoniaRoot(
                                 .weight(1f)
                                 .fillMaxWidth()
                         ) {
-                            ExternalSourceScreen(
-                                state = externalState,
-                                favoriteIds = favoriteIds,
-                                downloadedIds = downloadedIds,
-                                downloadStates = downloadStates,
-                                player = player,
-                                onBack = viewModel::closeExternalSource,
-                                onQueryChange = viewModel::onExternalQueryChange,
-                                onSubmitSearch = viewModel::submitExternalSearch,
-                                onRefresh = viewModel::refreshExternal,
-                                onPlay = viewModel::playTracks,
-                                onToggleFavorite = viewModel::toggleFavorite,
-                                onDownloadClick = viewModel::toggleDownload,
-                                onShowDisclaimer = viewModel::showExternalDisclaimer,
-                            )
+                            if (externalState.customSource != null) {
+                                CustomSourceScreen(
+                                    state = externalState,
+                                    favoriteIds = favoriteIds,
+                                    downloadedIds = downloadedIds,
+                                    downloadStates = downloadStates,
+                                    player = player,
+                                    onBack = viewModel::closeExternalSource,
+                                    onRefresh = viewModel::refreshExternal,
+                                    onDelete = {
+                                        externalState.customSource?.let { viewModel.removeCustomSource(it.id) }
+                                    },
+                                    onPlay = viewModel::playTracks,
+                                    onToggleFavorite = viewModel::toggleFavorite,
+                                    onDownloadClick = viewModel::toggleDownload,
+                                    onShowDisclaimer = viewModel::showExternalDisclaimer,
+                                )
+                            } else {
+                                ExternalSourceScreen(
+                                    state = externalState,
+                                    favoriteIds = favoriteIds,
+                                    downloadedIds = downloadedIds,
+                                    downloadStates = downloadStates,
+                                    player = player,
+                                    onBack = viewModel::closeExternalSource,
+                                    onSelectPanel = viewModel::selectExternalPanel,
+                                    onOpenCard = viewModel::openExternalCard,
+                                    onBackToPanel = viewModel::externalBackToPanel,
+                                    onQueryChange = viewModel::onExternalQueryChange,
+                                    onSubmitSearch = viewModel::submitExternalSearch,
+                                    onRefresh = viewModel::refreshExternal,
+                                    onLoadMore = viewModel::loadMoreExternal,
+                                    onPlay = viewModel::playTracks,
+                                    onToggleFavorite = viewModel::toggleFavorite,
+                                    onDownloadClick = viewModel::toggleDownload,
+                                    onShowDisclaimer = viewModel::showExternalDisclaimer,
+                                )
+                            }
                         }
                         if (player.currentTrack != null) {
                             MiniPlayer(
@@ -317,7 +382,9 @@ fun HarmoniaRoot(
             ) {
                 ThemedBackground {
                     ExternalDisclaimerScreen(
-                        sourceName = warningState.pendingSource?.displayName,
+                        sourceName = warningState.pendingSource?.displayName
+                            ?: warningState.pendingCustom?.name,
+                        isCustomSource = warningState.pendingCustom != null,
                         onAccept = viewModel::acceptExternalDisclaimer,
                         onDismiss = viewModel::dismissExternalDisclaimer,
                     )
@@ -345,43 +412,58 @@ private fun HarmoniaNavigationBar(
         NavItem(R.string.nav_for_you, Icons.Rounded.AutoAwesome),
         NavItem(R.string.nav_search, Icons.Rounded.Search),
         NavItem(R.string.nav_library, Icons.Rounded.LibraryMusic),
+        NavItem(R.string.nav_radio, Icons.Rounded.Radio),
         NavItem(R.string.nav_settings, Icons.Rounded.Settings),
     )
-    NavigationBar(
+    // Compact custom bar so all 6 tabs (including long localized labels) fit on phones.
+    Row(
         modifier = modifier
             .background(colors.surfaceContainer.copy(alpha = if (style.isDark) 0.92f else 0.95f))
-            .navigationBarsPadding(),
-        containerColor = Color.Transparent,
-        contentColor = colors.onSurface,
-        tonalElevation = 0.dp,
-        windowInsets = WindowInsets(0, 0, 0, 0),
+            .navigationBarsPadding()
+            .padding(horizontal = 4.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         items.forEachIndexed { index, item ->
-            NavigationBarItem(
-                selected = selectedTab == index,
-                onClick = { onSelect(index) },
-                icon = {
+            val selected = selectedTab == index
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(16.dp))
+                    .clickable(onClick = { onSelect(index) })
+                    .padding(vertical = 3.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(
+                            if (selected) colors.primaryContainer.copy(alpha = 0.9f) else Color.Transparent
+                        )
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
                     Icon(
                         imageVector = item.icon,
                         contentDescription = null,
-                        modifier = Modifier.size(23.dp),
+                        tint = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                        modifier = Modifier.size(22.dp),
                     )
-                },
-                label = {
-                    Text(
-                        text = stringResource(item.labelRes),
-                        maxLines = 1,
-                    )
-                },
-                alwaysShowLabel = true,
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = colors.onPrimaryContainer,
-                    selectedTextColor = colors.onSurface,
-                    indicatorColor = colors.primaryContainer.copy(alpha = 0.9f),
-                    unselectedIconColor = colors.onSurfaceVariant,
-                    unselectedTextColor = colors.onSurfaceVariant,
-                ),
-            )
+                }
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = stringResource(item.labelRes),
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, letterSpacing = 0.sp),
+                    color = if (selected) colors.onSurface else colors.onSurfaceVariant,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 1.dp),
+                )
+            }
         }
     }
 }

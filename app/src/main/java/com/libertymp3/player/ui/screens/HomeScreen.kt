@@ -24,21 +24,34 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Radio
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -52,6 +65,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.libertymp3.player.R
+import com.libertymp3.player.data.CustomSource
 import com.libertymp3.player.data.DownloadState
 import com.libertymp3.player.data.ExternalSource
 import com.libertymp3.player.data.FeedCatalog
@@ -77,7 +91,12 @@ fun HomeScreen(
     onPlay: (List<Track>, Int) -> Unit,
     onToggleFavorite: (Track) -> Unit,
     onDownloadClick: (Track) -> Unit,
+    customSources: List<CustomSource>,
     onOpenExternalSource: (ExternalSource) -> Unit,
+    onOpenCustomSource: (CustomSource) -> Unit,
+    onAddCustomSource: (String, String) -> Boolean,
+    onDeleteCustomSource: (String) -> Unit,
+    onOpenRadio: () -> Unit,
     onRetry: () -> Unit,
     onLoadMore: () -> Unit,
     modifier: Modifier = Modifier,
@@ -85,6 +104,7 @@ fun HomeScreen(
     val category = FeedCatalog.categories.firstOrNull { it.id == home.categoryId }
         ?: FeedCatalog.defaultCategory
     val gridState = rememberLazyGridState()
+    var showAddSourceDialog by remember { mutableStateOf(false) }
     LaunchedEffect(home.categoryId) {
         gridState.scrollToItem(0)
     }
@@ -109,7 +129,15 @@ fun HomeScreen(
             )
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
-            ExternalSourcesCard(onOpen = onOpenExternalSource)
+            RadioBannerCard(onOpenRadio = onOpenRadio)
+        }
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            ExternalSourcesCard(
+                onOpen = onOpenExternalSource,
+                customSources = customSources,
+                onOpenCustom = onOpenCustomSource,
+                onAddCustom = { showAddSourceDialog = true },
+            )
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
             CategoryRow(
@@ -208,6 +236,194 @@ fun HomeScreen(
                     }
                 }
             }
+        }
+    }
+
+    if (showAddSourceDialog) {
+        AddCustomSourceDialog(
+            existing = customSources,
+            onAdd = onAddCustomSource,
+            onDelete = onDeleteCustomSource,
+            onDismiss = { showAddSourceDialog = false },
+        )
+    }
+}
+
+@Composable
+private fun AddCustomSourceDialog(
+    existing: List<CustomSource>,
+    onAdd: (String, String) -> Boolean,
+    onDelete: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    var name by remember { mutableStateOf("") }
+    var url by remember { mutableStateOf("") }
+    var showError by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.custom_source_add_title)) },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text(stringResource(R.string.custom_source_name_hint)) },
+                    singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
+                )
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = url,
+                    onValueChange = {
+                        url = it
+                        showError = false
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text(stringResource(R.string.custom_source_url_hint)) },
+                    singleLine = true,
+                    isError = showError,
+                    shape = RoundedCornerShape(14.dp),
+                )
+                if (showError) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(R.string.custom_source_invalid),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.error,
+                    )
+                }
+                if (existing.isNotEmpty()) {
+                    Spacer(Modifier.height(14.dp))
+                    Text(
+                        text = stringResource(R.string.custom_source_existing),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    existing.forEach { source ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    text = source.name,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(
+                                    text = source.url,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            IconButton(onClick = { onDelete(source.id) }) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Delete,
+                                    contentDescription = stringResource(R.string.custom_source_delete),
+                                    tint = colors.error,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    if (onAdd(name, url)) {
+                        onDismiss()
+                    } else {
+                        showError = true
+                    }
+                },
+            ) {
+                Text(stringResource(R.string.custom_source_add))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.warning_decline))
+            }
+        },
+    )
+}
+
+@Composable
+private fun RadioBannerCard(onOpenRadio: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val style = LocalHarmoniaStyle.current
+    val dark = style.isDark
+    val start = if (dark) colors.secondaryContainer else colors.secondary
+    val end = if (dark) colors.tertiaryContainer else colors.tertiary
+    val onCard = if (dark) colors.onSecondaryContainer else Color.White
+    Surface(
+        onClick = onOpenRadio,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = Color.Transparent,
+        contentColor = onCard,
+        tonalElevation = 0.dp,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Brush.linearGradient(listOf(start, end)))
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Surface(
+                shape = CircleShape,
+                color = onCard.copy(alpha = 0.18f),
+                modifier = Modifier.size(42.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Rounded.Radio,
+                        contentDescription = null,
+                        tint = onCard,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.radio_card_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = stringResource(R.string.radio_card_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = onCard.copy(alpha = 0.9f),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = stringResource(R.string.radio_open),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Icon(
+                imageVector = Icons.Rounded.ChevronRight,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
         }
     }
 }
@@ -358,7 +574,12 @@ private fun HeroCard(
 }
 
 @Composable
-private fun ExternalSourcesCard(onOpen: (ExternalSource) -> Unit) {
+private fun ExternalSourcesCard(
+    onOpen: (ExternalSource) -> Unit,
+    customSources: List<CustomSource>,
+    onOpenCustom: (CustomSource) -> Unit,
+    onAddCustom: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     val style = LocalHarmoniaStyle.current
     Surface(
@@ -369,8 +590,11 @@ private fun ExternalSourcesCard(onOpen: (ExternalSource) -> Unit) {
         border = BorderStroke(1.dp, style.cardBorder ?: colors.outlineVariant),
         tonalElevation = 0.dp,
     ) {
-        Column(Modifier.padding(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.padding(vertical = 14.dp)) {
+            Row(
+                modifier = Modifier.padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Surface(
                     shape = CircleShape,
                     color = colors.tertiaryContainer,
@@ -402,14 +626,14 @@ private fun ExternalSourcesCard(onOpen: (ExternalSource) -> Unit) {
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            // Horizontally scrollable: built-in sources, then user-added sites, then "Add site".
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                ExternalSource.entries.forEach { source ->
+                items(items = ExternalSource.entries, key = { "builtin_${it.key}" }) { source ->
                     Surface(
                         onClick = { onOpen(source) },
-                        modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(14.dp),
                         color = colors.primaryContainer.copy(alpha = 0.55f),
                         contentColor = colors.onPrimaryContainer,
@@ -417,15 +641,58 @@ private fun ExternalSourcesCard(onOpen: (ExternalSource) -> Unit) {
                     ) {
                         Text(
                             text = stringResource(source.labelRes),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 10.dp, horizontal = 4.dp),
-                            style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.padding(vertical = 9.dp, horizontal = 10.dp),
+                            style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
-                            textAlign = TextAlign.Center,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
+                    }
+                }
+                items(items = customSources, key = { "custom_${it.id}" }) { source ->
+                    Surface(
+                        onClick = { onOpenCustom(source) },
+                        shape = RoundedCornerShape(14.dp),
+                        color = colors.secondaryContainer.copy(alpha = 0.65f),
+                        contentColor = colors.onSecondaryContainer,
+                        tonalElevation = 0.dp,
+                    ) {
+                        Text(
+                            text = source.name,
+                            modifier = Modifier.padding(vertical = 9.dp, horizontal = 10.dp),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                item(key = "add_custom") {
+                    Surface(
+                        onClick = onAddCustom,
+                        shape = RoundedCornerShape(14.dp),
+                        color = Color.Transparent,
+                        contentColor = colors.primary,
+                        border = BorderStroke(1.dp, colors.primary.copy(alpha = 0.55f)),
+                        tonalElevation = 0.dp,
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(vertical = 9.dp, horizontal = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Add,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Spacer(Modifier.width(2.dp))
+                            Text(
+                                text = stringResource(R.string.custom_source_add),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                            )
+                        }
                     }
                 }
             }

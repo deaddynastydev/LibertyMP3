@@ -45,6 +45,7 @@ fun ExternalDisclaimerScreen(
     onAccept: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    isCustomSource: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
     val style = LocalHarmoniaStyle.current
@@ -104,7 +105,9 @@ fun ExternalDisclaimerScreen(
                 }
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    text = stringResource(R.string.warning_text_1),
+                    text = stringResource(
+                        if (isCustomSource) R.string.warning_text_1_custom else R.string.warning_text_1
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant,
                 )

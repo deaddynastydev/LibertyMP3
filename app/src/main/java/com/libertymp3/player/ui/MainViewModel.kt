@@ -19,10 +19,17 @@ import com.libertymp3.player.data.AppLanguage
 import com.libertymp3.player.data.ArchiveRepository
 import com.libertymp3.player.data.DownloadState
 import com.libertymp3.player.data.DownloadStore
+import com.libertymp3.player.data.CustomSource
+import com.libertymp3.player.data.CustomSourceStore
 import com.libertymp3.player.data.DownloadedTrack
+import com.libertymp3.player.data.ExternalCard
 import com.libertymp3.player.data.ExternalMusicRepository
+import com.libertymp3.player.data.ExternalPage
+import com.libertymp3.player.data.ExternalPanel
 import com.libertymp3.player.data.ExternalSource
 import com.libertymp3.player.data.FavoritesStore
+import com.libertymp3.player.data.RadioPanel
+import com.libertymp3.player.data.RadioRepository
 import com.libertymp3.player.data.FeedCatalog
 import com.libertymp3.player.data.FeedCategory
 import com.libertymp3.player.data.LanguageManager
@@ -91,16 +98,43 @@ data class ForYouUiState(
 
 data class ExternalUiState(
     val source: ExternalSource? = null,
+    val customSource: CustomSource? = null,
+    val panel: ExternalPanel? = null,
     val tracks: List<Track> = emptyList(),
+    val cards: List<ExternalCard> = emptyList(),
     val isLoading: Boolean = false,
+    val isLoadingMore: Boolean = false,
     val error: String? = null,
     val query: String = "",
     val activeQuery: String? = null,
+    val detailRef: String? = null,
+    val detailTitle: String? = null,
+    val hasMore: Boolean = false,
+    val nextPage: Int = 2,
+    val customUseWeb: Boolean = false,
+    val customFinalUrl: String? = null,
 )
 
 data class ExternalWarningState(
     val visible: Boolean = false,
     val pendingSource: ExternalSource? = null,
+    val pendingCustom: CustomSource? = null,
+)
+
+data class RadioUiState(
+    val panel: RadioPanel = RadioPanel.POPULAR,
+    val query: String = "",
+    val activeQuery: String? = null,
+    val detailRef: String? = null,
+    val detailTitle: String? = null,
+    val tracks: List<Track> = emptyList(),
+    val cards: List<ExternalCard> = emptyList(),
+    val isLoading: Boolean = false,
+    val isLoadingMore: Boolean = false,
+    val error: String? = null,
+    val hasMore: Boolean = false,
+    val nextPage: Int = 2,
+    val hasLoaded: Boolean = false,
 )
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
@@ -112,12 +146,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val downloadStore: DownloadStore = container.downloadStore
     private val historyStore: ListeningHistoryStore = container.historyStore
     private val externalRepository: ExternalMusicRepository = container.externalMusicRepository
+    private val radioRepository: RadioRepository = container.radioRepository
+    private val customSourceStore: CustomSourceStore = container.customSourceStore
 
     val theme: StateFlow<ThemeMode> = settingsStore.theme
     val favorites: StateFlow<List<Track>> = favoritesStore.favorites
     val downloads: StateFlow<List<DownloadedTrack>> = downloadStore.downloads
     val downloadStates: StateFlow<Map<String, DownloadState>> = downloadStore.active
     val externalDisclaimerAccepted: StateFlow<Boolean> = settingsStore.externalDisclaimerAccepted
+    val customSources: StateFlow<List<CustomSource>> = customSourceStore.sources
 
     private val _language = MutableStateFlow(LanguageManager.current())
     val language: StateFlow<AppLanguage> = _language.asStateFlow()
@@ -143,6 +180,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _warning = MutableStateFlow(ExternalWarningState())
     val warning: StateFlow<ExternalWarningState> = _warning.asStateFlow()
 
+    private val _radio = MutableStateFlow(RadioUiState())
+    val radio: StateFlow<RadioUiState> = _radio.asStateFlow()
+
     private val app = application
     private var controller: MediaController? = null
     private val controllerFuture = MediaController.Builder(
@@ -157,9 +197,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var forYouJob: Job? = null
     private var externalJob: Job? = null
     private var externalSearchJob: Job? = null
+    private var customJob: Job? = null
+    private var radioJob: Job? = null
+    private var radioSearchJob: Job? = null
     private var recommendationPool: List<Track>? = null
     private var lastRecordedTrackId: String? = null
-    private val externalTopCache = mutableMapOf<ExternalSource, List<Track>>()
 
     private val playerListener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) {
@@ -376,6 +418,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun toggleDownload(track: Track) {
+        // Live radio streams and other tracks without a file name cannot be saved offline.
+        if (track.fileName.isBlank()) return
         val state = downloadStates.value[track.id]
         when {
             state is DownloadState.Downloading -> downloadStore.cancel(track.id)
@@ -468,7 +512,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // ---------------------------------------------------------------------
-    // External sources (Zaycev.net, Hitmo.net, Hitmos.fm)
+    // External sources (Zaycev.net, Hitmo.net, Hitmos.fm) + custom sites
     // ---------------------------------------------------------------------
 
     fun requestExternalSource(source: ExternalSource) {
@@ -479,12 +523,32 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun requestCustomSource(source: CustomSource) {
+        if (settingsStore.externalDisclaimerAccepted.value) {
+            openCustomSource(source)
+        } else {
+            _warning.value = ExternalWarningState(visible = true, pendingCustom = source)
+        }
+    }
+
+    fun addCustomSource(name: String, url: String): Boolean = customSourceStore.add(name, url)
+
+    fun removeCustomSource(id: String) {
+        customSourceStore.remove(id)
+        if (_external.value.customSource?.id == id) {
+            closeExternalSource()
+        }
+    }
+
     fun acceptExternalDisclaimer() {
         settingsStore.setExternalDisclaimerAccepted(true)
-        val pending = _warning.value.pendingSource
+        val pending = _warning.value
         _warning.value = ExternalWarningState()
-        if (pending != null) {
-            openExternalSource(pending)
+        val custom = pending.pendingCustom
+        if (custom != null) {
+            openCustomSource(custom)
+        } else if (pending.pendingSource != null) {
+            openExternalSource(pending.pendingSource)
         }
     }
 
@@ -493,83 +557,163 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun showExternalDisclaimer() {
-        _warning.value = ExternalWarningState(visible = true, pendingSource = null)
+        _warning.value = ExternalWarningState(visible = true)
     }
 
     fun closeExternalSource() {
         externalJob?.cancel()
         externalSearchJob?.cancel()
+        customJob?.cancel()
         _external.value = ExternalUiState()
     }
 
     private fun openExternalSource(source: ExternalSource) {
         externalJob?.cancel()
         externalSearchJob?.cancel()
-        _external.value = ExternalUiState(source = source, isLoading = true)
-        loadExternal(source, query = null)
+        customJob?.cancel()
+        _external.value = ExternalUiState(
+            source = source,
+            panel = source.defaultPanel,
+            isLoading = true,
+        )
+        loadExternalPage(page = 1, append = false)
+    }
+
+    fun selectExternalPanel(panel: ExternalPanel) {
+        val state = _external.value
+        val source = state.source ?: return
+        externalSearchJob?.cancel()
+        _external.value = ExternalUiState(
+            source = source,
+            panel = panel,
+            isLoading = true,
+        )
+        loadExternalPage(page = 1, append = false)
+    }
+
+    fun openExternalCard(card: ExternalCard) {
+        val state = _external.value
+        val source = state.source ?: return
+        externalSearchJob?.cancel()
+        _external.value = ExternalUiState(
+            source = source,
+            panel = state.panel,
+            detailRef = card.targetRef,
+            detailTitle = card.title,
+            isLoading = true,
+        )
+        loadExternalPage(page = 1, append = false)
+    }
+
+    fun externalBackToPanel() {
+        val state = _external.value
+        val source = state.source ?: return
+        externalSearchJob?.cancel()
+        _external.value = ExternalUiState(
+            source = source,
+            panel = state.panel ?: source.defaultPanel,
+            isLoading = true,
+        )
+        loadExternalPage(page = 1, append = false)
     }
 
     fun onExternalQueryChange(query: String) {
-        val source = _external.value.source ?: return
+        val state = _external.value
+        val source = state.source ?: return
         _external.update { it.copy(query = query) }
         externalSearchJob?.cancel()
         val trimmed = query.trim()
         if (trimmed.isEmpty()) {
-            loadExternal(source, query = null)
+            externalBackToPanel()
             return
         }
         if (trimmed.length < 2) return
         externalSearchJob = viewModelScope.launch {
             delay(650)
-            loadExternal(source, query = trimmed)
+            startExternalSearch(source, trimmed)
         }
     }
 
     fun submitExternalSearch() {
-        val source = _external.value.source ?: return
+        val state = _external.value
+        val source = state.source ?: return
         externalSearchJob?.cancel()
-        val query = _external.value.query.trim()
-        loadExternal(source, query = query.takeIf { it.isNotEmpty() })
+        val query = state.query.trim()
+        if (query.isEmpty()) {
+            externalBackToPanel()
+            return
+        }
+        startExternalSearch(source, query)
+    }
+
+    private fun startExternalSearch(source: ExternalSource, query: String) {
+        externalJob?.cancel()
+        _external.value = ExternalUiState(
+            source = source,
+            panel = _external.value.panel,
+            activeQuery = query,
+            query = query,
+            isLoading = true,
+        )
+        loadExternalPage(page = 1, append = false)
     }
 
     fun refreshExternal() {
         val state = _external.value
-        val source = state.source ?: return
-        val query = state.activeQuery ?: state.query.trim().takeIf { it.isNotEmpty() }
-        if (query == null) {
-            externalTopCache.remove(source)
+        when {
+            state.customSource != null -> openCustomSource(state.customSource, force = true)
+            state.source != null -> loadExternalPage(page = 1, append = false)
         }
-        loadExternal(source, query)
     }
 
-    private fun loadExternal(source: ExternalSource, query: String?) {
+    fun loadMoreExternal() {
+        val state = _external.value
+        if (state.source == null || state.isLoading || state.isLoadingMore || !state.hasMore) return
+        _external.update { it.copy(isLoadingMore = true) }
+        loadExternalPage(page = state.nextPage, append = true)
+    }
+
+    private fun loadExternalPage(page: Int, append: Boolean) {
+        val snapshot = _external.value
+        val source = snapshot.source ?: return
+        val request = when {
+            snapshot.activeQuery != null -> ExternalRequest.Search(snapshot.activeQuery)
+            snapshot.detailRef != null -> ExternalRequest.Detail(snapshot.detailRef)
+            else -> ExternalRequest.Panel(snapshot.panel ?: source.defaultPanel)
+        }
         externalJob?.cancel()
-        _external.update { state ->
-            if (state.source != source) state
-            else state.copy(isLoading = true, error = null)
+        if (!append) {
+            _external.update { it.copy(isLoading = true, isLoadingMore = false, error = null) }
         }
         externalJob = viewModelScope.launch {
             try {
-                val tracks = if (query.isNullOrBlank()) {
-                    externalTopCache[source] ?: externalRepository.loadTop(source).also {
-                        externalTopCache[source] = it
-                    }
-                } else {
-                    externalRepository.search(source, query)
+                val result: ExternalPage = when (request) {
+                    is ExternalRequest.Search -> externalRepository.search(source, request.query, page)
+                    is ExternalRequest.Detail -> externalRepository.loadDetail(source, request.ref, page)
+                    is ExternalRequest.Panel -> externalRepository.loadPanel(source, request.panel, page)
                 }
-                TrackRegistry.register(tracks)
+                TrackRegistry.register(result.tracks)
                 _external.update { state ->
-                    if (state.source != source) {
-                        state
+                    if (state.source != source) return@update state
+                    val tracks = if (append) {
+                        (state.tracks + result.tracks).distinctBy { it.id }
                     } else {
-                        state.copy(
-                            tracks = tracks,
-                            isLoading = false,
-                            error = null,
-                            activeQuery = query?.takeIf { it.isNotBlank() },
-                            query = query.orEmpty(),
-                        )
+                        result.tracks.distinctBy { it.id }
                     }
+                    val cards = if (append) {
+                        (state.cards + result.cards).distinctBy { it.id }
+                    } else {
+                        result.cards.distinctBy { it.id }
+                    }
+                    state.copy(
+                        tracks = tracks,
+                        cards = cards,
+                        isLoading = false,
+                        isLoadingMore = false,
+                        error = null,
+                        hasMore = result.hasMore,
+                        nextPage = result.nextPage,
+                    )
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -581,9 +725,221 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     } else {
                         state.copy(
                             isLoading = false,
+                            isLoadingMore = false,
                             error = e.message ?: "error",
                         )
                     }
+                }
+            }
+        }
+    }
+
+    private fun openCustomSource(source: CustomSource, force: Boolean = false) {
+        val current = _external.value
+        if (!force && current.customSource?.id == source.id && !current.isLoading &&
+            (current.tracks.isNotEmpty() || current.customUseWeb)
+        ) {
+            return
+        }
+        externalJob?.cancel()
+        externalSearchJob?.cancel()
+        customJob?.cancel()
+        _external.value = ExternalUiState(customSource = source, isLoading = true)
+        customJob = viewModelScope.launch {
+            try {
+                val result = externalRepository.loadCustomSource(source)
+                TrackRegistry.register(result.tracks)
+                _external.update { state ->
+                    if (state.customSource?.id != source.id) {
+                        state
+                    } else {
+                        state.copy(
+                            tracks = result.tracks,
+                            customUseWeb = result.useWeb,
+                            customFinalUrl = result.finalUrl,
+                            isLoading = false,
+                            error = null,
+                            hasMore = false,
+                        )
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("LibertyMP3", "Custom source ${source.name} failed: ${e.javaClass.name}: ${e.message}", e)
+                _external.update { state ->
+                    if (state.customSource?.id != source.id) {
+                        state
+                    } else {
+                        state.copy(isLoading = false, error = e.message ?: "error")
+                    }
+                }
+            }
+        }
+    }
+
+    private sealed interface ExternalRequest {
+        data class Panel(val panel: ExternalPanel) : ExternalRequest
+        data class Detail(val ref: String) : ExternalRequest
+        data class Search(val query: String) : ExternalRequest
+    }
+
+    // ---------------------------------------------------------------------
+    // Radio (radio-vibe.com)
+    // ---------------------------------------------------------------------
+
+    fun openRadio() {
+        val state = _radio.value
+        if (!state.hasLoaded && !state.isLoading) {
+            loadRadioPage(page = 1, append = false)
+        }
+    }
+
+    fun selectRadioPanel(panel: RadioPanel) {
+        radioSearchJob?.cancel()
+        _radio.value = RadioUiState(panel = panel, isLoading = true, hasLoaded = true)
+        loadRadioPage(page = 1, append = false)
+    }
+
+    fun openRadioCard(card: ExternalCard) {
+        radioSearchJob?.cancel()
+        _radio.update {
+            it.copy(
+                detailRef = card.targetRef,
+                detailTitle = card.title,
+                activeQuery = null,
+                query = "",
+                tracks = emptyList(),
+                cards = emptyList(),
+                isLoading = true,
+                error = null,
+                hasMore = false,
+            )
+        }
+        loadRadioPage(page = 1, append = false)
+    }
+
+    fun radioBackToPanel() {
+        val state = _radio.value
+        radioSearchJob?.cancel()
+        _radio.value = RadioUiState(panel = state.panel, isLoading = true, hasLoaded = true)
+        loadRadioPage(page = 1, append = false)
+    }
+
+    fun onRadioQueryChange(query: String) {
+        _radio.update { it.copy(query = query) }
+        radioSearchJob?.cancel()
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) {
+            if (_radio.value.activeQuery != null) radioBackToPanel()
+            return
+        }
+        if (trimmed.length < 2) return
+        radioSearchJob = viewModelScope.launch {
+            delay(650)
+            startRadioSearch(trimmed)
+        }
+    }
+
+    fun submitRadioSearch() {
+        radioSearchJob?.cancel()
+        val query = _radio.value.query.trim()
+        if (query.isEmpty()) {
+            radioBackToPanel()
+            return
+        }
+        startRadioSearch(query)
+    }
+
+    private fun startRadioSearch(query: String) {
+        radioJob?.cancel()
+        _radio.update {
+            it.copy(
+                activeQuery = query,
+                query = query,
+                detailRef = null,
+                detailTitle = null,
+                tracks = emptyList(),
+                cards = emptyList(),
+                isLoading = true,
+                error = null,
+                hasMore = false,
+                hasLoaded = true,
+            )
+        }
+        loadRadioPage(page = 1, append = false)
+    }
+
+    fun refreshRadio() {
+        _radio.update { it.copy(isLoading = true, error = null) }
+        loadRadioPage(page = 1, append = false)
+    }
+
+    fun loadMoreRadio() {
+        val state = _radio.value
+        if (state.isLoading || state.isLoadingMore || !state.hasMore) return
+        _radio.update { it.copy(isLoadingMore = true) }
+        loadRadioPage(page = state.nextPage, append = true)
+    }
+
+    /** Returns true when the Radio tab had an inner screen (detail/search) and consumed Back. */
+    fun radioBackIfNeeded(): Boolean {
+        val state = _radio.value
+        return if (state.detailRef != null || state.activeQuery != null || state.query.isNotBlank()) {
+            radioBackToPanel()
+            true
+        } else {
+            false
+        }
+    }
+
+    private fun loadRadioPage(page: Int, append: Boolean) {
+        val snapshot = _radio.value
+        radioJob?.cancel()
+        if (!append) {
+            _radio.update { it.copy(isLoading = true, isLoadingMore = false, error = null) }
+        }
+        radioJob = viewModelScope.launch {
+            try {
+                val result = when {
+                    snapshot.activeQuery != null -> radioRepository.search(snapshot.activeQuery, page)
+                    snapshot.detailRef != null -> radioRepository.loadDetail(snapshot.detailRef, page)
+                    else -> radioRepository.loadPanel(snapshot.panel, page)
+                }
+                TrackRegistry.register(result.tracks)
+                _radio.update { state ->
+                    val tracks = if (append) {
+                        (state.tracks + result.tracks).distinctBy { it.id }
+                    } else {
+                        result.tracks.distinctBy { it.id }
+                    }
+                    val cards = if (append) {
+                        (state.cards + result.cards).distinctBy { it.id }
+                    } else {
+                        result.cards.distinctBy { it.id }
+                    }
+                    state.copy(
+                        tracks = tracks,
+                        cards = cards,
+                        isLoading = false,
+                        isLoadingMore = false,
+                        error = null,
+                        hasMore = result.hasMore,
+                        nextPage = result.nextPage,
+                        hasLoaded = true,
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("LibertyMP3", "Radio load failed: ${e.javaClass.name}: ${e.message}", e)
+                _radio.update {
+                    it.copy(
+                        isLoading = false,
+                        isLoadingMore = false,
+                        error = e.message ?: "error",
+                        hasLoaded = true,
+                    )
                 }
             }
         }

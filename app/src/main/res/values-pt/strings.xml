@@ -158,7 +158,7 @@
     <string name="language_portuguese">Português</string>
     <string name="language_chinese">简体中文</string>
 
-    <string name="about_text">O LibertyMP3 transmite música grátis e legal do Internet Archive: lançamentos de netlabels Creative Commons, shows ao vivo e gravações antigas de 78 rpm. Salve faixas para ouvir offline, receba um mix pessoal baseado no seu gosto e compartilhe músicas com os amigos. Sem anúncios, sem conta, sem assinatura — só música. Fontes adicionais (Zaycev.net, Hitmo.net, Hitmos.fm) são sites de terceiros; você é pessoalmente responsável pelo uso dessas músicas.</string>
+    <string name="about_text">O LibertyMP3 transmite música grátis e legal do Internet Archive: lançamentos de netlabels Creative Commons, shows ao vivo e gravações antigas de 78 rpm. Salve faixas para ouvir offline, receba um mix pessoal baseado no seu gosto e compartilhe músicas com os amigos. Sem anúncios, sem conta, sem assinatura — só música. Fontes adicionais (Zaycev.net, Hitmo.net, Hitmos.fm) com paradas, gêneros, coleções, álbuns, artistas e lançamentos, sites adicionados por você e rádio online do radio-vibe.com são sites de terceiros; você é pessoalmente responsável pelo uso dessas músicas.</string>
     <string name="about_note">Transmissão e downloads exigem conexão com a internet.</string>
     <string name="about_open_source">archive.org</string>
     <string name="about_github">GitHub</string>
@@ -169,11 +169,11 @@
     <string name="external_sources_title">Mais fontes de música</string>
     <string name="external_sources_subtitle">Sites de terceiros. Você é responsável pelo uso deles.</string>
     <string name="source_zaycev">Zaycev.net</string>
-    <string name="source_zaycev_desc">Paradas e busca no Zaycev.net</string>
+    <string name="source_zaycev_desc">Paradas, coleções e busca no Zaycev.net</string>
     <string name="source_hitmo">Hitmo.net</string>
-    <string name="source_hitmo_desc">Top 100 e busca no Hitmo.net</string>
+    <string name="source_hitmo_desc">Paradas, álbuns, artistas e busca no Hitmo.net</string>
     <string name="source_hitmos">Hitmos.fm</string>
-    <string name="source_hitmos_desc">Paradas e busca no Hitmos.fm</string>
+    <string name="source_hitmos_desc">Paradas, gêneros, artistas e busca no Hitmos.fm</string>
     <string name="external_search_hint">Buscar no %1$s…</string>
     <string name="external_top_title">Mais tocadas no %1$s</string>
     <string name="external_search_results_title">Resultados no %1$s</string>
@@ -189,4 +189,51 @@
     <string name="warning_decline">Cancelar</string>
     <string name="warning_banner">Fonte de terceiros · você é responsável pelo uso</string>
     <string name="settings_warning_button">Aviso sobre fontes externas</string>
+    <!-- v0.3.0: panels, custom sources, radio -->
+    <string name="panel_genres">Gêneros</string>
+    <string name="panel_top_charts">Top paradas</string>
+    <string name="panel_rated">Mais bem avaliadas</string>
+    <string name="panel_collections">Coleções</string>
+    <string name="panel_albums">Top álbuns</string>
+    <string name="panel_artists">Artistas populares</string>
+    <string name="panel_new">Lançamentos</string>
+    <string name="panel_radio_popular">Populares</string>
+    <string name="panel_radio_genres">Gêneros</string>
+    <string name="panel_radio_rating">Avaliação</string>
+    <string name="panel_radio_countries">Países</string>
+    <string name="external_panel_title">%1$s em %2$s</string>
+    <string name="nav_radio">Rádio</string>
+    <string name="radio_title">Rádio</string>
+    <string name="radio_subtitle">Estações do radio-vibe.com</string>
+    <string name="radio_search_hint">Pesquisar estações…</string>
+    <string name="radio_search_results_title">Estações: %1$s</string>
+    <string name="radio_loading">Carregando estações…</string>
+    <string name="radio_empty_title">Nenhuma estação encontrada</string>
+    <string name="radio_empty_subtitle">Tente outra busca ou seção.</string>
+    <string name="radio_open">Ouvir</string>
+    <string name="radio_card_title">Rádio</string>
+    <string name="radio_card_subtitle">Mais de 42.000 estações ao redor do mundo</string>
+    <string name="radio_stations_count">%1$s estações</string>
+    <plurals name="stations_count">
+        <item quantity="one">%d estação</item>
+        <item quantity="other">%d estações</item>
+    </plurals>
+    <string name="custom_source_add">Adicionar site</string>
+    <string name="custom_source_add_title">Adicionar site de música</string>
+    <string name="custom_source_name_hint">Nome (opcional)</string>
+    <string name="custom_source_url_hint">https://example.com</string>
+    <string name="custom_source_invalid">Informe um link http(s) válido</string>
+    <string name="custom_source_existing">Seus sites</string>
+    <string name="custom_source_delete">Excluir</string>
+    <string name="custom_source_delete_title">Excluir site?</string>
+    <string name="custom_source_delete_text">Remover %1$s das suas fontes?</string>
+    <string name="custom_source_loading">Carregando site…</string>
+    <string name="custom_source_tracks_title">Áudios encontrados no site</string>
+    <string name="custom_source_empty_title">Nada para reproduzir aqui</string>
+    <string name="custom_source_empty_subtitle">Este site não expôs links diretos de áudio. Tente outro link ou um feed RSS.</string>
+    <string name="warning_text_1_custom">O LibertyMP3 não é afiliado a este site. O app só reproduz áudios que o site disponibiliza publicamente.</string>
+    <plurals name="items_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d itens</item>
+    </plurals>
 </resources>

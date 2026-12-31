@@ -5,10 +5,12 @@ import android.content.Context
 import com.google.gson.Gson
 import com.libertymp3.player.data.ArchiveApi
 import com.libertymp3.player.data.ArchiveRepository
+import com.libertymp3.player.data.CustomSourceStore
 import com.libertymp3.player.data.DownloadStore
 import com.libertymp3.player.data.ExternalMusicRepository
 import com.libertymp3.player.data.FavoritesStore
 import com.libertymp3.player.data.ListeningHistoryStore
+import com.libertymp3.player.data.RadioRepository
 import com.libertymp3.player.data.SettingsStore
 import okhttp3.Cache
 import okhttp3.OkHttpClient
@@ -64,6 +66,8 @@ class AppContainer(context: Context) {
 
     val archiveRepository: ArchiveRepository = ArchiveRepository(ArchiveApi(httpClient))
     val externalMusicRepository: ExternalMusicRepository = ExternalMusicRepository(externalClient)
+    val radioRepository: RadioRepository = RadioRepository(externalClient)
+    val customSourceStore: CustomSourceStore = CustomSourceStore(appContext, gson)
     val settingsStore: SettingsStore = SettingsStore(appContext)
     val favoritesStore: FavoritesStore = FavoritesStore(appContext, gson)
     val downloadStore: DownloadStore = DownloadStore(appContext, gson, downloadClient)
