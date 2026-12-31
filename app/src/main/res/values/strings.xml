@@ -158,9 +158,35 @@
     <string name="language_portuguese">Português</string>
     <string name="language_chinese">简体中文</string>
 
-    <string name="about_text">LibertyMP3 streams free and legal music from the Internet Archive: Creative Commons netlabel releases, live concerts and vintage 78 rpm records. Save tracks for offline listening, get a personal mix based on your taste and share songs with friends. No ads, no account, no subscription — just music.</string>
+    <string name="about_text">LibertyMP3 streams free and legal music from the Internet Archive: Creative Commons netlabel releases, live concerts and vintage 78 rpm records. Save tracks for offline listening, get a personal mix based on your taste and share songs with friends. No ads, no account, no subscription — just music. Additional third-party sources (Zaycev.net, Hitmo.net, Hitmos.fm) are external websites; you are personally responsible for how you use their music.</string>
     <string name="about_note">Streaming and downloads require an internet connection.</string>
     <string name="about_open_source">archive.org</string>
     <string name="about_github">GitHub</string>
     <string name="about_version">Version %1$s</string>
+
+    <!-- External sources and responsibility warning -->
+    <string name="back">Back</string>
+    <string name="external_sources_title">More music sources</string>
+    <string name="external_sources_subtitle">Third-party sites. You are responsible for how you use them.</string>
+    <string name="source_zaycev">Zaycev.net</string>
+    <string name="source_zaycev_desc">Charts and search on Zaycev.net</string>
+    <string name="source_hitmo">Hitmo.net</string>
+    <string name="source_hitmo_desc">Top 100 and search on Hitmo.net</string>
+    <string name="source_hitmos">Hitmos.fm</string>
+    <string name="source_hitmos_desc">Charts and search on Hitmos.fm</string>
+    <string name="external_search_hint">Search on %1$s…</string>
+    <string name="external_top_title">Top tracks on %1$s</string>
+    <string name="external_search_results_title">Results on %1$s</string>
+    <string name="external_loading">Loading tracks…</string>
+    <string name="external_empty_title">Nothing found</string>
+    <string name="external_empty_subtitle">Try another query or open another source.</string>
+    <string name="external_refresh">Refresh</string>
+    <string name="warning_title">Important warning</string>
+    <string name="warning_source_line">Selected source: %1$s</string>
+    <string name="warning_text_1">LibertyMP3 is not affiliated with Zaycev.net, Hitmo.net or Hitmos.fm. The app only plays and downloads audio that these websites publicly provide.</string>
+    <string name="warning_text_2">By listening to or using music from these resources, you bear personal responsibility for complying with copyright law, licenses and the rules of those websites.</string>
+    <string name="warning_accept">I understand and accept responsibility</string>
+    <string name="warning_decline">Cancel</string>
+    <string name="warning_banner">Third-party source · you are responsible for its use</string>
+    <string name="settings_warning_button">Disclaimer about external sources</string>
 </resources>

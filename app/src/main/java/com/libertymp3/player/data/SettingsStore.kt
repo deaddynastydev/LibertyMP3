@@ -46,13 +46,23 @@ class SettingsStore(context: Context) {
     private val _theme = MutableStateFlow(ThemeMode.fromKey(prefs.getString(KEY_THEME, null)))
     val theme: StateFlow<ThemeMode> = _theme.asStateFlow()
 
+    private val _externalDisclaimerAccepted =
+        MutableStateFlow(prefs.getBoolean(KEY_EXTERNAL_DISCLAIMER, false))
+    val externalDisclaimerAccepted: StateFlow<Boolean> = _externalDisclaimerAccepted.asStateFlow()
+
     fun setTheme(mode: ThemeMode) {
         prefs.edit().putString(KEY_THEME, mode.key).apply()
         _theme.value = mode
     }
 
+    fun setExternalDisclaimerAccepted(accepted: Boolean) {
+        prefs.edit().putBoolean(KEY_EXTERNAL_DISCLAIMER, accepted).apply()
+        _externalDisclaimerAccepted.value = accepted
+    }
+
     private companion object {
         const val KEY_THEME = "theme"
+        const val KEY_EXTERNAL_DISCLAIMER = "external_disclaimer_accepted"
     }
 }
 

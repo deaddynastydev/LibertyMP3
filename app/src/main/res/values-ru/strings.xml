@@ -164,9 +164,35 @@
     <string name="language_portuguese">Português</string>
     <string name="language_chinese">简体中文</string>
 
-    <string name="about_text">LibertyMP3 проигрывает бесплатную и легальную музыку из Internet Archive: релизы нетлейблов под лицензией Creative Commons, живые концерты и винтажные записи 78 об/мин. Сохраняйте треки для офлайн-прослушивания, получайте персональные подборки по вашему вкусу и делитесь песнями с друзьями. Без рекламы, аккаунтов и подписок — только музыка.</string>
+    <string name="about_text">LibertyMP3 проигрывает бесплатную и легальную музыку из Internet Archive: релизы нетлейблов под лицензией Creative Commons, живые концерты и винтажные записи 78 об/мин. Сохраняйте треки для офлайн-прослушивания, получайте персональные подборки по вашему вкусу и делитесь песнями с друзьями. Без рекламы, аккаунтов и подписок — только музыка. Дополнительные источники (Zaycev.net, Hitmo.net, Hitmos.fm) — сторонние сайты; ответственность за использование их музыки вы несёте лично.</string>
     <string name="about_note">Для стриминга и загрузки требуется подключение к интернету.</string>
     <string name="about_open_source">archive.org</string>
     <string name="about_github">GitHub</string>
     <string name="about_version">Версия %1$s</string>
+
+    <!-- External sources and responsibility warning -->
+    <string name="back">Назад</string>
+    <string name="external_sources_title">Больше источников музыки</string>
+    <string name="external_sources_subtitle">Сторонние сайты. Ответственность за их использование — на вас.</string>
+    <string name="source_zaycev">Zaycev.net</string>
+    <string name="source_zaycev_desc">Чарты и поиск на Zaycev.net</string>
+    <string name="source_hitmo">Hitmo.net</string>
+    <string name="source_hitmo_desc">Топ-100 и поиск на Hitmo.net</string>
+    <string name="source_hitmos">Hitmos.fm</string>
+    <string name="source_hitmos_desc">Чарты и поиск на Hitmos.fm</string>
+    <string name="external_search_hint">Поиск на %1$s…</string>
+    <string name="external_top_title">Популярное на %1$s</string>
+    <string name="external_search_results_title">Результаты на %1$s</string>
+    <string name="external_loading">Загружаем треки…</string>
+    <string name="external_empty_title">Ничего не найдено</string>
+    <string name="external_empty_subtitle">Попробуйте другой запрос или откройте другой источник.</string>
+    <string name="external_refresh">Обновить</string>
+    <string name="warning_title">Важное предупреждение</string>
+    <string name="warning_source_line">Выбранный источник: %1$s</string>
+    <string name="warning_text_1">LibertyMP3 не связан с сайтами Zaycev.net, Hitmo.net и Hitmos.fm. Приложение только воспроизводит и загружает аудио, которое эти сайты публично предоставляют.</string>
+    <string name="warning_text_2">Прослушивая и используя музыку с этих ресурсов, вы берёте на себя личную ответственность за соблюдение авторских прав, лицензий и правил самих сайтов.</string>
+    <string name="warning_accept">Я понимаю и беру ответственность на себя</string>
+    <string name="warning_decline">Отмена</string>
+    <string name="warning_banner">Сторонний источник · ответственность за использование — на вас</string>
+    <string name="settings_warning_button">Предупреждение о сторонних источниках</string>
 </resources>

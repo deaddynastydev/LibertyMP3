@@ -4,7 +4,7 @@
 
 **语言：** [English](README.md) | [Русский](README.ru.md) | [Português (Brasil)](README.pt-BR.md) | 简体中文
 
-**版本：** 0.1.0
+**版本：** 0.2.0
 
 > **Android 兼容性：** LibertyMP3 支持 **Android 8.0 Oreo（API 26）及以上版本**。
 > 使用 `compileSdk 36` / `targetSdk 36` 构建，并已在 **Android 16（API 36）** 上测试。
@@ -24,6 +24,7 @@
 - **通过链接分享曲目** — 点击**分享**会发送形如 `https://deaddynastydev.github.io/LibertyMP3/share/?t=…` 的链接。
   - 如果对方已安装 LibertyMP3，落地页会立即通过 `libertymp3://track?t=…` 深链打开应用，并在播放器中播放分享的曲目。
   - 如果未安装，页面会跳转到 [GitHub Releases](https://github.com/deaddynastydev/LibertyMP3/releases/latest) 供对方下载。
+- **更多第三方来源：Zaycev.net、Hitmo.net 和 Hitmos.fm** — 可在首页「更多音乐来源」卡片中查看各来源的榜单与搜索。首次打开任一第三方来源前，会显示阻断式警告页面：LibertyMP3 与这些网站没有任何关联，**用户需对收听和使用其音乐承担个人责任**。同意状态保存在设备本地；可随时在设置或来源页面顶部的提示条中重新查看警告。
 - **6 套主题** — 跟随设备（跟随系统深浅色模式与壁纸取色，Android 12+ Material You）、浅色、深色、柔和奶油、蔚蓝晴空、深蓝太空。
 - **4 种语言** — English、Русский、Português、简体中文，以及「跟随系统」。可在设置中切换语言，并接入 Android 13+ 的系统按应用语言设置。
 - **完整播放器** — 播放/暂停、上一首/下一首、拖动进度、随机播放、循环播放（关闭/列表/单曲）、播放队列、收藏、下载、带媒体通知的后台播放、音频焦点、耳机拔出处理以及不可用曲目自动跳过。
@@ -38,17 +39,20 @@
 | ![播放器](screenshots/03_player_english.png) | ![柔和奶油主题](screenshots/05_home_soft_cream.png) |
 | ![深蓝太空主题](screenshots/06_home_space.png) | ![俄语首页](screenshots/08_home_russian_space.png) |
 | ![葡萄牙语首页](screenshots/12_home_portuguese.png) | ![中文首页](screenshots/14_home_chinese.png) |
+| ![更多音乐来源](screenshots/18_home_sources_card.png) | ![责任警告页面](screenshots/19_warning_english.png) |
+| ![Zaycev.net 来源](screenshots/20_zaycev_net.png) | ![Hitmo.net 来源](screenshots/21_hitmo_net.png) |
+| ![Hitmos.fm 来源](screenshots/22_hitmos_fm.png) | ![俄语警告页面](screenshots/23_warning_russian.png) |
 
 更多截图见 [`screenshots/`](screenshots) 文件夹。
 
 ## 安装
 
-1. 打开 [GitHub Releases](https://github.com/deaddynastydev/LibertyMP3/releases/latest)，下载 `LibertyMP3-v0.1.0.apk`。
+1. 打开 [GitHub Releases](https://github.com/deaddynastydev/LibertyMP3/releases/latest)，下载 `LibertyMP3-v0.2.0.apk`。
 2. 在设备上允许「安装未知来源应用」，然后安装 APK。
 3. 或通过 ADB 安装：
 
 ```bash
-adb install -r LibertyMP3-v0.1.0.apk
+adb install -r LibertyMP3-v0.2.0.apk
 ```
 
 最低要求：**Android 8.0（API 26）**，流媒体播放与下载需要网络连接。
@@ -70,6 +74,15 @@ adb install -r LibertyMP3-v0.1.0.apk
 - 静态落地页位于 [`docs/share/index.html`](docs/share/index.html)，托管在 GitHub Pages 上。
 - 应用注册了 `libertymp3://track` 深链协议。落地页会尝试打开深链两次；如果页面仍然可见（未安装应用），则跳转到 GitHub Releases。
 - 冷启动时和 `onNewIntent` 中都会处理深链；Activity 重建（切换主题/语言、旋转屏幕）不会重复播放旧的分享曲目。
+
+## 第三方来源与责任声明
+
+- **Zaycev.net** — 公开的榜单与搜索 JSON API（`/api/external/pages/index/top`、`/pages/search/tracks`），通过 `track/filezmeta` 获取播放哈希，再通过 `track/play/{hash}` 获取临时签名音频地址。
+- **Hitmo.net** — `music.hitmo.net` 的公开页面（`/top`、`/search/{query}`），音频地址为 `p1.hitmo.net` 的直接 MP3 链接。
+- **Hitmos.fm** — `i.hitmos.fm` 的公开页面（重定向到 `rus.hitmos.fm`；`/` 与 `/search?q=…`），音频地址为 `pl1/pl2.hitmos.fm` 的直接 MP3 链接。
+- 这些来源的曲目同样可以播放、收藏以及下载后离线收听。
+- **警告页面：** 首次打开任一第三方来源前，应用会显示阻断式警告页面，说明 LibertyMP3 与 Zaycev.net、Hitmo.net、Hitmos.fm 没有任何关联，仅播放和下载这些网站公开提供的音频，并且**收听或使用这些资源中的音乐即表示用户对遵守版权法、许可协议及这些网站的规定承担个人责任**。用户必须点击「我理解并承担个人责任」才能继续；点击「取消」则保持关闭。同意状态保存在本地（`external_disclaimer_accepted`），可在 设置 →「关于第三方来源的免责声明」或来源页面顶部的提示条中重新查看。
+- 法律提示：第三方网站的内容可能受版权保护。LibertyMP3 不托管、不分发这些内容；使用这些来源的风险和责任由用户自行承担。
 
 ## 数据来源与合法性
 
@@ -121,13 +134,21 @@ screenshots/                    应用截图
 
 Debug APK：`app/build/outputs/apk/debug/app-debug.apk`。
 
-单元测试（14 项）：archive.org 解析、MP3/Ogg/FLAC 选择与私有文件过滤、URL 编码、分享链接往返，以及 6 项推荐引擎测试（冷启动、艺人/专辑加权、下载优于收藏、多样性上限、历史信号、排除已知曲目）。
+单元测试（19 项）：archive.org 解析、MP3/Ogg/FLAC 选择与私有文件过滤、URL 编码、分享链接往返、6 项推荐引擎测试（冷启动、艺人/专辑加权、下载优于收藏、多样性上限、历史信号、排除已知曲目），以及 5 项 Zaycev / Hitmo / Hitmos 解析测试。
 
 ## 隐私与权限
 
 - 无账号、无统计分析、无广告；所有个性化均在本地完成。
 - 权限：`INTERNET`、`ACCESS_NETWORK_STATE`（流媒体/下载）、`WAKE_LOCK` + `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_MEDIA_PLAYBACK`（后台播放）、`POST_NOTIFICATIONS`（Android 13+ 媒体通知）。
 - 网络请求发往 archive.org（音乐、元数据、封面）、GitHub Pages（分享落地页）以及 github.com（仅在打开 GitHub 链接或未安装应用时打开分享链接时）。
+
+## 版本 0.2.0
+
+- 新增第三方音乐来源：**Zaycev.net**、**Hitmo.net** 和 **Hitmos.fm**（榜单与搜索、播放、收藏、离线下载）。
+- 新增打开这些来源前显示的阻断式**责任警告页面**，同意状态保存在设备本地；可在设置中重新查看警告。
+- 首页新增「更多音乐来源」卡片，来源页面顶部新增第三方提示条。
+- 所有新增文案均已翻译为英语、俄语、葡萄牙语和中文；更新「关于」文本。
+- 新增 5 项外部解析器单元测试（共 19 项）。
 
 ## 版本 0.1.0
 

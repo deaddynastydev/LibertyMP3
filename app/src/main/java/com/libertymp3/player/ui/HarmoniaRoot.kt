@@ -56,6 +56,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.libertymp3.player.R
 import com.libertymp3.player.ui.components.MiniPlayer
 import com.libertymp3.player.ui.components.ThemedBackground
+import com.libertymp3.player.ui.screens.ExternalDisclaimerScreen
+import com.libertymp3.player.ui.screens.ExternalSourceScreen
 import com.libertymp3.player.ui.screens.ForYouScreen
 import com.libertymp3.player.ui.screens.HomeScreen
 import com.libertymp3.player.ui.screens.LibraryScreen
@@ -81,6 +83,8 @@ fun HarmoniaRoot(
     val downloadStates by viewModel.downloadStates.collectAsStateWithLifecycle()
     val forYou by viewModel.forYou.collectAsStateWithLifecycle()
     val sharedTrack by viewModel.sharedTrack.collectAsStateWithLifecycle()
+    val externalState by viewModel.external.collectAsStateWithLifecycle()
+    val warningState by viewModel.warning.collectAsStateWithLifecycle()
 
     val favoriteIds = remember(favorites) { favorites.map { it.id }.toSet() }
     val downloadedIds = remember(downloads) { downloads.map { it.track.id }.toSet() }
@@ -125,8 +129,14 @@ fun HarmoniaRoot(
         if (player.currentTrack == null) showNowPlaying = false
     }
 
+    BackHandler(enabled = !showNowPlaying && externalState.source != null) {
+        viewModel.closeExternalSource()
+    }
     BackHandler(enabled = showNowPlaying) { showNowPlaying = false }
-    BackHandler(enabled = !showNowPlaying && selectedTab != 0) { selectedTab = 0 }
+    BackHandler(enabled = !showNowPlaying && externalState.source == null && selectedTab != 0) {
+        selectedTab = 0
+    }
+    BackHandler(enabled = warningState.visible) { viewModel.dismissExternalDisclaimer() }
 
     HarmoniaTheme(mode = themeMode) {
         ThemedBackground {
@@ -156,6 +166,7 @@ fun HarmoniaRoot(
                             onPlay = viewModel::playTracks,
                             onToggleFavorite = viewModel::toggleFavorite,
                             onDownloadClick = viewModel::toggleDownload,
+                            onOpenExternalSource = viewModel::requestExternalSource,
                             onRetry = viewModel::retryHome,
                             onLoadMore = viewModel::loadMoreHome,
                         )
@@ -202,6 +213,7 @@ fun HarmoniaRoot(
                             currentLanguage = language,
                             onThemeSelected = viewModel::setTheme,
                             onLanguageSelected = viewModel::setLanguage,
+                            onShowDisclaimer = viewModel::showExternalDisclaimer,
                         )
                     }
                 }
@@ -223,6 +235,51 @@ fun HarmoniaRoot(
                     onSelect = { selectedTab = it },
                     modifier = Modifier.fillMaxWidth(),
                 )
+            }
+
+            AnimatedVisibility(
+                visible = externalState.source != null,
+                enter = slideInVertically(initialOffsetY = { fullHeight -> fullHeight }) + fadeIn(),
+                exit = slideOutVertically(targetOffsetY = { fullHeight -> fullHeight }) + fadeOut(),
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                ThemedBackground {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .windowInsetsPadding(WindowInsets.safeDrawing)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                        ) {
+                            ExternalSourceScreen(
+                                state = externalState,
+                                favoriteIds = favoriteIds,
+                                downloadedIds = downloadedIds,
+                                downloadStates = downloadStates,
+                                player = player,
+                                onBack = viewModel::closeExternalSource,
+                                onQueryChange = viewModel::onExternalQueryChange,
+                                onSubmitSearch = viewModel::submitExternalSearch,
+                                onRefresh = viewModel::refreshExternal,
+                                onPlay = viewModel::playTracks,
+                                onToggleFavorite = viewModel::toggleFavorite,
+                                onDownloadClick = viewModel::toggleDownload,
+                                onShowDisclaimer = viewModel::showExternalDisclaimer,
+                            )
+                        }
+                        if (player.currentTrack != null) {
+                            MiniPlayer(
+                                state = player,
+                                onTogglePlay = viewModel::togglePlayPause,
+                                onNext = viewModel::next,
+                                onExpand = { showNowPlaying = true },
+                            )
+                        }
+                    }
+                }
             }
 
             AnimatedVisibility(
@@ -248,6 +305,21 @@ fun HarmoniaRoot(
                         onToggleShuffle = viewModel::toggleShuffle,
                         onCycleRepeat = viewModel::cycleRepeatMode,
                         onQueueItemClick = viewModel::playAtQueueIndex,
+                    )
+                }
+            }
+
+            AnimatedVisibility(
+                visible = warningState.visible,
+                enter = fadeIn(),
+                exit = fadeOut(),
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                ThemedBackground {
+                    ExternalDisclaimerScreen(
+                        sourceName = warningState.pendingSource?.displayName,
+                        onAccept = viewModel::acceptExternalDisclaimer,
+                        onDismiss = viewModel::dismissExternalDisclaimer,
                     )
                 }
             }

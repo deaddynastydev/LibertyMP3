@@ -4,7 +4,7 @@
 
 **Languages:** English | [Русский](README.ru.md) | [Português (Brasil)](README.pt-BR.md) | [简体中文](README.zh-CN.md)
 
-**Version:** 0.1.0
+**Version:** 0.2.0
 
 > **Android compatibility:** LibertyMP3 works on **Android 8.0 Oreo (API 26) and newer**.
 > It is built with `compileSdk 36` / `targetSdk 36` and has been tested on **Android 16 (API 36)**.
@@ -24,6 +24,7 @@
 - **Share tracks with a link** — tapping **Share** sends a link like `https://deaddynastydev.github.io/LibertyMP3/share/?t=…`.
   - If LibertyMP3 is installed, the landing page immediately launches the app via `libertymp3://track?t=…` (deep link) and opens the shared track in the player.
   - If the app is not installed, the page redirects to [GitHub Releases](https://github.com/deaddynastydev/LibertyMP3/releases/latest) so the person can download it.
+- **Additional third-party sources: Zaycev.net, Hitmo.net and Hitmos.fm** — charts and search on each source, right from the “More music sources” card on Home. Before any of these sources can be opened, a blocking warning screen explains that LibertyMP3 is not affiliated with those websites and that **the user bears personal responsibility** for listening to and using their music. Acceptance is stored on the device; the warning can be reopened from Settings or from the banner on each source screen.
 - **6 themes** — Device (follows system dark/light mode and wallpaper colors / Material You on Android 12+), Light, Dark, Soft cream, Azure blue, Deep space blue.
 - **4 languages** — English, Русский, Português, 简体中文, plus “System default”. The language can be changed in Settings and is also exposed to Android 13+ per-app language settings.
 - **Full-featured player** — play/pause, next/previous, seek, shuffle, repeat (off/all/one), queue, favorites, downloads, background playback with a media notification, audio focus, noisy-headphone handling, automatic skip of unavailable tracks.
@@ -38,17 +39,20 @@
 | ![Player](screenshots/03_player_english.png) | ![Soft cream theme](screenshots/05_home_soft_cream.png) |
 | ![Deep space theme](screenshots/06_home_space.png) | ![Russian home](screenshots/08_home_russian_space.png) |
 | ![Portuguese home](screenshots/12_home_portuguese.png) | ![Chinese home](screenshots/14_home_chinese.png) |
+| ![More music sources](screenshots/18_home_sources_card.png) | ![Responsibility warning](screenshots/19_warning_english.png) |
+| ![Zaycev.net source](screenshots/20_zaycev_net.png) | ![Hitmo.net source](screenshots/21_hitmo_net.png) |
+| ![Hitmos.fm source](screenshots/22_hitmos_fm.png) | ![Russian warning](screenshots/23_warning_russian.png) |
 
 More screenshots are in the [`screenshots/`](screenshots) folder.
 
 ## Installation
 
-1. Open [GitHub Releases](https://github.com/deaddynastydev/LibertyMP3/releases/latest) and download `LibertyMP3-v0.1.0.apk`.
+1. Open [GitHub Releases](https://github.com/deaddynastydev/LibertyMP3/releases/latest) and download `LibertyMP3-v0.2.0.apk`.
 2. Allow installation from unknown sources on your Android device and install the APK.
 3. Or install via ADB:
 
 ```bash
-adb install -r LibertyMP3-v0.1.0.apk
+adb install -r LibertyMP3-v0.2.0.apk
 ```
 
 Minimum requirements: **Android 8.0 (API 26)**, an internet connection for streaming and downloads.
@@ -70,6 +74,15 @@ The “For you” mix is computed entirely on the device in `RecommendationEngin
 - The static landing page lives in [`docs/share/index.html`](docs/share/index.html) and is hosted on GitHub Pages.
 - The app registers the `libertymp3://track` deep-link scheme. When the landing page opens, it tries the deep link twice and — if the page stays visible (app not installed) — redirects to GitHub Releases.
 - Deep links are handled on fresh launch and in `onNewIntent`; recreating the activity (theme/language change, rotation) does not replay an old shared track.
+
+## External sources and responsibility
+
+- **Zaycev.net** — public chart and search JSON API (`/api/external/pages/index/top`, `/pages/search/tracks`), playback hashes via `track/filezmeta` and a temporary signed stream URL via `track/play/{hash}`.
+- **Hitmo.net** — public pages of `music.hitmo.net` (`/top`, `/search/{query}`); stream URLs are direct MP3 links from `p1.hitmo.net`.
+- **Hitmos.fm** — public pages of `i.hitmos.fm` (redirects to `rus.hitmos.fm`; `/` and `/search?q=…`); stream URLs are direct MP3 links from `pl1/pl2.hitmos.fm`.
+- Tracks from these sources can be played, favorited and downloaded offline like any other track in the app.
+- **Warning screen:** before the first opening of any third-party source, the app shows a blocking warning screen. It states that LibertyMP3 is not affiliated with Zaycev.net, Hitmo.net or Hitmos.fm, only plays/downloads audio that those sites publicly provide, and that **by listening to or using music from these resources the user bears personal responsibility for complying with copyright law, licenses and the rules of those websites**. The user must press “I understand and accept responsibility”; “Cancel” keeps the sources closed. The acceptance is stored locally (`external_disclaimer_accepted`), can be reviewed again from Settings → “Disclaimer about external sources” or from the banner at the top of each source screen.
+- Legal note: the content of these third-party websites may be protected by copyright. LibertyMP3 does not host or distribute it; you use those sources at your own responsibility.
 
 ## Data source and legality
 
@@ -121,13 +134,21 @@ Requirements: JDK 17+ (tested with Zulu JDK 21), Android SDK Platform 36, Build-
 
 Debug APK: `app/build/outputs/apk/debug/app-debug.apk`.
 
-Unit tests (14): archive parsing, MP3/Ogg/FLAC selection and private-file filtering, URL encoding, share-link round-trips, and 6 recommendation-engine tests (cold start, artist/album boost, downloads outweighing favorites, diversity caps, history signals, known-track exclusion).
+Unit tests (19): archive parsing, MP3/Ogg/FLAC selection and private-file filtering, URL encoding, share-link round-trips, 6 recommendation-engine tests (cold start, artist/album boost, downloads outweighing favorites, diversity caps, history signals, known-track exclusion) and 5 tests for the Zaycev / Hitmo / Hitmos parsers.
 
 ## Privacy and permissions
 
 - No accounts, analytics or ads; all personalization happens locally.
 - Permissions: `INTERNET`, `ACCESS_NETWORK_STATE` (streaming/downloads), `WAKE_LOCK` + `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_MEDIA_PLAYBACK` (background playback), `POST_NOTIFICATIONS` (media notification on Android 13+).
 - Network requests go to archive.org (music, metadata, artwork), GitHub Pages (share landing page) and github.com (only when you open the GitHub link or a share link when the app is not installed).
+
+## Version 0.2.0
+
+- Added third-party music sources: **Zaycev.net**, **Hitmo.net** and **Hitmos.fm** (charts + search, playback, favorites, offline downloads).
+- Added the blocking **responsibility warning screen** shown before opening these sources, with acceptance persisted on the device; the warning can be reopened from Settings.
+- Added a “More music sources” card on Home and a third-party notice banner on source screens.
+- All new strings translated into English, Russian, Portuguese and Chinese; updated About text.
+- 5 new unit tests for external parsers (19 total).
 
 ## Version 0.1.0
 

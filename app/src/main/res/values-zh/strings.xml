@@ -155,9 +155,35 @@
     <string name="language_portuguese">Português</string>
     <string name="language_chinese">简体中文</string>
 
-    <string name="about_text">LibertyMP3 免费且合法地播放来自 Internet Archive 的音乐：Creative Commons 网络厂牌发行、现场演出以及 78 转老唱片。可保存曲目离线收听，获得贴合口味的专属推荐，还能与朋友分享歌曲。没有广告、无需账号、没有订阅——只有音乐。</string>
+    <string name="about_text">LibertyMP3 免费且合法地播放来自 Internet Archive 的音乐：Creative Commons 网络厂牌发行、现场演出以及 78 转老唱片。可保存曲目离线收听，获得贴合口味的专属推荐，还能与朋友分享歌曲。没有广告、无需账号、没有订阅——只有音乐。其他第三方来源（Zaycev.net、Hitmo.net、Hitmos.fm）属于外部网站，您需自行对其音乐的使用负责。</string>
     <string name="about_note">在线播放和下载需要网络连接。</string>
     <string name="about_open_source">archive.org</string>
     <string name="about_github">GitHub</string>
     <string name="about_version">版本 %1$s</string>
+
+    <!-- External sources and responsibility warning -->
+    <string name="back">返回</string>
+    <string name="external_sources_title">更多音乐来源</string>
+    <string name="external_sources_subtitle">第三方网站，使用责任由您自行承担。</string>
+    <string name="source_zaycev">Zaycev.net</string>
+    <string name="source_zaycev_desc">Zaycev.net 榜单与搜索</string>
+    <string name="source_hitmo">Hitmo.net</string>
+    <string name="source_hitmo_desc">Hitmo.net Top 100 与搜索</string>
+    <string name="source_hitmos">Hitmos.fm</string>
+    <string name="source_hitmos_desc">Hitmos.fm 榜单与搜索</string>
+    <string name="external_search_hint">在 %1$s 搜索…</string>
+    <string name="external_top_title">%1$s 热门曲目</string>
+    <string name="external_search_results_title">%1$s 搜索结果</string>
+    <string name="external_loading">正在加载曲目…</string>
+    <string name="external_empty_title">未找到内容</string>
+    <string name="external_empty_subtitle">请尝试其他关键词或打开其他来源。</string>
+    <string name="external_refresh">刷新</string>
+    <string name="warning_title">重要提示</string>
+    <string name="warning_source_line">所选来源：%1$s</string>
+    <string name="warning_text_1">LibertyMP3 与 Zaycev.net、Hitmo.net 和 Hitmos.fm 没有任何关联。本应用仅播放和下载这些网站公开提供的音频。</string>
+    <string name="warning_text_2">收听或使用这些资源中的音乐，即表示您对遵守版权法、许可协议及这些网站的规定承担个人责任。</string>
+    <string name="warning_accept">我理解并承担个人责任</string>
+    <string name="warning_decline">取消</string>
+    <string name="warning_banner">第三方来源 · 使用责任由您自行承担</string>
+    <string name="settings_warning_button">关于第三方来源的免责声明</string>
 </resources>

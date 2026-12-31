@@ -20,6 +20,8 @@ data class Track(
     val licenseUrl: String? = null,
     val source: String = "Internet Archive",
     val categoryId: String? = null,
+    /** Opaque playback token for sources whose stream URL must be resolved on demand. */
+    val playToken: String? = null,
 )
 
 data class FeedCategory(

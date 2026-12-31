@@ -22,11 +22,13 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -46,10 +48,12 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.libertymp3.player.R
 import com.libertymp3.player.data.DownloadState
+import com.libertymp3.player.data.ExternalSource
 import com.libertymp3.player.data.FeedCatalog
 import com.libertymp3.player.data.FeedCategory
 import com.libertymp3.player.data.Track
@@ -73,6 +77,7 @@ fun HomeScreen(
     onPlay: (List<Track>, Int) -> Unit,
     onToggleFavorite: (Track) -> Unit,
     onDownloadClick: (Track) -> Unit,
+    onOpenExternalSource: (ExternalSource) -> Unit,
     onRetry: () -> Unit,
     onLoadMore: () -> Unit,
     modifier: Modifier = Modifier,
@@ -102,6 +107,9 @@ fun HomeScreen(
                     if (home.tracks.isNotEmpty()) onPlay(home.tracks, 0)
                 },
             )
+        }
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            ExternalSourcesCard(onOpen = onOpenExternalSource)
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
             CategoryRow(
@@ -344,6 +352,82 @@ private fun HeroCard(
                     text = stringResource(R.string.home_play_featured),
                     fontWeight = FontWeight.SemiBold,
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExternalSourcesCard(onOpen: (ExternalSource) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val style = LocalHarmoniaStyle.current
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = colors.surfaceContainer.copy(alpha = style.cardAlpha),
+        contentColor = colors.onSurface,
+        border = BorderStroke(1.dp, style.cardBorder ?: colors.outlineVariant),
+        tonalElevation = 0.dp,
+    ) {
+        Column(Modifier.padding(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Surface(
+                    shape = CircleShape,
+                    color = colors.tertiaryContainer,
+                    modifier = Modifier.size(36.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Rounded.Public,
+                            contentDescription = null,
+                            tint = colors.onTertiaryContainer,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.external_sources_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        text = stringResource(R.string.external_sources_subtitle),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                ExternalSource.entries.forEach { source ->
+                    Surface(
+                        onClick = { onOpen(source) },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(14.dp),
+                        color = colors.primaryContainer.copy(alpha = 0.55f),
+                        contentColor = colors.onPrimaryContainer,
+                        tonalElevation = 0.dp,
+                    ) {
+                        Text(
+                            text = stringResource(source.labelRes),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 10.dp, horizontal = 4.dp),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
             }
         }
     }

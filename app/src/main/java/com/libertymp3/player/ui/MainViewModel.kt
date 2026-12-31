@@ -20,6 +20,8 @@ import com.libertymp3.player.data.ArchiveRepository
 import com.libertymp3.player.data.DownloadState
 import com.libertymp3.player.data.DownloadStore
 import com.libertymp3.player.data.DownloadedTrack
+import com.libertymp3.player.data.ExternalMusicRepository
+import com.libertymp3.player.data.ExternalSource
 import com.libertymp3.player.data.FavoritesStore
 import com.libertymp3.player.data.FeedCatalog
 import com.libertymp3.player.data.FeedCategory
@@ -87,6 +89,20 @@ data class ForYouUiState(
     val hasLoaded: Boolean = false,
 )
 
+data class ExternalUiState(
+    val source: ExternalSource? = null,
+    val tracks: List<Track> = emptyList(),
+    val isLoading: Boolean = false,
+    val error: String? = null,
+    val query: String = "",
+    val activeQuery: String? = null,
+)
+
+data class ExternalWarningState(
+    val visible: Boolean = false,
+    val pendingSource: ExternalSource? = null,
+)
+
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val container = (application as HarmoniaApp).container
@@ -95,11 +111,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val favoritesStore: FavoritesStore = container.favoritesStore
     private val downloadStore: DownloadStore = container.downloadStore
     private val historyStore: ListeningHistoryStore = container.historyStore
+    private val externalRepository: ExternalMusicRepository = container.externalMusicRepository
 
     val theme: StateFlow<ThemeMode> = settingsStore.theme
     val favorites: StateFlow<List<Track>> = favoritesStore.favorites
     val downloads: StateFlow<List<DownloadedTrack>> = downloadStore.downloads
     val downloadStates: StateFlow<Map<String, DownloadState>> = downloadStore.active
+    val externalDisclaimerAccepted: StateFlow<Boolean> = settingsStore.externalDisclaimerAccepted
 
     private val _language = MutableStateFlow(LanguageManager.current())
     val language: StateFlow<AppLanguage> = _language.asStateFlow()
@@ -119,6 +137,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _sharedTrack = MutableStateFlow<Track?>(null)
     val sharedTrack: StateFlow<Track?> = _sharedTrack.asStateFlow()
 
+    private val _external = MutableStateFlow(ExternalUiState())
+    val external: StateFlow<ExternalUiState> = _external.asStateFlow()
+
+    private val _warning = MutableStateFlow(ExternalWarningState())
+    val warning: StateFlow<ExternalWarningState> = _warning.asStateFlow()
+
     private val app = application
     private var controller: MediaController? = null
     private val controllerFuture = MediaController.Builder(
@@ -131,8 +155,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var feedJob: Job? = null
     private var searchJob: Job? = null
     private var forYouJob: Job? = null
+    private var externalJob: Job? = null
+    private var externalSearchJob: Job? = null
     private var recommendationPool: List<Track>? = null
     private var lastRecordedTrackId: String? = null
+    private val externalTopCache = mutableMapOf<ExternalSource, List<Track>>()
 
     private val playerListener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) {
@@ -441,6 +468,128 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // ---------------------------------------------------------------------
+    // External sources (Zaycev.net, Hitmo.net, Hitmos.fm)
+    // ---------------------------------------------------------------------
+
+    fun requestExternalSource(source: ExternalSource) {
+        if (settingsStore.externalDisclaimerAccepted.value) {
+            openExternalSource(source)
+        } else {
+            _warning.value = ExternalWarningState(visible = true, pendingSource = source)
+        }
+    }
+
+    fun acceptExternalDisclaimer() {
+        settingsStore.setExternalDisclaimerAccepted(true)
+        val pending = _warning.value.pendingSource
+        _warning.value = ExternalWarningState()
+        if (pending != null) {
+            openExternalSource(pending)
+        }
+    }
+
+    fun dismissExternalDisclaimer() {
+        _warning.value = ExternalWarningState()
+    }
+
+    fun showExternalDisclaimer() {
+        _warning.value = ExternalWarningState(visible = true, pendingSource = null)
+    }
+
+    fun closeExternalSource() {
+        externalJob?.cancel()
+        externalSearchJob?.cancel()
+        _external.value = ExternalUiState()
+    }
+
+    private fun openExternalSource(source: ExternalSource) {
+        externalJob?.cancel()
+        externalSearchJob?.cancel()
+        _external.value = ExternalUiState(source = source, isLoading = true)
+        loadExternal(source, query = null)
+    }
+
+    fun onExternalQueryChange(query: String) {
+        val source = _external.value.source ?: return
+        _external.update { it.copy(query = query) }
+        externalSearchJob?.cancel()
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) {
+            loadExternal(source, query = null)
+            return
+        }
+        if (trimmed.length < 2) return
+        externalSearchJob = viewModelScope.launch {
+            delay(650)
+            loadExternal(source, query = trimmed)
+        }
+    }
+
+    fun submitExternalSearch() {
+        val source = _external.value.source ?: return
+        externalSearchJob?.cancel()
+        val query = _external.value.query.trim()
+        loadExternal(source, query = query.takeIf { it.isNotEmpty() })
+    }
+
+    fun refreshExternal() {
+        val state = _external.value
+        val source = state.source ?: return
+        val query = state.activeQuery ?: state.query.trim().takeIf { it.isNotEmpty() }
+        if (query == null) {
+            externalTopCache.remove(source)
+        }
+        loadExternal(source, query)
+    }
+
+    private fun loadExternal(source: ExternalSource, query: String?) {
+        externalJob?.cancel()
+        _external.update { state ->
+            if (state.source != source) state
+            else state.copy(isLoading = true, error = null)
+        }
+        externalJob = viewModelScope.launch {
+            try {
+                val tracks = if (query.isNullOrBlank()) {
+                    externalTopCache[source] ?: externalRepository.loadTop(source).also {
+                        externalTopCache[source] = it
+                    }
+                } else {
+                    externalRepository.search(source, query)
+                }
+                TrackRegistry.register(tracks)
+                _external.update { state ->
+                    if (state.source != source) {
+                        state
+                    } else {
+                        state.copy(
+                            tracks = tracks,
+                            isLoading = false,
+                            error = null,
+                            activeQuery = query?.takeIf { it.isNotBlank() },
+                            query = query.orEmpty(),
+                        )
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("LibertyMP3", "External source ${source.key} failed: ${e.javaClass.name}: ${e.message}", e)
+                _external.update { state ->
+                    if (state.source != source) {
+                        state
+                    } else {
+                        state.copy(
+                            isLoading = false,
+                            error = e.message ?: "error",
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------------
     // Deep links / sharing
     // ---------------------------------------------------------------------
 
@@ -448,7 +597,23 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val track = ShareLinks.parseLink(link) ?: return
         TrackRegistry.register(track)
         _sharedTrack.value = track
-        playTracks(listOf(track), 0)
+        viewModelScope.launch {
+            val playable = if (track.source == ExternalSource.ZAYCEV.displayName && !track.playToken.isNullOrBlank()) {
+                try {
+                    externalRepository.refreshZaycevTrack(track)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    null
+                } ?: track
+            } else {
+                track
+            }
+            if (playable !== track) {
+                TrackRegistry.register(playable)
+            }
+            playTracks(listOf(playable), 0)
+        }
     }
 
     fun consumeSharedTrack() {

@@ -6,6 +6,7 @@ import com.google.gson.Gson
 import com.libertymp3.player.data.ArchiveApi
 import com.libertymp3.player.data.ArchiveRepository
 import com.libertymp3.player.data.DownloadStore
+import com.libertymp3.player.data.ExternalMusicRepository
 import com.libertymp3.player.data.FavoritesStore
 import com.libertymp3.player.data.ListeningHistoryStore
 import com.libertymp3.player.data.SettingsStore
@@ -35,7 +36,7 @@ class AppContainer(context: Context) {
         .cache(Cache(File(appContext.cacheDir, "archive_http_cache"), 24L * 1024 * 1024))
         .addInterceptor { chain ->
             val request = chain.request().newBuilder()
-                .header("User-Agent", "LibertyMP3/0.1.0 (Android; free music player)")
+                .header("User-Agent", "LibertyMP3/0.2.0 (Android; free music player)")
                 .build()
             chain.proceed(request)
         }
@@ -47,13 +48,22 @@ class AppContainer(context: Context) {
         .followRedirects(true)
         .addInterceptor { chain ->
             val request = chain.request().newBuilder()
-                .header("User-Agent", "LibertyMP3/0.1.0 (Android; offline cache)")
+                .header("User-Agent", "LibertyMP3/0.2.0 (Android; offline cache)")
                 .build()
             chain.proceed(request)
         }
         .build()
 
+    private val externalClient: OkHttpClient = OkHttpClient.Builder()
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .callTimeout(45, TimeUnit.SECONDS)
+        .followRedirects(true)
+        .followSslRedirects(true)
+        .build()
+
     val archiveRepository: ArchiveRepository = ArchiveRepository(ArchiveApi(httpClient))
+    val externalMusicRepository: ExternalMusicRepository = ExternalMusicRepository(externalClient)
     val settingsStore: SettingsStore = SettingsStore(appContext)
     val favoritesStore: FavoritesStore = FavoritesStore(appContext, gson)
     val downloadStore: DownloadStore = DownloadStore(appContext, gson, downloadClient)

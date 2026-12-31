@@ -106,10 +106,14 @@ class DownloadStore(
         val part = File(baseDir, "$fileName.part")
 
         try {
-            val request = Request.Builder()
+            val requestBuilder = Request.Builder()
                 .url(track.streamUrl)
-                .header("User-Agent", "LibertyMP3/0.1.0 (Android; offline cache)")
-                .build()
+                .header("User-Agent", "LibertyMP3/0.2.0 (Android; offline cache)")
+                .header("Accept-Language", "ru-RU,ru;q=0.9,en;q=0.8")
+            if (track.source == ExternalSource.ZAYCEV.displayName) {
+                requestBuilder.header("Referer", "https://zaycev.net/")
+            }
+            val request = requestBuilder.build()
             client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
                 val body = response.body ?: throw IOException("Empty response body")
