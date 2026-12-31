@@ -1,6 +1,8 @@
 package com.libertymp3.player.data
 
+import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import com.google.gson.JsonPrimitive
 import java.util.Locale
 
 /**
@@ -32,6 +34,13 @@ object ExternalParsers {
     data class ZaycevArtistIds(
         val ids: List<Long>,
         val pagesCount: Int,
+    )
+
+    data class HitmoSearchActionPage(
+        val tracks: List<Track>,
+        val page: Int,
+        val lastPage: Int,
+        val totalItems: Int,
     )
 
     data class ZaycevArtist(
@@ -189,7 +198,7 @@ object ExternalParsers {
 
     private val hitmosRegex = Regex(
         "\"id\":(\\d+),\"title\":\"([^\"]*)\",\"artist\":\"([^\"]*)\",\"duration\":(\\d+)," +
-            "\"play\":\"(https://pl\\d+\\.hitmos\\.fm/[^\"]+)\",\"download\":\"[^\"]*\",\"image\":\"([^\"]*)\""
+            "\"play\":\"(https://pl\\d+\\.hitmos\\.fm/[^\"]+)\",\"download\":\"[^\"]*\",\"image\":(?:\"([^\"]*)\"|null)"
     )
 
     /**
@@ -206,7 +215,7 @@ object ExternalParsers {
             val artist = decodeJsonString(match.groupValues[2]).ifBlank { "Hitmo.net" }
             val rawTitle = decodeJsonString(match.groupValues[3])
             val version = decodeJsonString(match.groupValues[4])
-            val title = if (version.isNotBlank()) "$rawTitle ($version)" else rawTitle
+            val title = hitmoDisplayTitle(rawTitle, version)
             val duration = match.groupValues[5].toLongOrNull()?.times(1000L)
             val playUrl = match.groupValues[6]
             val tail = decoded.substring(match.range.last + 1, minOf(decoded.length, match.range.last + 1 + 2500))
@@ -229,6 +238,72 @@ object ExternalParsers {
             if (result.size >= limit) break
         }
         return result
+    }
+
+    /**
+     * Extracts the deployment-specific Next-Action id of `getSearchTrackList` from the
+     * Next.js chunks of music.hitmo.net. IDs can change when the site is redeployed, so the
+     * repository rediscovers them from the page's scripts when a cached id stops working.
+     */
+    fun findHitmoSearchActionId(js: String): String? =
+        Regex("createServerReference\\)\\(\"([0-9a-f]{40,})\"[^)]{0,300}?\"getSearchTrackList\"")
+            .find(js)?.groupValues?.getOrNull(1)
+
+    /** JSON body for Hitmo's Next.js server action that returns a search track page. */
+    fun buildHitmoSearchActionBody(query: String, page: Int, pageSize: Int): String =
+        "[{\"params\":{\"query\":${JsonPrimitive(query).toString()},\"limit\":$pageSize,\"page\":$page}}," +
+            "{\"next\":{\"tags\":[\"api\",\"search\"]}}]"
+
+    /**
+     * Parses the RSC response of Hitmo's `getSearchTrackList` action:
+     * `1:{"category":1,"items":[...],"paginationInfo":{"page":2,"lastPage":12,"totalItems":300}}`.
+     */
+    fun parseHitmoSearchActionResponse(text: String, limit: Int = 100): HitmoSearchActionPage? {
+        val line = text.lineSequence().firstOrNull { it.startsWith("1:") } ?: return null
+        val root = runCatching { JsonParser.parseString(line.removePrefix("1:")) as? JsonObject }.getOrNull()
+            ?: return null
+        val items = root.getAsJsonArray("items") ?: return null
+        val tracks = items.mapNotNull { el ->
+            val obj = el.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
+            hitmoActionTrack(obj)
+        }.take(limit.coerceAtLeast(0))
+        val pagination = root.get("paginationInfo")?.takeIf { it.isJsonObject }?.asJsonObject
+        val page = pagination?.get("page")?.let { runCatching { it.asInt }.getOrNull() } ?: 1
+        val lastPage = pagination?.get("lastPage")?.let { runCatching { it.asInt }.getOrNull() } ?: page
+        val totalItems = pagination?.get("totalItems")?.let { runCatching { it.asInt }.getOrNull() }
+            ?: tracks.size
+        return HitmoSearchActionPage(tracks = tracks, page = page, lastPage = lastPage, totalItems = totalItems)
+    }
+
+    private fun hitmoActionTrack(obj: JsonObject): Track? {
+        val id = obj.stringOrNull("id")?.takeIf { it.isNotBlank() }
+            ?: obj.stringOrNull("fileId")?.takeIf { it.isNotBlank() }
+            ?: return null
+        val artist = obj.stringOrNull("artist")?.takeIf { it.isNotBlank() } ?: "Hitmo.net"
+        val rawTitle = obj.stringOrNull("title")?.takeIf { it.isNotBlank() } ?: "Track $id"
+        val version = obj.stringOrNull("version").orEmpty()
+        val title = hitmoDisplayTitle(rawTitle, version)
+        val duration = obj.get("duration")?.takeIf { !it.isJsonNull }
+            ?.let { runCatching { it.asLong }.getOrNull() }?.times(1000L)
+        val playUrl = obj.stringOrNull("play")?.takeIf { it.startsWith("http", ignoreCase = true) }
+            ?: return null
+        val image = obj.get("imageInfo")?.takeIf { it.isJsonObject }?.asJsonObject
+            ?.stringOrNull("imageUrl").orEmpty()
+        return Track(
+            id = "hitmo_$id",
+            title = htmlUnescape(title).trim().ifBlank { "Track $id" },
+            artist = htmlUnescape(artist).trim(),
+            album = ExternalSource.HITMO.displayName,
+            identifier = "hitmo_$id",
+            fileName = "$id.mp3",
+            streamUrl = playUrl,
+            pageUrl = "https://music.hitmo.net/track/$id",
+            artworkUrl = image,
+            durationMs = duration,
+            licenseUrl = null,
+            source = ExternalSource.HITMO.displayName,
+            categoryId = null,
+        )
     }
 
     /** Finds the current "Новинки музыки" collection link on the Hitmo home page. */
@@ -368,6 +443,13 @@ object ExternalParsers {
     // ---------------------------------------------------------------------
     // helpers
     // ---------------------------------------------------------------------
+
+    private fun hitmoDisplayTitle(rawTitle: String, version: String): String {
+        val suffix = version.trim()
+        if (suffix.isEmpty()) return rawTitle
+        if (rawTitle.contains("($suffix)", ignoreCase = true)) return rawTitle
+        return "$rawTitle ($suffix)"
+    }
 
     private fun decodeJsonString(raw: String): String {
         if (raw.isEmpty()) return ""

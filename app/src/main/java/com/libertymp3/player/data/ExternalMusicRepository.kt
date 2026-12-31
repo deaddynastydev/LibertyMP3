@@ -46,10 +46,17 @@ class ExternalMusicRepository(
 
     private val hitmoTrackCache = ConcurrentHashMap<String, List<Track>>()
     private val hitmoCardsCache = ConcurrentHashMap<String, List<ExternalCard>>()
+    private val hitmoScriptCache = ConcurrentHashMap<String, String>()
     private val zaycevMusicsetCache = ConcurrentHashMap<String, List<ExternalParsers.ZaycevTrackInfo>>()
 
     @Volatile
     private var hitmoNewCollectionRef: String? = null
+
+    @Volatile
+    private var hitmoSearchActionId: String? = null
+
+    @Volatile
+    private var hitmoDiscoveryBlockedUntil: Long = 0L
 
     private val zaycevGenres: List<Pair<String, String>> = listOf(
         "pop" to "Pop", "rap" to "Rap", "rock" to "Rock", "electronic" to "Electronic",
@@ -107,11 +114,7 @@ class ExternalMusicRepository(
                 loadZaycevPage(url, page, pageSize)
             }
 
-            ExternalSource.HITMO -> hitmoTracksPaged(
-                "https://music.hitmo.net/search/${encodeSegment(q)}",
-                page,
-                pageSize,
-            )
+            ExternalSource.HITMO -> hitmoSearch(q, page, pageSize)
 
             ExternalSource.HITMOS -> {
                 val url = "https://rus.hitmos.fm/search".toHttpUrl().newBuilder()
@@ -443,6 +446,108 @@ class ExternalMusicRepository(
         return ExternalPage(cards = all.filter { it.kind == kind }, hasMore = false)
     }
 
+    /**
+     * Hitmo search is rendered by a Next.js client component whose "Показать больше" button
+     * calls the `getSearchTrackList` server action. Plain HTML only contains the first 60
+     * mixed results, so the action is called directly for every page until lastPage.
+     */
+    private suspend fun hitmoSearch(query: String, page: Int, pageSize: Int): ExternalPage {
+        val normalized = query.trim()
+        if (normalized.isEmpty()) return hitmoTracksPaged("https://music.hitmo.net/top", page, pageSize)
+        val url = "https://music.hitmo.net/search/${encodeSegment(normalized)}?type=tracks"
+        val actionId = hitmoSearchActionId ?: HITMO_SEARCH_ACTION_FALLBACK
+        var result = tryHitmoSearchAction(url, normalized, page, pageSize, actionId)
+        if (result != null) {
+            hitmoSearchActionId = actionId
+            return result
+        }
+        // The cached action id can expire after a site redeploy: rediscover it from the
+        // page's Next.js chunks (throttled to one attempt per 10 minutes when it fails).
+        if (System.currentTimeMillis() >= hitmoDiscoveryBlockedUntil) {
+            val discovered = discoverHitmoSearchAction(url)
+            if (discovered != null && discovered != actionId) {
+                result = tryHitmoSearchAction(url, normalized, page, pageSize, discovered)
+                if (result != null) {
+                    hitmoSearchActionId = discovered
+                    return result
+                }
+            } else if (discovered == null) {
+                hitmoDiscoveryBlockedUntil = System.currentTimeMillis() + 10 * 60 * 1000L
+            }
+        }
+        // Last-resort fallback: parse the plain search page (100 tracks, sliced client-side).
+        return hitmoTracksPaged(url, page, pageSize)
+    }
+
+    private suspend fun tryHitmoSearchAction(
+        url: String,
+        query: String,
+        page: Int,
+        pageSize: Int,
+        actionId: String,
+    ): ExternalPage? = withContext(Dispatchers.IO) {
+        val body = ExternalParsers.buildHitmoSearchActionBody(query, page, pageSize)
+        val requestBuilder = Request.Builder()
+            .url(url)
+            .header("Accept", "text/x-component")
+            .header("Content-Type", "text/plain;charset=UTF-8")
+            .header("Next-Action", actionId)
+            .header("Origin", "https://music.hitmo.net")
+            .header("Referer", url)
+            .post(body.toRequestBody("text/plain;charset=UTF-8".toMediaType()))
+        browserHeaders["User-Agent"]?.let { requestBuilder.header("User-Agent", it) }
+        try {
+            client.newCall(requestBuilder.build()).execute().use { response ->
+                if (!response.isSuccessful) return@use null
+                val text = response.body?.string() ?: return@use null
+                val parsed = ExternalParsers.parseHitmoSearchActionResponse(text, pageSize)
+                    ?: return@use null
+                // If the backend ignored/rewrote the requested page, treat the action as
+                // unavailable instead of repeating tracks or skipping pages.
+                if (parsed.page != page) return@use null
+                ExternalPage(
+                    tracks = parsed.tracks,
+                    hasMore = parsed.tracks.isNotEmpty() && parsed.page < parsed.lastPage,
+                    nextPage = page + 1,
+                )
+            }
+        } catch (e: IOException) {
+            null
+        }
+    }
+
+    private suspend fun discoverHitmoSearchAction(pageUrl: String): String? {
+        val html = try {
+            fetchText(pageUrl, browserHeaders + mapOf("Accept" to "text/html"))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return null
+        }
+        val sources = Regex("<script[^>]+src=\"([^\"]+)\"").findAll(html)
+            .map { it.groupValues[1] }
+            .toList()
+        for (src in sources) {
+            val absolute = when {
+                src.startsWith("https://") || src.startsWith("http://") -> src
+                src.startsWith("//") -> "https:$src"
+                else -> "https://music.hitmo.net$src"
+            }
+            if (!absolute.startsWith("https://music.hitmo.net/")) continue
+            val js = hitmoScriptCache[absolute] ?: try {
+                fetchText(absolute, browserHeaders).also { hitmoScriptCache[absolute] = it }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
+            if (js != null) {
+                ExternalParsers.findHitmoSearchActionId(js)?.let { return it }
+            }
+        }
+        return null
+    }
+
     private suspend fun hitmoTracksPaged(url: String, page: Int, pageSize: Int): ExternalPage {
         val full = hitmoTrackCache[url] ?: run {
             val html = fetchText(url, browserHeaders + mapOf("Accept" to "text/html"))
@@ -529,4 +634,9 @@ class ExternalMusicRepository(
 
     private fun encodeSegment(value: String): String =
         URLEncoder.encode(value, "UTF-8").replace("+", "%20")
+
+    private companion object {
+        /** Current getSearchTrackList Next-Action id; rediscovered automatically if it changes. */
+        const val HITMO_SEARCH_ACTION_FALLBACK = "6055c91eb247f0d44c4bf2f5b2de50b07d4ce7a0c2"
+    }
 }

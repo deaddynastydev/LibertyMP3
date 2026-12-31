@@ -6,7 +6,7 @@
 
     <!-- Navigation -->
     <string name="nav_home">Home</string>
-    <string name="nav_for_you">For you</string>
+    <string name="nav_for_you">Sound Wave</string>
     <string name="nav_search">Search</string>
     <string name="nav_library">Library</string>
     <string name="nav_settings">Settings</string>
@@ -114,21 +114,21 @@
     <string name="share_chooser_title">Share track</string>
 
     <!-- For you / recommendations -->
-    <string name="for_you_title">For you</string>
-    <string name="for_you_subtitle">Personal mix based on your favorites and downloads</string>
-    <string name="for_you_refresh">Refresh mix</string>
-    <string name="for_you_loading">Tuning your personal mix…</string>
-    <string name="for_you_empty_title">No picks yet</string>
-    <string name="for_you_empty_subtitle">Refresh the mix or like a few tracks.</string>
-    <string name="for_you_mix_personal">Your personal mix</string>
-    <string name="for_you_mix_cold">A taste of LibertyMP3</string>
-    <string name="for_you_profile_title">Your taste profile</string>
+    <string name="for_you_title">Sound Wave</string>
+    <string name="for_you_subtitle">Personal wave from the Internet Archive and third-party sources</string>
+    <string name="for_you_refresh">Refresh wave</string>
+    <string name="for_you_loading">Tuning your sound wave…</string>
+    <string name="for_you_empty_title">The wave is silent for now</string>
+    <string name="for_you_empty_subtitle">Refresh the wave or like a few tracks.</string>
+    <string name="for_you_mix_personal">In your wave</string>
+    <string name="for_you_mix_cold">Wave picks</string>
+    <string name="for_you_profile_title">How your wave is tuned</string>
     <string name="for_you_profile_counts">%1$d favorites · %2$d downloads</string>
-    <string name="for_you_profile_text">Picks are scored by the artists, genres and keywords in your favorites and downloads, with fresh discoveries mixed in.</string>
-    <string name="for_you_cold_text">Like or download a few tracks — the mix will adapt to your taste. For now, enjoy a balanced selection across genres.</string>
+    <string name="for_you_profile_text">The wave scores picks by the artists, genres and keywords in your favorites and downloads, mixes in discoveries, and adds tracks from the Internet Archive and third-party sources.</string>
+    <string name="for_you_cold_text">Like or download a few tracks — the wave will adapt to your taste. For now, enjoy a balanced stream from the Internet Archive and third-party sources.</string>
     <string name="for_you_top_artists">Top artists</string>
     <string name="for_you_top_genres">Top genres</string>
-    <string name="for_you_play_all">Play mix</string>
+    <string name="for_you_play_all">Start the wave</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
@@ -314,4 +314,11 @@
     <string name="streaming_vk_login_text">VK Music search is available after signing in to your VK account. Sign in on the VK page, then try the search again.</string>
     <string name="streaming_vk_sign_in">Sign in</string>
     <string name="streaming_search_unavailable">Search is not available for this service. Use the search on the service page or open it in your browser.</string>
+    <!-- v0.5.0: sound wave -->
+    <string name="for_you_wave_badge_personal">Your personal wave</string>
+    <string name="for_you_wave_badge_cold">Discovery wave</string>
+    <string name="for_you_wave_hero_personal">A continuous stream tuned to your taste — with picks from the Internet Archive and third-party sources.</string>
+    <string name="for_you_wave_hero_cold">A journey through genres and services — like or download tracks to tune the wave to you.</string>
+    <string name="for_you_sources_title">Wave sources</string>
+    <string name="for_you_external_note">From third-party sources: %1$d of %2$d</string>
 </resources>

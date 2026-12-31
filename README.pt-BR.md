@@ -4,7 +4,7 @@
 
 **Idiomas:** [English](README.md) | [Русский](README.ru.md) | Português (Brasil) | [简体中文](README.zh-CN.md)
 
-**Versão:** 0.4.1
+**Versão:** 0.5.0
 
 > **Compatibilidade com Android:** o LibertyMP3 funciona no **Android 8.0 Oreo (API 26) ou superior**.
 > Compilado com `compileSdk 36` / `targetSdk 36` e testado no **Android 16 (API 36)**.
@@ -30,6 +30,8 @@
 - **Sites de música personalizados adaptativos** — adicione o link de qualquer site pelo botão “Adicionar site” à direita das fontes integradas. O app analisa o site uma vez e o adapta como as fontes integradas: os mesmos 7 painéis (Gêneros, Top paradas, Mais bem avaliadas, Coleções, Top álbuns, Artistas populares, Lançamentos), cartões que abrem listas de faixas, busca, paginação e rolagem infinita. Entende listas HTML de faixas, `<audio>`/links diretos, JSON-LD (MusicRecording / MusicAlbum / MusicPlaylist), JSON incorporado (Next.js/RSC, atributos `data-*`), feeds RSS/Atom e feeds de podcast; quando o site não tem navegação por gênero/artista, o app ainda agrupa faixas por gêneros, artistas e álbuns automaticamente. Se nada reproduzível for encontrado, o site abre em uma WebView integrada. Os sites personalizados ficam salvos no aparelho e podem ser excluídos na janela de adição ou na tela da fonte; a reprodução usa cabeçalhos de navegador para funcionar em sites com proteção de hotlink. O aviso de responsabilidade também se aplica a eles.
 - **Seção de serviços de streaming** — uma seção separada na tela inicial abre os players web oficiais do Yandex Music, Zvuk (SberZvuk), Apple Music, VK Music, YouTube Music, Spotify, Deezer e SoundCloud dentro do app. VK Music e Yandex Music carregam o player web desktop completo, então playlists, paradas, coleções, mixes por gênero e busca funcionam em vez de uma página mobile reduzida; todo serviço tem uma barra de busca no app com sua URL oficial de busca, e links abertos por `window.open`/`target="_blank"` são encaminhados de volta ao player. Toda entrada começa com um aviso obrigatório de responsabilidade: o LibertyMP3 não é afiliado a esses serviços, não hospeda suas músicas e não contorna DRM, login, assinaturas ou restrições pagas — a audição está disponível apenas nos termos de cada serviço.
 - **Atualizações do app pelo GitHub** — ao iniciar, o app verifica a versão mais recente no GitHub e oferece atualizar quando uma nova versão é publicada. O APK é baixado dentro do app com progresso, verificado pelo digest SHA-256 da versão e pelo certificado de assinatura do app e instalado pelo instalador do Android (com o fluxo da permissão “Instalar apps desconhecidos”). Configurações → “Atualizações do app” mostra a versão atual, qualquer atualização disponível e um botão manual “Verificar atualizações”.
+- **Onda sonora (antigo “Para você”)** — a aba de recomendações agora é a Onda sonora animada: cabeçalho em gradiente com onda sonora viva, um botão “Iniciar a onda”, a lista de fontes da onda e um contador de faixas de terceiros. A onda mistura o Internet Archive com Zaycev.net, Hitmo.net, Hitmos.fm e até três sites adicionados pelo usuário; pelo menos ~35% do fluxo de 30 faixas vem de fontes de terceiros, mantendo as escolhas pessoais no topo. Faixas externas tocam, podem ser favorited e baixadas como qualquer outra; curtidas e downloads reajustam a onda.
+- **Carregamento infinito da busca nas fontes integradas** — os resultados continuam carregando ao rolar até o site acabar: o Hitmo.net agora usa a ação de paginação Next.js do próprio site e carrega todas as páginas (por exemplo, todas as 300 faixas de “linkin park” em vez de parar em 60), o Zaycev.net percorre todo o resultado da API e o Hitmos.fm carrega todos os resultados que seu backend fornece.
 - **Rádio** — aba dedicada “Rádio” com radio-vibe.com: Populares, Avaliação, Gêneros e Países, busca de estações e carregamento contínuo das listas. Streams MP3 e HLS (`.m3u8`) tocam no player em segundo plano (inclui módulo HLS leve).
 - **6 temas** — Dispositivo (segue o modo claro/escuro do sistema e as cores do papel de parede / Material You no Android 12+), Claro, Escuro, Creme suave, Azul celeste, Azul espacial profundo.
 - **4 idiomas** — English, Русский, Português, 简体中文 + “Padrão do sistema”. O idioma pode ser alterado em Configurações e também aparece nas configurações de idioma por app do Android 13+.
@@ -69,17 +71,19 @@
 | ![Busca dentro de um serviço de streaming](screenshots/60_streaming_search_dialog.png) | ![Resultados de busca no Yandex Music](screenshots/61_streaming_yandex_search.png) |
 | ![Playlist no Yandex Music](screenshots/62_streaming_yandex_playlist.png) | ![Resultados de busca no Apple Music](screenshots/63_streaming_apple_search.png) |
 | ![Aviso de login para buscar no VK Music](screenshots/64_streaming_vk_login.png) | |
+| ![Onda sonora](screenshots/65_sound_wave.png) | ![Onda sonora com faixas de terceiros](screenshots/66_sound_wave_tracks.png) |
+| ![Onda sonora tocando uma faixa do Hitmo.net](screenshots/67_sound_wave_playing.png) | ![Busca do Hitmo.net carregada até o fim (300 faixas)](screenshots/68_hitmo_search_300.png) |
 
 Mais capturas na pasta [`screenshots/`](screenshots).
 
 ## Instalação
 
-1. Abra o [GitHub Releases](https://github.com/deaddynastydev/LibertyMP3/releases/latest) e baixe `LibertyMP3-v0.4.1.apk`.
+1. Abra o [GitHub Releases](https://github.com/deaddynastydev/LibertyMP3/releases/latest) e baixe `LibertyMP3-v0.5.0.apk`.
 2. Permita a instalação de fontes desconhecidas no aparelho e instale o APK.
 3. Ou instale via ADB:
 
 ```bash
-adb install -r LibertyMP3-v0.4.1.apk
+adb install -r LibertyMP3-v0.5.0.apk
 ```
 
 Requisitos mínimos: **Android 8.0 (API 26)** e conexão com a internet para streaming e downloads.
@@ -112,6 +116,8 @@ O mix “Para você” é calculado inteiramente no dispositivo em `Recommendati
 - **Rádio:** a aba separada **Rádio** usa as páginas públicas do `radio-vibe.com` (Populares, Avaliação, Gêneros, Países, busca, listas paginadas de estações). As estações tocam como streams em segundo plano; há suporte a MP3/HTTP(S) e HLS `.m3u8` (`media3-exoplayer-hls`, tráfego cleartext permitido para streams HTTP antigos).
 - **Serviços de streaming:** a seção “Serviços de streaming” na tela inicial abre Yandex Music (`music.yandex.ru`), Zvuk / SberZvuk (`zvuk.com`), Apple Music (`music.apple.com`), VK Music (`vk.com/audio`), YouTube Music, Spotify, Deezer e SoundCloud em uma WebView integrada com cookies, armazenamento DOM, reprodução de mídia e a ação “Abrir no navegador”. Para VK Music e Yandex Music o app solicita o player web desktop completo: o VK recebe User-Agent desktop (`vk.com/audio` → versão desktop pública `vk.ru/audio` com playlists, paradas, coleções e reprodução funcionando); o documento principal do Yandex Music é buscado com cabeçalhos desktop `Sec-CH-UA` e os cookies compartilhados da WebView, retornando o web app completo (busca, abas, playlists) em vez da landing promocional mobile. A barra “Buscar em …” em cada tela de serviço abre a URL oficial de busca (a busca de música do VK exige entrar na conta VK — o app mostra um aviso e um botão de login). Pop-ups de `window.open()`/`target="_blank"` são encaminhados para a mesma WebView, esquemas de apps não HTTP permanecem no app (com fallback de navegador para `intent://`) e mudanças de histórico SPA atualizam a URL no cabeçalho. O app não extrai áudio, não contorna DRM nem desbloqueia recursos pagos; planos gratuitos, contas e assinaturas são definidos por cada serviço. Um aviso obrigatório de responsabilidade pessoal é exibido a cada entrada antes de abrir a seção.
 - **Atualizações pelo GitHub:** o app verifica `api.github.com/repos/deaddynastydev/LibertyMP3/releases/latest` ao iniciar (erros são silenciosos) e oferece versões mais recentes em um diálogo; “Depois” memoriza a versão dispensada, enquanto Configurações → Atualizações do app sempre oferece uma verificação manual. O APK é baixado no armazenamento privado do app (`files/updates`), conferido com o `digest` (SHA-256) da versão do GitHub ou com o arquivo `.sha256`, e seu certificado de assinatura é comparado com o do app instalado antes de abrir o instalador do Android.
+- **Fontes da Onda sonora:** a aba Onda sonora monta um fluxo de 30 faixas a partir do pool do Internet Archive, de um painel popular/novo de cada fonte integrada de terceiros (Zaycev.net, Hitmo.net, Hitmos.fm) e de até três sites adicionados pelo usuário. Os catálogos carregam em paralelo com timeouts e isolamento de erros por fonte (Zaycev.net 10 faixas, Hitmo.net e Hitmos.fm 15 cada, sites próprios 10 cada; timeouts de 12 s / 7 s) e ficam em cache até a onda ser atualizada. O recomendador garante pelo menos ~35% de faixas de terceiros, substituindo apenas o final/parte de exploração para manter as escolhas pessoais no topo, ignora o álbum-placeholder com o nome da fonte na afinidade/diversidade de álbuns e usa uma fonte de terceiros a cada terceira posição no início a frio.
+- **Paginação da busca:** a busca externa continua carregando enquanto o site tiver mais resultados. A busca do Hitmo.net agora chama diretamente a server action Next.js `getSearchTrackList` do site (o id Next-Action é lido dos chunks da página e redescoberto automaticamente se o site for reimplantado; o fallback HTML ainda analisa 100 faixas) e segue `paginationInfo.lastPage`, então “linkin park” carrega todas as 300 faixas (12 páginas × 25) e para no fim. O Zaycev.net usa `pagesCount` da API (120 páginas × 25 para a mesma consulta). O Hitmos.fm retorna todos os resultados que seu backend fornece (o site informa `totalItems: 50, lastPage: 1` para essas consultas, então 50 é o limite do próprio site); resultados com `image: null` não são mais ignorados.
 - Faixas dessas fontes podem ser tocadas, favoritadas e baixadas offline como qualquer outra faixa do app.
 - **Tela de aviso:** antes da primeira abertura de qualquer fonte de terceiros (integrada ou personalizada), o app mostra uma tela de aviso bloqueante. Ela informa que o LibertyMP3 não tem vínculo com esses sites, apenas reproduz/baixa áudios que eles disponibilizam publicamente, e que **ao ouvir ou usar músicas desses recursos o usuário assume responsabilidade pessoal por cumprir as leis de direitos autorais, licenças e regras desses sites**. O usuário precisa tocar em “Entendo e aceito a responsabilidade”; “Cancelar” mantém a fonte fechada. O aceite é salvo localmente (`external_disclaimer_accepted`) e pode ser revisto em Configurações → “Aviso sobre fontes externas” ou no banner no topo de cada fonte.
 - Nota legal: o conteúdo desses sites de terceiros pode estar protegido por direitos autorais. O LibertyMP3 não hospeda nem distribui esse conteúdo; você usa essas fontes por sua conta e risco.
@@ -143,7 +149,7 @@ app/src/main/java/com/libertymp3/player/
 │   ├── ArchiveParser.kt        parsing de JSON, durações e URLs do archive.org
 │   ├── ArchiveApi.kt           cliente OkHttp da API
 │   ├── ArchiveRepository.kt    feeds, busca, pool de recomendações
-│   ├── RecommendationEngine.kt algoritmo do mix pessoal
+│   ├── RecommendationEngine.kt motor de recomendações da Onda sonora
 │   ├── DownloadStore.kt        downloads offline + progresso + persistência
 │   ├── FavoritesStore.kt       favoritos (JSON em SharedPreferences)
 │   ├── ListeningHistoryStore.kt histórico recente
@@ -151,7 +157,7 @@ app/src/main/java/com/libertymp3/player/
 │   ├── SettingsStore.kt        tema + gerenciador de idioma por app
 │   ├── ExternalSources.kt      fontes integradas, painéis, cartões, modelo de site próprio
 │   ├── ExternalParsers.kt      parsers Zaycev JSON + Hitmo/Hitmos HTML/RSC, paginação
-│   ├── ExternalMusicRepository.kt carregamento paginado das fontes integradas
+│   ├── ExternalMusicRepository.kt carregamento paginado e paginação de busca das fontes integradas
 │   ├── CustomSiteModels.kt     modelos do rastreador adaptativo de sites próprios
 │   ├── CustomSiteParser.kt     parser genérico HTML / JSON-LD / JSON incorporado / RSS / podcast
 │   ├── CustomSiteRepository.kt rastreador adaptativo: painéis, detalhes, busca, paginação
@@ -179,13 +185,21 @@ Requisitos: JDK 17+ (testado com Zulu JDK 21), Android SDK Platform 36, Build-To
 
 APK de debug: `app/build/outputs/apk/debug/app-debug.apk`.
 
-Testes unitários (45): parsing do archive.org, seleção MP3/Ogg/FLAC e filtro de arquivos privados, codificação de URL, ida e volta de links de compartilhamento, 6 testes do motor de recomendação (início a frio, bônus de artista/álbum, downloads acima de favoritos, limites de diversidade, sinais de histórico, exclusão de faixas conhecidas), 5 testes dos parsers Zaycev / Hitmo / Hitmos, 6 testes de coleções/artistas, cartões, limites de paginação, parsers do radio-vibe.com e extração de áudio de sites próprios, 6 testes do parser adaptativo de sites próprios (contêineres HTML, feeds iTunes, JSON-LD + data-tralbum, JSON RSC escapado, JSON API, classificação de URLs, estilos de paginação e durações), além de 10 testes de atualizações pelo GitHub (parsing/comparação de versões, seleção de APK e arquivo de checksum, formatos de digest, rejeição de rascunhos/pré-lançamentos e JSON inválido), além de 4 testes do catálogo de serviços de streaming (seleção do player web completo, seleção de User-Agent, modelos oficiais de URL de busca e codificação de consultas, tratamento de consulta vazia).
+Testes unitários (55): parsing do archive.org, seleção MP3/Ogg/FLAC e filtro de arquivos privados, codificação de URL, ida e volta de links de compartilhamento, 6 testes do motor de recomendação (início a frio, bônus de artista/álbum, downloads acima de favoritos, limites de diversidade, sinais de histórico, exclusão de faixas conhecidas), 5 testes dos parsers Zaycev / Hitmo / Hitmos, 6 testes de coleções/artistas, cartões, limites de paginação, parsers do radio-vibe.com e extração de áudio de sites próprios, 6 testes do parser adaptativo de sites próprios (contêineres HTML, feeds iTunes, JSON-LD + data-tralbum, JSON RSC escapado, JSON API, classificação de URLs, estilos de paginação e durações), além de 10 testes de atualizações pelo GitHub (parsing/comparação de versões, seleção de APK e arquivo de checksum, formatos de digest, rejeição de rascunhos/pré-lançamentos e JSON inválido), além de 4 testes do catálogo de serviços de streaming (seleção do player web completo, seleção de User-Agent, modelos oficiais de URL de busca e codificação de consultas, tratamento de consulta vazia), além de 6 testes de parsing e paginação da busca Hitmo/Hitmos (descoberta do id Next-Action, corpo JSON da action, parsing da resposta RSC/paginação, deduplicação de título, capa opcional) e 4 testes das recomendações da Onda sonora (mix de terceiros no início a frio, álbum-placeholder da fonte, cota de terceiros na onda personalizada, neutralidade da afinidade de álbum).
 
 ## Privacidade e permissões
 
 - Sem contas, análises ou anúncios; toda a personalização acontece localmente.
 - Permissões: `INTERNET`, `ACCESS_NETWORK_STATE` (streaming/downloads), `WAKE_LOCK` + `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_MEDIA_PLAYBACK` (reprodução em segundo plano), `POST_NOTIFICATIONS` (notificação de mídia no Android 13+), `REQUEST_INSTALL_PACKAGES` (atualizações do APK pelo app a partir do GitHub; cada instalação é confirmada pelo usuário no instalador do Android). O tráfego HTTP sem criptografia é permitido apenas para rádios antigas.
 - As requisições de rede vão para archive.org (música, metadados, capas), as fontes de terceiros que você abre (zaycev.net, music.hitmo.net, rus.hitmos.fm, radio-vibe.com), sites adicionados por você, GitHub Pages (página de compartilhamento), GitHub API (api.github.com — verificação de atualizações) e github.com (página da versão, download do APK), além dos sites dos serviços de streaming abertos na seção “Serviços de streaming” (music.yandex.ru, zvuk.com, music.apple.com, vk.com, music.youtube.com, open.spotify.com, deezer.com, soundcloud.com e seus CDNs).
+
+## Versão 0.5.0
+
+- **Onda sonora em vez de “Para você”:** a aba de recomendações agora é a Onda sonora animada, com uma onda sonora viva no cabeçalho, um botão “Iniciar a onda”, chips das fontes da onda (Internet Archive + catálogos de terceiros) e uma nota mostrando quantas faixas da onda vêm de fontes de terceiros.
+- **Recomendações de terceiros:** o pool da onda une o Internet Archive ao Zaycev.net, Hitmo.net, Hitmos.fm e até três sites adicionados pelo usuário; pelo menos ~35% das 30 faixas da onda vêm de fontes de terceiros, mantendo as escolhas pessoais no topo; faixas externas tocam, podem ser favorited e baixadas como qualquer outra.
+- **Carregamento infinito da busca:** a busca do Hitmo.net agora usa a ação de paginação Next.js do site e carrega página após página até a última (por exemplo, todas as 300 faixas de “linkin park” em vez de parar em 60); o Zaycev.net percorre todo o resultado da API; o Hitmos.fm carrega todos os resultados que seu backend retorna (50 para as consultas testadas — o limite do próprio site).
+- Corrigidos rótulos duplicados de versão no Hitmo (ex.: “War (Instrumental) (Instrumental)”) e resultados do Hitmos sem capa (`image: null`) sendo ignorados.
+- 10 novos testes unitários (55 no total); novas strings traduzidas para inglês, russo, português e chinês.
 
 ## Versão 0.4.1
 

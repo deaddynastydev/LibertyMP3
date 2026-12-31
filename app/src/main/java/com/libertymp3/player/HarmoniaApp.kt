@@ -45,7 +45,7 @@ class AppContainer(context: Context) {
         .cache(Cache(File(appContext.cacheDir, "archive_http_cache"), 24L * 1024 * 1024))
         .addInterceptor { chain ->
             val request = chain.request().newBuilder()
-                .header("User-Agent", "LibertyMP3/0.4.1 (Android; free music player)")
+                .header("User-Agent", "LibertyMP3/0.5.0 (Android; free music player)")
                 .build()
             chain.proceed(request)
         }
@@ -57,7 +57,7 @@ class AppContainer(context: Context) {
         .followRedirects(true)
         .addInterceptor { chain ->
             val request = chain.request().newBuilder()
-                .header("User-Agent", "LibertyMP3/0.4.1 (Android; offline cache)")
+                .header("User-Agent", "LibertyMP3/0.5.0 (Android; offline cache)")
                 .build()
             chain.proceed(request)
         }
@@ -79,7 +79,7 @@ class AppContainer(context: Context) {
         .followSslRedirects(true)
         .addInterceptor { chain ->
             val request = chain.request().newBuilder()
-                .header("User-Agent", "LibertyMP3/0.4.1 (Android)")
+                .header("User-Agent", "LibertyMP3/0.5.0 (Android)")
                 .build()
             chain.proceed(request)
         }

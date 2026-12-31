@@ -6,7 +6,7 @@
 
     <!-- Navigation -->
     <string name="nav_home">首页</string>
-    <string name="nav_for_you">为你推荐</string>
+    <string name="nav_for_you">声波</string>
     <string name="nav_search">搜索</string>
     <string name="nav_library">资料库</string>
     <string name="nav_settings">设置</string>
@@ -111,21 +111,21 @@
     <string name="share_chooser_title">分享曲目</string>
 
     <!-- For you / recommendations -->
-    <string name="for_you_title">为你推荐</string>
-    <string name="for_you_subtitle">根据你的收藏和下载生成专属 mix</string>
-    <string name="for_you_refresh">刷新推荐</string>
-    <string name="for_you_loading">正在调制你的专属推荐…</string>
-    <string name="for_you_empty_title">暂无推荐</string>
-    <string name="for_you_empty_subtitle">刷新推荐或收藏几首曲目吧。</string>
-    <string name="for_you_mix_personal">你的专属 mix</string>
-    <string name="for_you_mix_cold">初识 LibertyMP3</string>
-    <string name="for_you_profile_title">你的音乐口味</string>
+    <string name="for_you_title">声波</string>
+    <string name="for_you_subtitle">来自 Internet Archive 与第三方来源的专属声波</string>
+    <string name="for_you_refresh">刷新声波</string>
+    <string name="for_you_loading">正在调校你的声波…</string>
+    <string name="for_you_empty_title">声波暂时安静</string>
+    <string name="for_you_empty_subtitle">刷新声波或收藏几首曲目吧。</string>
+    <string name="for_you_mix_personal">你的声波中</string>
+    <string name="for_you_mix_cold">声波精选</string>
+    <string name="for_you_profile_title">声波的调校方式</string>
     <string name="for_you_profile_counts">%1$d 首收藏 · %2$d 首下载</string>
-    <string name="for_you_profile_text">根据你收藏和下载中的艺人、流派与关键词为曲目评分，并混入新鲜发现。</string>
-    <string name="for_you_cold_text">收藏或下载几首曲目后，推荐会逐渐贴合你的口味。现在先听听跨流派的均衡精选吧。</string>
+    <string name="for_you_profile_text">声波会根据你收藏和下载中的艺人、流派与关键词为曲目评分，混入新鲜发现，并加入来自 Internet Archive 和第三方来源的曲目。</string>
+    <string name="for_you_cold_text">收藏或下载几首曲目后，声波会逐渐贴合你的口味。现在先听听来自 Internet Archive 和第三方来源的均衡音乐流吧。</string>
     <string name="for_you_top_artists">常听艺人</string>
     <string name="for_you_top_genres">偏好流派</string>
-    <string name="for_you_play_all">播放推荐</string>
+    <string name="for_you_play_all">开启声波</string>
 
     <!-- Settings -->
     <string name="settings_title">设置</string>
@@ -309,4 +309,11 @@
     <string name="streaming_vk_login_text">登录 VK 账号后即可搜索 VK Music。请在 VK 页面登录，然后重新搜索。</string>
     <string name="streaming_vk_sign_in">登录</string>
     <string name="streaming_search_unavailable">此服务不支持应用内搜索。请使用服务页面上的搜索，或在浏览器中打开。</string>
+    <!-- v0.5.0: sound wave -->
+    <string name="for_you_wave_badge_personal">你的专属声波</string>
+    <string name="for_you_wave_badge_cold">发现声波</string>
+    <string name="for_you_wave_hero_personal">根据你的口味持续生成的音乐流——包含来自 Internet Archive 和第三方来源的推荐。</string>
+    <string name="for_you_wave_hero_cold">跨越曲风与服务的音乐之旅——收藏或下载曲目，让声波逐渐贴合你的口味。</string>
+    <string name="for_you_sources_title">声波来源</string>
+    <string name="for_you_external_note">来自第三方来源：%1$d / %2$d</string>
 </resources>

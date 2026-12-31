@@ -4,7 +4,7 @@
 
 **语言：** [English](README.md) | [Русский](README.ru.md) | [Português (Brasil)](README.pt-BR.md) | 简体中文
 
-**版本：** 0.4.1
+**版本：** 0.5.0
 
 > **Android 兼容性：** LibertyMP3 支持 **Android 8.0 Oreo（API 26）及以上版本**。
 > 使用 `compileSdk 36` / `targetSdk 36` 构建，并已在 **Android 16（API 36）** 上测试。
@@ -30,6 +30,8 @@
 - **自适应自定义音乐网站** — 通过内置来源右侧的「添加网站」按钮添加任意网站链接。应用会分析网站一次，并像内置来源一样进行适配：相同的 7 个栏目（曲风、热门榜单、高评分歌曲、精选歌单、热门专辑、热门歌手、新歌发行）、可进入曲目列表的卡片、搜索、分页与无限滚动。它支持 HTML 曲目列表、`<audio>`/直接链接、JSON-LD（MusicRecording / MusicAlbum / MusicPlaylist）、内嵌 JSON（Next.js/RSC、`data-*` 属性）、RSS/Atom 订阅源与播客订阅源；当网站没有曲风/歌手导航时，应用仍会自动按曲风、歌手和专辑分组。若找不到可播放的音频，则在内置 WebView 中打开该网站。自定义网站保存在设备本地，可在添加对话框或来源页面中删除；播放时使用浏览器请求头，因此支持防盗链网站。同样适用第三方责任警告。
 - **流媒体服务栏目** — 首页上的独立栏目可在应用内打开 Yandex Music、Zvuk（SberZvuk）、Apple Music、VK Music、YouTube Music、Spotify、Deezer 和 SoundCloud 的官方网页播放器。VK Music 与 Yandex Music 会加载完整的桌面网页播放器，因此播放列表、榜单、精选歌单、曲风混音与搜索都能正常使用，而不是被精简的移动页面；每个服务页面都有带官方搜索 URL 的应用内搜索栏，通过 `window.open`/`target="_blank"` 打开的链接会被转回同一播放器。每次进入都会先显示强制责任提示：LibertyMP3 与这些服务无关联，不托管其音乐，也不绕过 DRM、登录、订阅或付费限制——收听仅限各服务自身条款允许的范围。
 - **从 GitHub 更新应用** — 启动时应用会检查 GitHub 最新版本，如有新版本则提示更新。APK 在应用内下载并显示进度，使用发布版的 SHA-256 摘要和应用签名证书进行校验，然后通过 Android 系统安装程序安装（包含必要的「安装未知应用」权限流程）。设置 →「应用更新」显示当前版本、可用更新以及手动「检查更新」按钮。
+- **声波（原「为你推荐」）** — 推荐标签页升级为动画「声波」：渐变头部配实时声波条、单一「开启声波」按钮、声波来源列表以及第三方曲目计数。声波将 Internet Archive 与 Zaycev.net、Hitmo.net、Hitmos.fm 以及最多三个用户添加的网站混合；30 首曲目的音乐流中至少约 35% 来自第三方来源，同时个人推荐仍排在最前。外部曲目可像其他曲目一样播放、收藏和下载；收藏或下载会重新调校声波。
+- **内置来源搜索无限加载** — 搜索结果会随滚动持续加载，直到网站没有更多曲目：Hitmo.net 现使用网站自身的 Next.js 分页操作并加载全部页面（例如搜索 “linkin park” 会加载全部 300 首，而不是停在 60 首），Zaycev.net 遍历 API 的全部页面，Hitmos.fm 则加载其后端提供的所有结果。
 - **电台** — 由 radio-vibe.com 提供支持的独立「电台」标签页：热门、评分榜、曲风和国家/地区、电台搜索以及电台列表无限加载；MP3 与 HLS（`.m3u8`）流可在后台播放器中播放（内置轻量 HLS 模块）。
 - **6 套主题** — 跟随设备（跟随系统深浅色模式与壁纸取色，Android 12+ Material You）、浅色、深色、柔和奶油、蔚蓝晴空、深蓝太空。
 - **4 种语言** — English、Русский、Português、简体中文，以及「跟随系统」。可在设置中切换语言，并接入 Android 13+ 的系统按应用语言设置。
@@ -69,17 +71,19 @@
 | ![流媒体服务内的应用内搜索](screenshots/60_streaming_search_dialog.png) | ![Yandex Music 搜索结果](screenshots/61_streaming_yandex_search.png) |
 | ![Yandex Music 播放列表](screenshots/62_streaming_yandex_playlist.png) | ![Apple Music 搜索结果](screenshots/63_streaming_apple_search.png) |
 | ![VK Music 搜索登录提示](screenshots/64_streaming_vk_login.png) | |
+| ![声波](screenshots/65_sound_wave.png) | ![包含第三方曲目的声波](screenshots/66_sound_wave_tracks.png) |
+| ![声波正在播放 Hitmo.net 曲目](screenshots/67_sound_wave_playing.png) | ![Hitmo.net 搜索加载到末尾（300 首）](screenshots/68_hitmo_search_300.png) |
 
 更多截图见 [`screenshots/`](screenshots) 文件夹。
 
 ## 安装
 
-1. 打开 [GitHub Releases](https://github.com/deaddynastydev/LibertyMP3/releases/latest)，下载 `LibertyMP3-v0.4.1.apk`。
+1. 打开 [GitHub Releases](https://github.com/deaddynastydev/LibertyMP3/releases/latest)，下载 `LibertyMP3-v0.5.0.apk`。
 2. 在设备上允许「安装未知来源应用」，然后安装 APK。
 3. 或通过 ADB 安装：
 
 ```bash
-adb install -r LibertyMP3-v0.4.1.apk
+adb install -r LibertyMP3-v0.5.0.apk
 ```
 
 最低要求：**Android 8.0（API 26）**，流媒体播放与下载需要网络连接。
@@ -112,6 +116,8 @@ adb install -r LibertyMP3-v0.4.1.apk
 - **电台：** 独立的**电台**标签页使用 `radio-vibe.com` 的公开页面（热门、评分榜、曲风、国家/地区、搜索以及分页电台列表）。电台以后台流形式播放，支持 MP3/HTTP(S) 与 HLS `.m3u8`（引入 `media3-exoplayer-hls`，并允许旧式 HTTP 流的明文传输）。
 - **流媒体服务：**首页的「流媒体服务」栏目会在内置 WebView 中打开 Yandex Music（`music.yandex.ru`）、Zvuk / SberZvuk（`zvuk.com`）、Apple Music（`music.apple.com`）、VK Music（`vk.com/audio`）、YouTube Music、Spotify、Deezer 和 SoundCloud，启用 Cookie、DOM 存储、媒体播放，并提供「在浏览器中打开」。对于 VK Music 与 Yandex Music，应用会请求完整的桌面网页播放器：VK 使用桌面 User-Agent（`vk.com/audio` → 公共桌面版 `vk.ru/audio`，播放列表、榜单、精选歌单与播放均可正常使用）；Yandex Music 的主文档使用桌面 `Sec-CH-UA` 提示并共享 WebView Cookie 获取，从而返回完整网页应用（搜索、标签页、歌单），而不是移动端促销落地页。每个服务页面的「在 … 中搜索」栏会打开官方搜索 URL（VK 音乐搜索需要登录 VK 账号——应用会显示提示和登录按钮）。`window.open()`/`target="_blank"` 弹窗会被转回同一 WebView，非 HTTP 应用 scheme 会留在应用内（支持 `intent://` 浏览器回退），SPA 历史变化会更新顶部 URL。应用不会提取音频、绕过 DRM 或解锁付费功能；免费版、账号和订阅均由各服务自行决定。每次进入栏目之前都会显示强制的个人责任提示。
 - **GitHub 更新：**应用启动时会检查 `api.github.com/repos/deaddynastydev/LibertyMP3/releases/latest`（失败时静默处理），并在对话框中提示新版本；「稍后」会记住被忽略的版本，而设置 →「应用更新」始终可以手动检查。APK 下载到应用私有存储（`files/updates`），使用 GitHub 发布版的 `digest`（SHA-256）或 `.sha256` 文件校验，并在启动 Android 系统安装程序前将签名证书与已安装应用进行比对。
+- **声波来源：**「声波」标签页从 Internet Archive 曲库、每个内置第三方来源（Zaycev.net、Hitmo.net、Hitmos.fm）的一个热门/新歌栏目以及最多三个用户添加的网站中组合出 30 首曲目的音乐流。各曲库并行加载，并具有独立超时与错误隔离（Zaycev.net 10 首，Hitmo.net 与 Hitmos.fm 各 15 首，自定义网站各 10 首；超时 12 秒 / 7 秒），并缓存到刷新声波为止。推荐器保证至少约 35% 的第三方曲目，只替换尾部/探索部分以保留靠前的个人推荐；外部曲目的来源名称占位专辑不会影响专辑相似度与多样性；冷启动时每第三个位置取自第三方来源。
+- **搜索分页：**外部搜索会在网站还有更多结果时持续加载。Hitmo.net 搜索现直接调用网站自己的 Next.js `getSearchTrackList` 服务器操作（Next-Action id 从页面 JS 分块中读取，网站重新部署后会自动重新发现；HTML 回退仍可解析 100 首），并遵循 `paginationInfo.lastPage`，因此 “linkin park” 会加载全部 300 首（12 页 × 25）并在末尾停止。Zaycev.net 使用 API 的 `pagesCount`（同一查询为 120 页 × 25）。Hitmos.fm 返回其后端提供的所有结果（这些查询下网站报告 `totalItems: 50, lastPage: 1`，即 50 是网站自身的上限）；`image: null` 的结果不再被跳过。
 - 这些来源的曲目与普通曲目一样可以播放、收藏和离线下载。
 - **警告页面：** 首次打开任一第三方来源（内置或自定义）前，应用会显示阻断式警告页面，说明 LibertyMP3 与这些网站没有任何关联，仅播放和下载它们公开提供的音频，并且**收听或使用这些资源中的音乐即表示用户对遵守版权法、许可协议及这些网站的规定承担个人责任**。用户必须点击「我理解并承担个人责任」才能继续；点击「取消」则保持关闭。同意状态保存在本地（`external_disclaimer_accepted`），可在设置 →「关于第三方来源的免责声明」或每个来源页面顶部的提示条中重新查看。
 - 法律说明：这些第三方网站的内容可能受版权保护。LibertyMP3 不托管也不分发这些内容；使用这些来源的风险由您自行承担。
@@ -143,7 +149,7 @@ app/src/main/java/com/libertymp3/player/
 │   ├── ArchiveParser.kt        archive.org JSON、时长与 URL 解析
 │   ├── ArchiveApi.kt           OkHttp API 客户端
 │   ├── ArchiveRepository.kt    信息流、搜索、推荐候选池
-│   ├── RecommendationEngine.kt 个性化推荐算法
+│   ├── RecommendationEngine.kt 声波推荐引擎
 │   ├── DownloadStore.kt        离线下载、进度与持久化
 │   ├── FavoritesStore.kt       收藏（SharedPreferences 中的 JSON）
 │   ├── ListeningHistoryStore.kt 最近播放历史
@@ -151,7 +157,7 @@ app/src/main/java/com/libertymp3/player/
 │   ├── SettingsStore.kt        主题与应用内语言管理
 │   ├── ExternalSources.kt      内置来源、栏目、卡片与自定义网站模型
 │   ├── ExternalParsers.kt      Zaycev JSON 与 Hitmo/Hitmos HTML/RSC 解析、分页
-│   ├── ExternalMusicRepository.kt 内置来源的分页加载
+│   ├── ExternalMusicRepository.kt 内置来源的分页加载与搜索分页
 │   ├── CustomSiteModels.kt     自适应自定义网站爬虫的数据模型
 │   ├── CustomSiteParser.kt     通用 HTML / JSON-LD / 内嵌 JSON / RSS / 播客解析器
 │   ├── CustomSiteRepository.kt 自适应爬虫：栏目、详情、搜索、分页
@@ -179,13 +185,21 @@ screenshots/                    应用截图
 
 Debug APK：`app/build/outputs/apk/debug/app-debug.apk`。
 
-单元测试（45 项）：archive.org 解析、MP3/Ogg/FLAC 选择与私有文件过滤、URL 编码、分享链接往返、6 项推荐引擎测试（冷启动、艺人/专辑加权、下载优于收藏、多样性上限、历史信号、排除已知曲目）、5 项 Zaycev / Hitmo / Hitmos 解析测试、6 项歌单/歌手、卡片、分页上限、radio-vibe.com 解析和自定义网站提取测试、6 项自适应自定义网站解析测试（HTML 容器、iTunes 订阅源、JSON-LD + data-tralbum、转义 RSC JSON、JSON API、URL 分类、分页样式与时长），以及 10 项 GitHub 更新测试（版本解析/比较、APK/校验文件选择、发布摘要格式、拒绝草稿/预发布版本以及格式错误的 JSON），以及 4 项流媒体服务目录测试（完整网页播放器选择、User-Agent 选择、官方搜索 URL 模板与查询编码、空查询处理）。
+单元测试（55 项）：archive.org 解析、MP3/Ogg/FLAC 选择与私有文件过滤、URL 编码、分享链接往返、6 项推荐引擎测试（冷启动、艺人/专辑加权、下载优于收藏、多样性上限、历史信号、排除已知曲目）、5 项 Zaycev / Hitmo / Hitmos 解析测试、6 项歌单/歌手、卡片、分页上限、radio-vibe.com 解析和自定义网站提取测试、6 项自适应自定义网站解析测试（HTML 容器、iTunes 订阅源、JSON-LD + data-tralbum、转义 RSC JSON、JSON API、URL 分类、分页样式与时长），以及 10 项 GitHub 更新测试（版本解析/比较、APK/校验文件选择、发布摘要格式、拒绝草稿/预发布版本以及格式错误的 JSON），以及 4 项流媒体服务目录测试（完整网页播放器选择、User-Agent 选择、官方搜索 URL 模板与查询编码、空查询处理），以及 6 项 Hitmo/Hitmos 搜索解析与分页测试（Next-Action id 发现、操作 JSON 请求体、RSC 响应/分页解析、标题去重、可选封面）和 4 项声波推荐测试（冷启动第三方混合、来源占位专辑、个性化第三方占比、专辑相似度中立）。
 
 ## 隐私与权限
 
 - 无账号、无统计、无广告；所有个性化均在本地完成。
 - 权限：`INTERNET`、`ACCESS_NETWORK_STATE`（流媒体/下载）、`WAKE_LOCK` + `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_MEDIA_PLAYBACK`（后台播放）、`POST_NOTIFICATIONS`（Android 13+ 媒体通知）、`REQUEST_INSTALL_PACKAGES`（从 GitHub 在应用内更新 APK；每次安装都由用户在 Android 系统安装程序中确认）。仅允许明文 HTTP 流量，以便播放旧式网络电台流。
 - 网络请求会访问 archive.org（音乐、元数据、封面）、您打开的第三方来源（zaycev.net、music.hitmo.net、rus.hitmos.fm、radio-vibe.com）、您添加的网站、GitHub Pages（分享落地页）、GitHub API（api.github.com — 检查更新）以及 github.com（发布页面、下载 APK），以及在「流媒体服务」栏目中打开的服务网站（music.yandex.ru、zvuk.com、music.apple.com、vk.com、music.youtube.com、open.spotify.com、deezer.com、soundcloud.com 及其 CDN）。
+
+## 版本 0.5.0
+
+- **「声波」取代「为你推荐」：**推荐标签页升级为动画「声波」，包含实时声波头部、单一「开启声波」按钮、声波来源标签（Internet Archive 与第三方曲库），以及显示声波中有多少曲目来自第三方来源的提示。
+- **第三方推荐：**声波曲库将 Internet Archive 与 Zaycev.net、Hitmo.net、Hitmos.fm 以及最多三个用户添加的网站合并；30 首曲目的声波中至少约 35% 来自第三方来源，同时个人推荐仍位于最前；外部曲目可像其他曲目一样播放、收藏和下载。
+- **搜索无限加载：**Hitmo.net 搜索现使用网站自身的 Next.js 分页操作，一页接一页加载到最后一页（例如搜索 “linkin park” 会加载全部 300 首，而不是停在 60 首）；Zaycev.net 遍历 API 的全部结果；Hitmos.fm 加载其后端返回的所有结果（测试查询为 50 首——网站自身的上限）。
+- 修复了 Hitmo 重复的版本标签（如 “War (Instrumental) (Instrumental)”）以及 Hitmos 无封面结果（`image: null`）被跳过的问题。
+- 新增 10 项单元测试（共 55 项）；新界面文字已翻译为英语、俄语、葡萄牙语和中文。
 
 ## 版本 0.4.1
 

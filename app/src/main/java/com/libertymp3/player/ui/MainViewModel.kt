@@ -51,6 +51,9 @@ import com.libertymp3.player.playback.PlaybackService
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -60,6 +63,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 data class HomeUiState(
     val categoryId: String = FeedCatalog.defaultCategory.id,
@@ -103,6 +107,8 @@ data class ForYouUiState(
     val downloadCount: Int = 0,
     val error: String? = null,
     val hasLoaded: Boolean = false,
+    val sources: List<String> = emptyList(),
+    val externalCount: Int = 0,
 )
 
 data class ExternalUiState(
@@ -240,6 +246,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var radioSearchJob: Job? = null
     private var updateJob: Job? = null
     private var recommendationPool: List<Track>? = null
+    private var thirdPartyWavePool: List<Track>? = null
+    private var thirdPartyWavePoolKey: String = ""
     private var lastRecordedTrackId: String? = null
 
     private val playerListener = object : Player.Listener {
@@ -506,9 +514,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _forYou.update { it.copy(isLoading = !wasLoaded, isRefreshing = wasLoaded, error = null) }
         forYouJob = viewModelScope.launch {
             try {
-                val pool = repository.loadRecommendationPool(force)
+                val customKey = customSourceStore.sources.value
+                    .joinToString("|") { "${it.id}:${it.url}" }
+                // Archive and third-party catalogues load concurrently; a slow/failing external
+                // source never blocks the wave, it just contributes no tracks this round.
+                val (pool, thirdParty) = coroutineScope {
+                    val archiveDeferred = async { repository.loadRecommendationPool(force) }
+                    val thirdPartyDeferred = async { loadThirdPartyWavePool(force, customKey) }
+                    archiveDeferred.await() to thirdPartyDeferred.await()
+                }
                 recommendationPool = pool
-                if (pool.isEmpty()) {
+                thirdPartyWavePool = thirdParty
+                thirdPartyWavePoolKey = customKey
+                if (pool.isEmpty() && thirdParty.isEmpty()) {
                     _forYou.update {
                         it.copy(isLoading = false, isRefreshing = false, hasLoaded = true, error = "empty")
                     }
@@ -518,7 +536,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.w("LibertyMP3", "For You pool load failed", e)
+                Log.w("LibertyMP3", "Sound Wave pool load failed", e)
                 _forYou.update {
                     it.copy(isLoading = false, isRefreshing = false, error = e.message ?: "error")
                 }
@@ -526,15 +544,109 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /**
+     * Collects a fresh third-party catalogue slice for the Sound Wave: one popular panel from
+     * each built-in source (Zaycev.net, Hitmo.net, Hitmos.fm) plus up to three user-added sites.
+     * Every source is requested in parallel with its own timeout and error isolation.
+     */
+    private suspend fun loadThirdPartyWavePool(force: Boolean, customKey: String): List<Track> {
+        if (!force) {
+            thirdPartyWavePool
+                ?.takeIf { it.isNotEmpty() && thirdPartyWavePoolKey == customKey }
+                ?.let { return it }
+        }
+        val customSources = customSourceStore.sources.value.take(3)
+        return coroutineScope {
+            val builtIn = listOf(
+                async {
+                    loadWaveSource("Zaycev.net") {
+                        externalRepository.loadPanel(
+                            ExternalSource.ZAYCEV,
+                            ExternalPanel.TOP_CHARTS,
+                            page = 1,
+                            pageSize = WAVE_ZAYCEV_PAGE_SIZE,
+                        ).tracks
+                    }
+                },
+                async {
+                    loadWaveSource("Hitmo.net") {
+                        externalRepository.loadPanel(
+                            ExternalSource.HITMO,
+                            ExternalPanel.TOP_CHARTS,
+                            page = 1,
+                            pageSize = WAVE_SOURCE_PAGE_SIZE,
+                        ).tracks
+                    }
+                },
+                async {
+                    loadWaveSource("Hitmos.fm") {
+                        externalRepository.loadPanel(
+                            ExternalSource.HITMOS,
+                            ExternalPanel.NEW_RELEASES,
+                            page = 1,
+                            pageSize = WAVE_SOURCE_PAGE_SIZE,
+                        ).tracks
+                    }
+                },
+            )
+            val customJobs = customSources.map { custom ->
+                async {
+                    withTimeoutOrNull(WAVE_CUSTOM_TIMEOUT_MS) {
+                        try {
+                            customSiteRepository.loadPanel(
+                                custom,
+                                ExternalPanel.TOP_CHARTS,
+                                page = 1,
+                                pageSize = WAVE_CUSTOM_PAGE_SIZE,
+                            ).tracks
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: CustomWebFallbackException) {
+                            emptyList()
+                        } catch (e: Exception) {
+                            Log.w("LibertyMP3", "Sound Wave custom site ${custom.name} failed: ${e.message}")
+                            emptyList()
+                        }
+                    }.orEmpty()
+                }
+            }
+            (builtIn + customJobs).awaitAll()
+                .flatten()
+                .filter { it.streamUrl.isNotBlank() }
+                .distinctBy { it.id }
+        }
+    }
+
+    private suspend fun loadWaveSource(label: String, block: suspend () -> List<Track>): List<Track> =
+        withTimeoutOrNull(WAVE_SOURCE_TIMEOUT_MS) {
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("LibertyMP3", "Sound Wave source $label failed: ${e.javaClass.simpleName}: ${e.message}")
+                emptyList()
+            }
+        }.orEmpty()
+
     private fun recomputeRecommendations() {
         val pool = recommendationPool ?: return
-        val combinedPool = (pool + home.value.tracks).distinctBy { it.id }
+        val thirdParty = thirdPartyWavePool.orEmpty()
+        val combinedPool = (pool + thirdParty + home.value.tracks).distinctBy { it.id }
         val profile = RecommendationEngine.buildProfile(
             favorites = favorites.value,
             downloads = downloads.value.map { it.track },
             history = historyStore.history.value,
         )
-        val result = RecommendationEngine.recommend(combinedPool, profile, limit = 30)
+        val result = RecommendationEngine.recommend(
+            pool = combinedPool,
+            profile = profile,
+            limit = WAVE_TRACKS_LIMIT,
+            externalRatio = WAVE_EXTERNAL_RATIO,
+        )
+        val sourceNames = combinedPool
+            .mapNotNull { it.source.trim().takeIf { name -> name.isNotEmpty() } }
+            .distinct()
         _forYou.update { state ->
             state.copy(
                 tracks = result.tracks,
@@ -543,6 +655,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 topGenres = result.topGenres,
                 favoriteCount = favorites.value.size,
                 downloadCount = downloads.value.size,
+                sources = sourceNames,
+                externalCount = result.tracks.count(RecommendationEngine::isThirdPartyTrack),
                 isLoading = false,
                 isRefreshing = false,
                 error = null,
@@ -1559,5 +1673,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         controller = null
         MediaController.releaseFuture(controllerFuture)
         super.onCleared()
+    }
+
+    private companion object {
+        const val WAVE_TRACKS_LIMIT = 30
+        const val WAVE_EXTERNAL_RATIO = 0.35
+        const val WAVE_SOURCE_PAGE_SIZE = 15
+        const val WAVE_ZAYCEV_PAGE_SIZE = 10
+        const val WAVE_CUSTOM_PAGE_SIZE = 10
+        const val WAVE_SOURCE_TIMEOUT_MS = 12_000L
+        const val WAVE_CUSTOM_TIMEOUT_MS = 7_000L
     }
 }

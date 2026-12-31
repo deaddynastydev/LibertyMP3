@@ -6,7 +6,7 @@
 
     <!-- Navigation -->
     <string name="nav_home">Início</string>
-    <string name="nav_for_you">Para você</string>
+    <string name="nav_for_you">Onda sonora</string>
     <string name="nav_search">Buscar</string>
     <string name="nav_library">Biblioteca</string>
     <string name="nav_settings">Ajustes</string>
@@ -114,21 +114,21 @@
     <string name="share_chooser_title">Compartilhar faixa</string>
 
     <!-- For you / recommendations -->
-    <string name="for_you_title">Para você</string>
-    <string name="for_you_subtitle">Mix pessoal baseado nos seus favoritos e downloads</string>
-    <string name="for_you_refresh">Atualizar mix</string>
-    <string name="for_you_loading">Preparando seu mix pessoal…</string>
-    <string name="for_you_empty_title">Nenhuma sugestão ainda</string>
-    <string name="for_you_empty_subtitle">Atualize o mix ou curta algumas faixas.</string>
-    <string name="for_you_mix_personal">Seu mix pessoal</string>
-    <string name="for_you_mix_cold">Um gostinho do LibertyMP3</string>
-    <string name="for_you_profile_title">Seu perfil musical</string>
+    <string name="for_you_title">Onda sonora</string>
+    <string name="for_you_subtitle">Onda pessoal do Internet Archive e de fontes de terceiros</string>
+    <string name="for_you_refresh">Atualizar onda</string>
+    <string name="for_you_loading">Sintonizando sua onda sonora…</string>
+    <string name="for_you_empty_title">A onda está em silêncio por enquanto</string>
+    <string name="for_you_empty_subtitle">Atualize a onda ou curta algumas faixas.</string>
+    <string name="for_you_mix_personal">Na sua onda</string>
+    <string name="for_you_mix_cold">Escolhas da onda</string>
+    <string name="for_you_profile_title">Como sua onda é ajustada</string>
     <string name="for_you_profile_counts">%1$d favoritos · %2$d downloads</string>
-    <string name="for_you_profile_text">As faixas são pontuadas pelos artistas, gêneros e palavras-chave dos seus favoritos e downloads, com novas descobertas misturadas.</string>
-    <string name="for_you_cold_text">Curta ou baixe algumas faixas — o mix vai se adaptar ao seu gosto. Por enquanto, aproveite uma seleção equilibrada de vários gêneros.</string>
+    <string name="for_you_profile_text">A onda pontua faixas pelos artistas, gêneros e palavras-chave dos seus favoritos e downloads, mistura descobertas e adiciona faixas do Internet Archive e de fontes de terceiros.</string>
+    <string name="for_you_cold_text">Curta ou baixe algumas faixas — a onda vai se adaptar ao seu gosto. Por enquanto, aproveite uma seleção equilibrada do Internet Archive e de fontes de terceiros.</string>
     <string name="for_you_top_artists">Artistas favoritos</string>
     <string name="for_you_top_genres">Gêneros favoritos</string>
-    <string name="for_you_play_all">Tocar mix</string>
+    <string name="for_you_play_all">Iniciar a onda</string>
 
     <!-- Settings -->
     <string name="settings_title">Configurações</string>
@@ -314,4 +314,11 @@
     <string name="streaming_vk_login_text">A busca de música do VK está disponível após entrar na sua conta VK. Entre na página do VK e tente a busca novamente.</string>
     <string name="streaming_vk_sign_in">Entrar</string>
     <string name="streaming_search_unavailable">A busca não está disponível para este serviço. Use a busca na página do serviço ou abra-o no navegador.</string>
+    <!-- v0.5.0: sound wave -->
+    <string name="for_you_wave_badge_personal">Sua onda pessoal</string>
+    <string name="for_you_wave_badge_cold">Onda de descobertas</string>
+    <string name="for_you_wave_hero_personal">Um fluxo contínuo ajustado ao seu gosto — com escolhas do Internet Archive e de fontes de terceiros.</string>
+    <string name="for_you_wave_hero_cold">Uma viagem por gêneros e serviços — curta ou baixe faixas para ajustar a onda ao seu gosto.</string>
+    <string name="for_you_sources_title">Fontes da onda</string>
+    <string name="for_you_external_note">De fontes de terceiros: %1$d de %2$d</string>
 </resources>

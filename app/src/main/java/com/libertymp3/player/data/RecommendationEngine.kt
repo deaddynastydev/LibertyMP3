@@ -65,6 +65,19 @@ object RecommendationEngine {
 
     fun normalize(text: String): String = tokensOf(text).joinToString(" ")
 
+    /** Third-party catalogue tracks have no archive category and carry a non-Archive source name. */
+    fun isThirdPartyTrack(track: Track): Boolean =
+        track.categoryId.isNullOrBlank() &&
+            track.source.isNotBlank() &&
+            !track.source.equals("Internet Archive", ignoreCase = true)
+
+    /**
+     * Third-party tracks use the source name as their album placeholder, so it must not
+     * create album affinity or block other tracks from the same service.
+     */
+    private fun albumKey(track: Track): String =
+        if (isThirdPartyTrack(track)) "" else normalize(track.album)
+
     private fun extractTokens(track: Track): List<String> {
         val baseName = track.fileName.substringAfterLast('/').substringBeforeLast('.')
         return tokensOf(
@@ -93,9 +106,9 @@ object RecommendationEngine {
                 artists[artist] = (artists[artist] ?: 0.0) + weight
                 artistNames.putIfAbsent(artist, track.artist.trim())
             }
-            val albumKey = normalize(track.album)
-            if (albumKey.isNotBlank()) {
-                albums[albumKey] = (albums[albumKey] ?: 0.0) + weight * 0.7
+            val album = albumKey(track)
+            if (album.isNotBlank()) {
+                albums[album] = (albums[album] ?: 0.0) + weight * 0.7
             }
             track.categoryId?.takeIf { it.isNotBlank() }?.let { category ->
                 genres[category] = (genres[category] ?: 0.0) + weight
@@ -124,6 +137,7 @@ object RecommendationEngine {
         pool: List<Track>,
         profile: TasteProfile,
         limit: Int = 30,
+        externalRatio: Double = 0.0,
     ): RecommendationResult {
         val uniquePool = pool.filter { it.id.isNotBlank() }.distinctBy { it.id }
         val candidates = uniquePool.filter { it.id !in profile.knownTrackIds && it.streamUrl.isNotBlank() }
@@ -139,7 +153,7 @@ object RecommendationEngine {
 
         if (!profile.hasSignals) {
             return RecommendationResult(
-                tracks = coldStartMix(candidates, limit),
+                tracks = coldStartMix(candidates, limit, externalRatio),
                 topArtists = emptyList(),
                 topGenres = emptyList(),
                 personalized = false,
@@ -157,13 +171,13 @@ object RecommendationEngine {
         val albumPickCounts = mutableMapOf<String, Int>()
 
         fun penalize(pickedTrack: Track) {
-            val album = normalize(pickedTrack.album)
+            val album = albumKey(pickedTrack)
             val artist = artistKey(pickedTrack.artist)
             scores.keys.toList().forEach { id ->
                 if (id in pickedIds) return@forEach
                 val candidate = byId[id] ?: return@forEach
                 var value = scores[id] ?: 0.0
-                if (album.isNotBlank() && normalize(candidate.album) == album) value -= 1.9
+                if (album.isNotBlank() && albumKey(candidate) == album) value -= 1.9
                 if (artist.isNotBlank() && artistKey(candidate.artist) == artist) value -= 1.7
                 scores[id] = value
             }
@@ -176,18 +190,18 @@ object RecommendationEngine {
                 .firstOrNull { entry ->
                     val candidate = byId[entry.key] ?: return@firstOrNull false
                     val artistCount = artistPickCounts[artistKey(candidate.artist)] ?: 0
-                    val albumCount = albumPickCounts[normalize(candidate.album)] ?: 0
+                    val albumCount = albumPickCounts[albumKey(candidate)] ?: 0
                     entry.value > 0.2 && artistCount < maxPerArtist && albumCount < maxPerAlbum
                 }
                 ?: break
             val track = byId[bestEntry.key] ?: break
             picked += track
             pickedIds += track.id
-            val artistKey = artistKey(track.artist)
-            val albumKey = normalize(track.album)
-            artistPickCounts[artistKey] = (artistPickCounts[artistKey] ?: 0) + 1
-            if (albumKey.isNotBlank()) {
-                albumPickCounts[albumKey] = (albumPickCounts[albumKey] ?: 0) + 1
+            val artist = artistKey(track.artist)
+            val album = albumKey(track)
+            artistPickCounts[artist] = (artistPickCounts[artist] ?: 0) + 1
+            if (album.isNotBlank()) {
+                albumPickCounts[album] = (albumPickCounts[album] ?: 0) + 1
             }
             penalize(track)
         }
@@ -195,7 +209,7 @@ object RecommendationEngine {
         // Exploration: round-robin across genres the user has fewer signals for,
         // preferring artists/albums that were not picked yet.
         val usedArtists = picked.map { artistKey(it.artist) }.toMutableSet()
-        val usedAlbums = picked.map { normalize(it.album) }.toMutableSet()
+        val usedAlbums = picked.map { albumKey(it) }.toMutableSet()
         val remaining = candidates.filter { it.id !in pickedIds }
         val genreOrder = remaining.mapNotNull { it.categoryId }.distinct()
             .sortedBy { profile.genres[it] ?: 0.0 }
@@ -211,13 +225,13 @@ object RecommendationEngine {
                 val bucket = buckets[category] ?: continue
                 val index = bucket.indexOfFirst { candidate ->
                     artistKey(candidate.artist) !in usedArtists &&
-                        normalize(candidate.album) !in usedAlbums
+                        albumKey(candidate) !in usedAlbums
                 }
                 if (index >= 0) {
                     val track = bucket.removeAt(index)
                     explore += track
                     usedArtists += artistKey(track.artist)
-                    usedAlbums += normalize(track.album)
+                    usedAlbums += albumKey(track)
                     progressed = true
                     if (picked.size + explore.size >= limit) break
                 }
@@ -246,12 +260,72 @@ object RecommendationEngine {
             }
         }
 
+        if (externalRatio > 0.0) {
+            ensureThirdPartyShare(finalTracks, candidates, scores, limit, externalRatio)
+        }
+
         return RecommendationResult(
             tracks = finalTracks,
             topArtists = topArtists(profile),
             topGenres = topGenres(profile),
             personalized = true,
         )
+    }
+
+    /**
+     * Keeps the wave connected to third-party catalogues even when the user's taste profile
+     * was built mostly from archive favorites: up to [externalRatio] of the result is filled
+     * with the best-scored third-party candidates, replacing non-third-party tracks from the
+     * tail (the exploration part) so the top personal picks stay intact.
+     */
+    private fun ensureThirdPartyShare(
+        finalTracks: MutableList<Track>,
+        candidates: List<Track>,
+        scores: Map<String, Double>,
+        limit: Int,
+        externalRatio: Double,
+    ) {
+        if (finalTracks.isEmpty()) return
+        val externalCandidates = candidates.filter(::isThirdPartyTrack)
+        if (externalCandidates.isEmpty()) return
+        val target = (limit * externalRatio).toInt().coerceIn(1, finalTracks.size)
+        val current = finalTracks.count(::isThirdPartyTrack)
+        if (current >= target) return
+
+        val presentIds = finalTracks.mapTo(mutableSetOf()) { it.id }
+        val artistCounts = mutableMapOf<String, Int>()
+        finalTracks.filter(::isThirdPartyTrack).forEach { track ->
+            artistCounts[artistKey(track.artist)] = (artistCounts[artistKey(track.artist)] ?: 0) + 1
+        }
+        val needed = target - current
+        val extras = mutableListOf<Track>()
+        val ranked = externalCandidates
+            .filter { it.id !in presentIds }
+            .sortedByDescending { scores[it.id] ?: 0.0 }
+        for (track in ranked) {
+            if (extras.size >= needed) break
+            val artist = artistKey(track.artist)
+            val count = artistCounts[artist] ?: 0
+            if (count < 2) {
+                extras += track
+                artistCounts[artist] = count + 1
+            }
+        }
+        if (extras.size < needed) {
+            val extraIds = extras.mapTo(mutableSetOf()) { it.id }
+            for (track in ranked) {
+                if (extras.size >= needed) break
+                if (track.id !in extraIds) extras += track
+            }
+        }
+
+        var index = finalTracks.lastIndex
+        for (extra in extras) {
+            while (index >= 0 && isThirdPartyTrack(finalTracks[index])) index--
+            if (index < 0) break
+            finalTracks[index] = extra
+            index--
+        }
     }
 
     private fun score(track: Track, profile: TasteProfile): Double {
@@ -264,7 +338,7 @@ object RecommendationEngine {
                 total += 2.4 * min(affinity, 3.0)
             }
         }
-        val album = normalize(track.album)
+        val album = albumKey(track)
         if (album.isNotBlank()) {
             profile.albums[album]?.let { affinity ->
                 total += 1.6 * min(affinity, 2.0)
@@ -278,28 +352,105 @@ object RecommendationEngine {
         return total
     }
 
-    private fun coldStartMix(candidates: List<Track>, limit: Int): List<Track> {
-        val buckets = LinkedHashMap<String, ArrayDeque<Track>>()
-        candidates.forEach { track ->
-            buckets.getOrPut(track.categoryId ?: "other") { ArrayDeque() }.addLast(track)
+    private fun coldStartMix(candidates: List<Track>, limit: Int, externalRatio: Double = 0.0): List<Track> {
+        if (externalRatio <= 0.0 || candidates.none(::isThirdPartyTrack)) {
+            val buckets = LinkedHashMap<String, ArrayDeque<Track>>()
+            candidates.forEach { track ->
+                buckets.getOrPut(track.categoryId ?: "other") { ArrayDeque() }.addLast(track)
+            }
+            return drainColdStart(buckets.values.toList(), emptyList(), limit, externalRatio = 0.0)
         }
+
+        val archiveBuckets = LinkedHashMap<String, ArrayDeque<Track>>()
+        val externalBuckets = LinkedHashMap<String, ArrayDeque<Track>>()
+        candidates.forEach { track ->
+            if (isThirdPartyTrack(track)) {
+                externalBuckets.getOrPut("ext:${track.source}") { ArrayDeque() }.addLast(track)
+            } else {
+                archiveBuckets.getOrPut("cat:${track.categoryId ?: "other"}") { ArrayDeque() }.addLast(track)
+            }
+        }
+        return drainColdStart(
+            archiveBuckets.values.toList(),
+            externalBuckets.values.toList(),
+            limit,
+            externalRatio,
+        )
+    }
+
+    /**
+     * Round-robin drain across archive genre buckets; when [externalBuckets] is not empty,
+     * every third position is taken from a third-party bucket (until they run out) so the
+     * cold-start wave visibly mixes the archive and external catalogues.
+     */
+    private fun drainColdStart(
+        archiveBuckets: List<ArrayDeque<Track>>,
+        externalBuckets: List<ArrayDeque<Track>>,
+        limit: Int,
+        externalRatio: Double,
+    ): List<Track> {
         val result = mutableListOf<Track>()
         val usedAlbums = mutableSetOf<String>()
-        var progressed = true
-        while (result.size < limit && progressed) {
-            progressed = false
-            for (bucket in buckets.values) {
-                while (bucket.isNotEmpty()) {
-                    val track = bucket.removeFirst()
-                    val album = normalize(track.album)
-                    if (album.isNotBlank() && album in usedAlbums) continue
-                    usedAlbums += album
-                    result += track
-                    progressed = true
-                    break
+        val usedExternalKeys = mutableSetOf<String>()
+        var archiveCursor = 0
+        var externalCursor = 0
+        val useExternalShare = externalBuckets.isNotEmpty() && externalRatio > 0.0
+
+        fun takeNext(buckets: List<ArrayDeque<Track>>, cursorStart: Int, external: Boolean): Pair<Track?, Int> {
+            if (buckets.isEmpty()) return null to cursorStart
+            var cursor = cursorStart
+            var checked = 0
+            while (checked < buckets.size) {
+                val bucket = buckets[cursor % buckets.size]
+                checked++
+                cursor++
+                if (bucket.isEmpty()) continue
+                val track = bucket.removeFirst()
+                if (external) {
+                    val key = "${artistKey(track.artist)}|${normalize(track.title)}"
+                    if (!usedExternalKeys.add(key)) continue
+                    return track to cursor
                 }
-                if (result.size >= limit) break
+                val album = albumKey(track)
+                if (album.isNotBlank() && !usedAlbums.add(album)) continue
+                return track to cursor
             }
+            return null to cursor
+        }
+
+        while (result.size < limit) {
+            val wantExternal = useExternalShare &&
+                (result.size % 3 == 2 || archiveBuckets.all { it.isEmpty() })
+            val first = if (wantExternal) {
+                val (track, cursor) = takeNext(externalBuckets, externalCursor, external = true)
+                externalCursor = cursor
+                track
+            } else {
+                val (track, cursor) = takeNext(archiveBuckets, archiveCursor, external = false)
+                archiveCursor = cursor
+                track?.also {
+                    val album = albumKey(it)
+                    if (album.isNotBlank()) usedAlbums += album
+                }
+            }
+            var picked = first
+            if (picked == null) {
+                // Preferred pool is exhausted: try the other one.
+                picked = if (wantExternal) {
+                    val (track, cursor) = takeNext(archiveBuckets, archiveCursor, external = false)
+                    archiveCursor = cursor
+                    track?.also {
+                        val album = albumKey(it)
+                        if (album.isNotBlank()) usedAlbums += album
+                    }
+                } else {
+                    val (track, cursor) = takeNext(externalBuckets, externalCursor, external = true)
+                    externalCursor = cursor
+                    track
+                }
+            }
+            if (picked == null) break
+            result += picked
         }
         return result
     }

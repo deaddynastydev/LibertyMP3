@@ -6,7 +6,7 @@
 
     <!-- Navigation -->
     <string name="nav_home">Главная</string>
-    <string name="nav_for_you">Для вас</string>
+    <string name="nav_for_you">Звуковая волна</string>
     <string name="nav_search">Поиск</string>
     <string name="nav_library">Библиотека</string>
     <string name="nav_settings">Настройки</string>
@@ -120,21 +120,21 @@
     <string name="share_chooser_title">Поделиться треком</string>
 
     <!-- For you / recommendations -->
-    <string name="for_you_title">Для вас</string>
-    <string name="for_you_subtitle">Персональная подборка по избранному и загрузкам</string>
-    <string name="for_you_refresh">Обновить подборку</string>
-    <string name="for_you_loading">Настраиваем вашу подборку…</string>
-    <string name="for_you_empty_title">Пока нет рекомендаций</string>
-    <string name="for_you_empty_subtitle">Обновите подборку или добавьте несколько треков.</string>
-    <string name="for_you_mix_personal">Ваша персональная подборка</string>
-    <string name="for_you_mix_cold">Знакомство с LibertyMP3</string>
-    <string name="for_you_profile_title">Ваш музыкальный вкус</string>
+    <string name="for_you_title">Звуковая волна</string>
+    <string name="for_you_subtitle">Персональная волна из Интернет-Архива и сторонних источников</string>
+    <string name="for_you_refresh">Обновить волну</string>
+    <string name="for_you_loading">Настраиваем вашу звуковую волну…</string>
+    <string name="for_you_empty_title">Волна пока молчит</string>
+    <string name="for_you_empty_subtitle">Обновите волну или добавьте несколько треков.</string>
+    <string name="for_you_mix_personal">В вашей волне</string>
+    <string name="for_you_mix_cold">Волна открытий</string>
+    <string name="for_you_profile_title">Как настроена ваша волна</string>
     <string name="for_you_profile_counts">%1$d в избранном · %2$d загрузок</string>
-    <string name="for_you_profile_text">Треки оцениваются по исполнителям, жанрам и словам из вашего избранного и загрузок, а также разбавляются новыми находками.</string>
-    <string name="for_you_cold_text">Добавьте несколько треков в избранное или скачайте их — и подборка подстроится под ваш вкус. Пока что послушайте сбалансированную подборку из разных жанров.</string>
+    <string name="for_you_profile_text">Волна оценивает треки по исполнителям, жанрам и словам из вашего избранного и загрузок, добавляет новые находки и треки из Интернет-Архива и сторонних источников.</string>
+    <string name="for_you_cold_text">Добавьте несколько треков в избранное или скачайте их — и волна подстроится под ваш вкус. Пока что послушайте сбалансированный поток из Интернет-Архива и сторонних источников.</string>
     <string name="for_you_top_artists">Любимые исполнители</string>
     <string name="for_you_top_genres">Любимые жанры</string>
-    <string name="for_you_play_all">Слушать подборку</string>
+    <string name="for_you_play_all">Включить волну</string>
 
     <!-- Settings -->
     <string name="settings_title">Настройки</string>
@@ -324,4 +324,11 @@
     <string name="streaming_vk_login_text">Поиск музыки VK доступен после входа в аккаунт VK. Войдите на странице VK и повторите поиск.</string>
     <string name="streaming_vk_sign_in">Войти</string>
     <string name="streaming_search_unavailable">Поиск недоступен для этого сервиса. Используйте поиск на странице сервиса или откройте его в браузере.</string>
+    <!-- v0.5.0: sound wave -->
+    <string name="for_you_wave_badge_personal">Ваша персональная волна</string>
+    <string name="for_you_wave_badge_cold">Волна открытий</string>
+    <string name="for_you_wave_hero_personal">Непрерывный поток по вашему вкусу — с подборками из Интернет-Архива и сторонних источников.</string>
+    <string name="for_you_wave_hero_cold">Путешествие по жанрам и сервисам — лайкайте и скачивайте треки, чтобы волна настроилась на вас.</string>
+    <string name="for_you_sources_title">Источники волны</string>
+    <string name="for_you_external_note">Со сторонних источников: %1$d из %2$d</string>
 </resources>
