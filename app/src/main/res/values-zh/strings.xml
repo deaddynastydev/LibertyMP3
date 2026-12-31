@@ -300,4 +300,13 @@
     <string name="settings_check_updates">检查更新</string>
     <string name="settings_checking_updates">正在检查…</string>
     <string name="settings_update_available">有可用更新：%1$s</string>
+    <!-- v0.4.1: streaming search -->
+    <string name="streaming_search_hint">在 %1$s 中搜索</string>
+    <string name="streaming_search_title">搜索</string>
+    <string name="streaming_search_placeholder">曲目、歌手或专辑</string>
+    <string name="streaming_search_action">搜索</string>
+    <string name="streaming_vk_login_title">登录后搜索 VK Music</string>
+    <string name="streaming_vk_login_text">登录 VK 账号后即可搜索 VK Music。请在 VK 页面登录，然后重新搜索。</string>
+    <string name="streaming_vk_sign_in">登录</string>
+    <string name="streaming_search_unavailable">此服务不支持应用内搜索。请使用服务页面上的搜索，或在浏览器中打开。</string>
 </resources>

@@ -315,4 +315,13 @@
     <string name="settings_check_updates">Проверить обновления</string>
     <string name="settings_checking_updates">Проверка…</string>
     <string name="settings_update_available">Доступно обновление: %1$s</string>
+    <!-- v0.4.1: streaming search -->
+    <string name="streaming_search_hint">Поиск в %1$s</string>
+    <string name="streaming_search_title">Поиск</string>
+    <string name="streaming_search_placeholder">Трек, исполнитель или альбом</string>
+    <string name="streaming_search_action">Найти</string>
+    <string name="streaming_vk_login_title">Войдите, чтобы искать музыку VK</string>
+    <string name="streaming_vk_login_text">Поиск музыки VK доступен после входа в аккаунт VK. Войдите на странице VK и повторите поиск.</string>
+    <string name="streaming_vk_sign_in">Войти</string>
+    <string name="streaming_search_unavailable">Поиск недоступен для этого сервиса. Используйте поиск на странице сервиса или откройте его в браузере.</string>
 </resources>

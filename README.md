@@ -4,7 +4,7 @@
 
 **Languages:** English | [Русский](README.ru.md) | [Português (Brasil)](README.pt-BR.md) | [简体中文](README.zh-CN.md)
 
-**Version:** 0.4.0
+**Version:** 0.4.1
 
 > **Android compatibility:** LibertyMP3 works on **Android 8.0 Oreo (API 26) and newer**.
 > It is built with `compileSdk 36` / `targetSdk 36` and has been tested on **Android 16 (API 36)**.
@@ -28,7 +28,7 @@
 - **Live loading beyond 25 tracks** — panels, card grids and track lists on Zaycev.net, Hitmo.net and Hitmos.fm load the next page automatically as you scroll (infinite scroll with a “Load more” fallback).
 - **Panels on external sources** — Genres, Top charts, Rated tracks, Collections, Top albums, Popular artists and New releases; cards open into playable track lists with pagination.
 - **Adaptive custom music sites** — add any site link with the “Add site” chip shown to the right of the built-in sources. The app analyses the site once and adapts it like the built-in sources: the same 7 panels (Genres, Top charts, Rated tracks, Collections, Top albums, Popular artists, New releases), cards that open into track lists, search, pagination and infinite scroll. It understands HTML track lists, `<audio>`/direct links, JSON-LD (MusicRecording / MusicAlbum / MusicPlaylist), embedded JSON payloads (Next.js/RSC, `data-*` attributes), RSS/Atom feeds and podcast feeds; when a site has no genre/artist navigation the app still groups tracks by genres, artists and albums automatically. If nothing playable can be found the site opens in an embedded WebView. Custom sites are saved on the device and can be deleted from the add dialog or the source screen; playback uses browser-like headers so hotlink-protected sites work. The responsibility warning applies to them too.
-- **Streaming services section** — a separate section on Home opens the official web players of Yandex Music, Zvuk (SberZvuk), Apple Music, VK Music, YouTube Music, Spotify, Deezer and SoundCloud inside the app. Every entry starts with a blocking responsibility warning: LibertyMP3 is not affiliated with these services, does not host their music and does not bypass DRM, logins, subscriptions or paid restrictions — listening is available only on each service’s own terms. The embedded browser keeps cookies and sessions, has refresh, “Open in browser”, back navigation and an error screen with retry.
+- **Streaming services section** — a separate section on Home opens the official web players of Yandex Music, Zvuk (SberZvuk), Apple Music, VK Music, YouTube Music, Spotify, Deezer and SoundCloud inside the app. VK Music and Yandex Music load their full desktop web player, so playlists, charts, collections, genre mixes and search work instead of a cut-down mobile page; every service has an in-app search bar with its official search URL, and links opened via `window.open`/`target="_blank"` are routed back into the player. Every entry starts with a blocking responsibility warning: LibertyMP3 is not affiliated with these services, does not host their music and does not bypass DRM, logins, subscriptions or paid restrictions — listening is available only on each service’s own terms.
 - **In-app updates from GitHub** — on launch the app checks the latest GitHub release and offers to update when a newer version is published. The APK is downloaded inside the app with progress, verified against the release SHA-256 digest and the app’s signing certificate, then installed through Android’s package installer (with the required “Install unknown apps” permission flow). Settings → App updates shows the current version, any available update and a manual “Check for updates” button.
 - **Radio** — a dedicated Radio tab powered by radio-vibe.com: Popular, Rating, Genres and Countries, station search and infinite loading of station lists. MP3 and HLS (`.m3u8`) streams play in the background player (includes a lightweight HLS module).
 - **6 themes** — Device (follows system dark/light mode and wallpaper colors / Material You on Android 12+), Light, Dark, Soft cream, Azure blue, Deep space blue.
@@ -65,17 +65,21 @@
 | ![SoundCloud load error with browser fallback](screenshots/52_streaming_error.png) | ![Update available](screenshots/53_update_available.png) |
 | ![Downloading update](screenshots/54_update_downloading.png) | ![Ready to install](screenshots/55_update_ready.png) |
 | ![System installer](screenshots/56_update_installer.png) | ![App updates in Settings](screenshots/57_settings_updates.png) |
+| ![VK Music desktop web player](screenshots/58_streaming_vk_desktop.png) | ![VK Music playlist with playback](screenshots/59_streaming_vk_playlist.png) |
+| ![In-app search in a streaming service](screenshots/60_streaming_search_dialog.png) | ![Yandex Music search results](screenshots/61_streaming_yandex_search.png) |
+| ![Yandex Music playlist](screenshots/62_streaming_yandex_playlist.png) | ![Apple Music search results](screenshots/63_streaming_apple_search.png) |
+| ![VK Music sign-in prompt for search](screenshots/64_streaming_vk_login.png) | |
 
 More screenshots are in the [`screenshots/`](screenshots) folder.
 
 ## Installation
 
-1. Open [GitHub Releases](https://github.com/deaddynastydev/LibertyMP3/releases/latest) and download `LibertyMP3-v0.4.0.apk`.
+1. Open [GitHub Releases](https://github.com/deaddynastydev/LibertyMP3/releases/latest) and download `LibertyMP3-v0.4.1.apk`.
 2. Allow installation from unknown sources on your Android device and install the APK.
 3. Or install via ADB:
 
 ```bash
-adb install -r LibertyMP3-v0.4.0.apk
+adb install -r LibertyMP3-v0.4.1.apk
 ```
 
 Minimum requirements: **Android 8.0 (API 26)**, an internet connection for streaming and downloads.
@@ -106,7 +110,7 @@ The “For you” mix is computed entirely on the device in `RecommendationEngin
 - **Panels and live loading:** every source exposes the panels Genres, Top charts, Rated tracks, Collections, Top albums, Popular artists and New releases (unavailable sections fall back to the closest equivalent). Card grids open into track lists; lists and grids load the next page automatically when you scroll (with a “Load more” fallback) instead of stopping at 25 tracks.
 - **Custom sites:** user-added links appear to the right of the built-in sources and are adapted with the same 7 panels, cards, search and pagination as built-in sources. The repository crawls the site once: it discovers genre/artist/album/collection/chart/new sections from navigation, reads HTML track lists, `<audio>`/direct links, JSON-LD, embedded JSON (Next.js/RSC, `data-*` JSON attributes), RSS/Atom and podcast feeds, and synthesizes genres, artists and albums from track metadata when no navigation exists. Card pages are loaded on demand with pagination; if no audio can be extracted at all the site opens in an embedded WebView. Custom sites can be added or deleted in the “Add music site” dialog and on the source screen. Playback and downloads send a browser User-Agent and a same-origin Referer so hotlink-protected sites work.
 - **Radio:** the separate **Radio** tab uses the public pages of `radio-vibe.com` (Popular, Rating, Genres, Countries, search, paginated station lists). Stations play as background streams; both MP3/HTTP(S) and HLS `.m3u8` are supported (`media3-exoplayer-hls`, cleartext allowed for legacy HTTP streams).
-- **Streaming services:** the Streaming services section on Home lists Yandex Music (`music.yandex.ru`), Zvuk / SberZvuk (`zvuk.com`), Apple Music (`music.apple.com`), VK Music (`vk.com/audio`), YouTube Music, Spotify, Deezer and SoundCloud. They open in an embedded WebView with cookies, DOM storage, a browser-like User-Agent and media playback enabled; the “Open in browser” action is available for sites that block embedded browsers. The app does not extract audio, bypass DRM or unlock paid features; free tiers, accounts and subscriptions are governed by each service. A blocking warning about personal responsibility is shown on every entry before the section opens.
+- **Streaming services:** the Streaming services section on Home lists Yandex Music (`music.yandex.ru`), Zvuk / SberZvuk (`zvuk.com`), Apple Music (`music.apple.com`), VK Music (`vk.com/audio`), YouTube Music, Spotify, Deezer and SoundCloud. They open in an embedded WebView with cookies, DOM storage, media playback and an “Open in browser” fallback. For VK Music and Yandex Music the app requests the full desktop web player: VK receives a desktop User-Agent (`vk.com/audio` → public desktop `vk.ru/audio` with working playlists, charts, collections and playback); Yandex Music’s main document is fetched with desktop `Sec-CH-UA` client hints and shared WebView cookies, which returns its full web app (search, tabs, playlists) instead of the mobile promo landing. A native “Search in …” bar in every service screen opens the official search URL for that service (VK Music music search requires signing in to VK; the app offers a sign-in prompt and button). Pop-ups from `window.open()`/`target="_blank"` are forwarded into the same WebView, non-HTTP app schemes stay in-app (with `intent://` browser fallback support), and SPA history changes update the URL header. The app does not extract audio, bypass DRM or unlock paid features; free tiers, accounts and subscriptions are governed by each service. A blocking warning about personal responsibility is shown on every entry before the section opens.
 - **GitHub updates:** the app checks `api.github.com/repos/deaddynastydev/LibertyMP3/releases/latest` on launch (errors are silent) and offers newer versions in a dialog; “Later” remembers the dismissed version, while Settings → App updates always offers a manual check. The APK is downloaded to app-private storage (`files/updates`), checked against the GitHub release `digest` (SHA-256) or the `.sha256` asset, and its signing certificate is compared with the installed app before Android’s package installer is launched.
 - Tracks from these sources can be played, favorited and downloaded offline like any other track in the app.
 - **Warning screen:** before the first opening of any third-party source (built-in or custom), the app shows a blocking warning screen. It states that LibertyMP3 is not affiliated with those websites, only plays/downloads audio that they publicly provide, and that **by listening to or using music from these resources the user bears personal responsibility for complying with copyright law, licenses and the rules of those websites**. The user must press “I understand and accept responsibility”; “Cancel” keeps the source closed. Acceptance is stored locally (`external_disclaimer_accepted`) and can be reviewed again from Settings → “Disclaimer about external sources” or from the banner at the top of each source screen.
@@ -154,7 +158,7 @@ app/src/main/java/com/libertymp3/player/
 │   ├── CustomSourceStore.kt    saved custom sites (SharedPreferences)
 │   ├── RadioParsers.kt         radio-vibe.com station, genre and country parsers
 │   └── RadioRepository.kt      radio: popular, genres, countries, rating, search
-│   ├── StreamingServices.kt    built-in streaming-service catalogue (web player URLs)
+│   ├── StreamingServices.kt    streaming catalogue: web-player URLs, desktop mode, search URLs
 │   ├── AppUpdate.kt           GitHub release parsing, version comparison, SHA-256 helpers
 │   ├── UpdateRepository.kt    update check + verified APK download
 │   └── UpdateInstaller.kt     package installer / “install unknown apps” helpers
@@ -175,13 +179,21 @@ Requirements: JDK 17+ (tested with Zulu JDK 21), Android SDK Platform 36, Build-
 
 Debug APK: `app/build/outputs/apk/debug/app-debug.apk`.
 
-Unit tests (41): archive parsing, MP3/Ogg/FLAC selection and private-file filtering, URL encoding, share-link round-trips, 6 recommendation-engine tests (cold start, artist/album boost, downloads outweighing favorites, diversity caps, history signals, known-track exclusion), 5 tests for the Zaycev / Hitmo / Hitmos parsers, 6 tests for collections/artists, cards, pagination limits, radio-vibe.com parsers and custom site extraction, 6 tests for the adaptive custom-site parser (HTML containers, iTunes feeds, JSON-LD + data-tralbum, RSC escaped JSON, JSON API payloads, URL classification, pagination styles and durations), and 10 tests for GitHub updates (version parsing and comparison, APK/checksum asset selection, release digest formats, draft/prerelease rejection and malformed JSON).
+Unit tests (45): archive parsing, MP3/Ogg/FLAC selection and private-file filtering, URL encoding, share-link round-trips, 6 recommendation-engine tests (cold start, artist/album boost, downloads outweighing favorites, diversity caps, history signals, known-track exclusion), 5 tests for the Zaycev / Hitmo / Hitmos parsers, 6 tests for collections/artists, cards, pagination limits, radio-vibe.com parsers and custom site extraction, 6 tests for the adaptive custom-site parser (HTML containers, iTunes feeds, JSON-LD + data-tralbum, RSC escaped JSON, JSON API payloads, URL classification, pagination styles and durations), and 10 tests for GitHub updates (version parsing and comparison, APK/checksum asset selection, release digest formats, draft/prerelease rejection and malformed JSON), plus 4 tests for the streaming-service catalogue (desktop web-player selection, User-Agent selection, official search URL templates and query encoding, blank query handling).
 
 ## Privacy and permissions
 
 - No accounts, analytics or ads; all personalization happens locally.
 - Permissions: `INTERNET`, `ACCESS_NETWORK_STATE` (streaming/downloads), `WAKE_LOCK` + `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_MEDIA_PLAYBACK` (background playback), `POST_NOTIFICATIONS` (media notification on Android 13+), `REQUEST_INSTALL_PACKAGES` (in-app APK updates from GitHub; every install is confirmed by the user in Android’s package installer). Cleartext HTTP traffic is enabled only so legacy internet-radio streams can play.
 - Network requests go to archive.org (music, metadata, artwork), the third-party sources you open (zaycev.net, music.hitmo.net, rus.hitmos.fm, radio-vibe.com), user-added sites you open or refresh, GitHub Pages (share landing page), GitHub API (api.github.com — update checks) and github.com (release page, APK download), as well as the streaming-service websites you open in the Streaming services section (music.yandex.ru, zvuk.com, music.apple.com, vk.com, music.youtube.com, open.spotify.com, deezer.com, soundcloud.com and their CDNs).
+
+## Version 0.4.1
+
+- **VK Music fixed:** the service now opens its full desktop web player (`vk.com/audio` → `vk.ru/audio`) with working playlists, charts, collections, genre mixes and playback even before signing in; the broken “VK Mix” screen and “Playlist not loading” errors are gone.
+- **Yandex Music fixed:** the app requests Yandex Music with desktop `Sec-CH-UA` client hints and shared WebView cookies, so the full web app (search, tabs, playlists) loads instead of the mobile Plus promo landing.
+- **In-app search on every streaming screen:** a “Search in …” bar opens a dialog and navigates to the service’s official search URL (Yandex Music `/search?text=`, VK Music `/audio?q=`, Apple Music `/search?term=`, Zvuk `/search?q=`, YouTube Music, Spotify, Deezer, SoundCloud). VK Music music search requires a VK account — the app shows a clear sign-in prompt and opens the VK sign-in flow.
+- **Reliable navigation:** `window.open()` / `target="_blank"` pop-ups (playlists, tracks, login flows) are forwarded into the same WebView; non-HTTP app schemes no longer kick the user out to another app (`intent://` browser fallback is supported); SPA route changes update the URL header.
+- 4 new unit tests for the streaming catalogue (45 total); new strings translated into English, Russian, Portuguese and Chinese.
 
 ## Version 0.4.0
 

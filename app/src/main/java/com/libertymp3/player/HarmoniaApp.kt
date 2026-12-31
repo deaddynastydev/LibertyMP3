@@ -2,6 +2,7 @@ package com.libertymp3.player
 
 import android.app.Application
 import android.content.Context
+import android.webkit.WebView
 import com.google.gson.Gson
 import com.libertymp3.player.data.ArchiveApi
 import com.libertymp3.player.data.ArchiveRepository
@@ -25,6 +26,10 @@ class HarmoniaApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        if (BuildConfig.DEBUG) {
+            // Allows inspecting the embedded streaming WebViews via chrome://inspect in debug builds.
+            WebView.setWebContentsDebuggingEnabled(true)
+        }
         container = AppContainer(this)
     }
 }
@@ -40,7 +45,7 @@ class AppContainer(context: Context) {
         .cache(Cache(File(appContext.cacheDir, "archive_http_cache"), 24L * 1024 * 1024))
         .addInterceptor { chain ->
             val request = chain.request().newBuilder()
-                .header("User-Agent", "LibertyMP3/0.4.0 (Android; free music player)")
+                .header("User-Agent", "LibertyMP3/0.4.1 (Android; free music player)")
                 .build()
             chain.proceed(request)
         }
@@ -52,7 +57,7 @@ class AppContainer(context: Context) {
         .followRedirects(true)
         .addInterceptor { chain ->
             val request = chain.request().newBuilder()
-                .header("User-Agent", "LibertyMP3/0.4.0 (Android; offline cache)")
+                .header("User-Agent", "LibertyMP3/0.4.1 (Android; offline cache)")
                 .build()
             chain.proceed(request)
         }
@@ -74,7 +79,7 @@ class AppContainer(context: Context) {
         .followSslRedirects(true)
         .addInterceptor { chain ->
             val request = chain.request().newBuilder()
-                .header("User-Agent", "LibertyMP3/0.4.0 (Android)")
+                .header("User-Agent", "LibertyMP3/0.4.1 (Android)")
                 .build()
             chain.proceed(request)
         }

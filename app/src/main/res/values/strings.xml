@@ -305,4 +305,13 @@
     <string name="settings_check_updates">Check for updates</string>
     <string name="settings_checking_updates">Checking…</string>
     <string name="settings_update_available">Update available: %1$s</string>
+    <!-- v0.4.1: streaming search -->
+    <string name="streaming_search_hint">Search in %1$s</string>
+    <string name="streaming_search_title">Search</string>
+    <string name="streaming_search_placeholder">Track, artist or album</string>
+    <string name="streaming_search_action">Search</string>
+    <string name="streaming_vk_login_title">Sign in to search VK Music</string>
+    <string name="streaming_vk_login_text">VK Music search is available after signing in to your VK account. Sign in on the VK page, then try the search again.</string>
+    <string name="streaming_vk_sign_in">Sign in</string>
+    <string name="streaming_search_unavailable">Search is not available for this service. Use the search on the service page or open it in your browser.</string>
 </resources>
