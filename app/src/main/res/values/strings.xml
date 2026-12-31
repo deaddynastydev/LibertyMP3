@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LibertyMP3</string>
+    <string name="tagline">Free music from the Internet Archive</string>
+    <string name="free_badge">FREE • LEGAL</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_for_you">For you</string>
+    <string name="nav_search">Search</string>
+    <string name="nav_library">Library</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Home -->
+    <string name="home_hero_title">Music without limits</string>
+    <string name="home_hero_subtitle">Stream Creative Commons albums, live concerts and vintage records — free and legal. Save tracks offline and get personal picks.</string>
+    <string name="home_play_featured">Play</string>
+    <string name="load_more">Load more</string>
+    <string name="loading_music">Loading music…</string>
+    <string name="feed_empty_title">No music found here</string>
+    <string name="feed_empty_subtitle">Try another category or come back a little later.</string>
+
+    <!-- Categories -->
+    <string name="category_featured">Featured</string>
+    <string name="category_live">Live concerts</string>
+    <string name="category_vintage">Vintage 78s</string>
+    <string name="category_jazz">Jazz</string>
+    <string name="category_electronic">Electronic</string>
+    <string name="category_classical">Classical</string>
+    <string name="category_ambient">Ambient</string>
+    <string name="category_rock">Rock</string>
+    <string name="category_blues">Blues</string>
+    <string name="category_folk">Folk</string>
+    <string name="category_hiphop">Hip-hop</string>
+    <string name="category_pop">Pop</string>
+    <string name="category_soul">Soul</string>
+    <string name="category_funk">Funk</string>
+    <string name="category_reggae">Reggae</string>
+    <string name="category_metal">Metal</string>
+    <string name="category_punk">Punk</string>
+    <string name="category_indie">Indie</string>
+    <string name="category_country">Country</string>
+    <string name="category_latin">Latin</string>
+    <string name="category_lofi">Lo-fi</string>
+    <string name="category_soundtrack">Soundtrack</string>
+    <string name="category_gospel">Gospel</string>
+    <string name="category_instrumental">Instrumental</string>
+
+    <!-- Common states -->
+    <string name="error_title">Couldn\'t load music</string>
+    <string name="error_subtitle">Check your internet connection and try again.</string>
+    <string name="retry">Retry</string>
+
+    <plurals name="tracks_count">
+        <item quantity="one">%d track</item>
+        <item quantity="other">%d tracks</item>
+    </plurals>
+    <plurals name="favorites_count">
+        <item quantity="one">%d favorite</item>
+        <item quantity="other">%d favorites</item>
+    </plurals>
+    <plurals name="downloads_count">
+        <item quantity="one">%d download</item>
+        <item quantity="other">%d downloads</item>
+    </plurals>
+
+    <!-- Search -->
+    <string name="search_title">Search</string>
+    <string name="search_hint">Artists, albums, genres…</string>
+    <string name="clear_search">Clear search</string>
+    <string name="searching">Searching…</string>
+    <string name="search_prompt_title">Find your next favorite track</string>
+    <string name="search_prompt_subtitle">Search free music from the Internet Archive.</string>
+    <string name="search_suggestions_title">Try searching for</string>
+    <string name="search_empty_title">Nothing found</string>
+    <string name="search_empty_subtitle">Try another artist, album or genre.</string>
+
+    <!-- Library / favorites / downloads -->
+    <string name="library_title">Library</string>
+    <string name="library_favorites">Favorites</string>
+    <string name="library_downloads">Downloads</string>
+    <string name="favorites_title">Favorites</string>
+    <string name="favorites_empty_title">No favorites yet</string>
+    <string name="favorites_empty_subtitle">Tap the heart on any track to save it here without downloading.</string>
+    <string name="downloads_empty_title">No downloads yet</string>
+    <string name="downloads_empty_subtitle">Tap the download icon on any track to listen offline.</string>
+
+    <!-- Player -->
+    <string name="now_playing">Now playing</string>
+    <string name="buffering">Buffering…</string>
+    <string name="close_player">Close player</string>
+    <string name="open_source_page">Open source page</string>
+    <string name="queue_title">Up next</string>
+    <string name="queue_empty">Queue is empty</string>
+    <string name="playback_error">Couldn\'t play this track. It may be unavailable.</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="next">Next track</string>
+    <string name="previous">Previous track</string>
+    <string name="shuffle">Shuffle</string>
+    <string name="repeat">Repeat</string>
+    <string name="favorite_add">Add to favorites</string>
+    <string name="favorite_remove">Remove from favorites</string>
+    <string name="download_track">Download track</string>
+    <string name="cancel_download">Cancel download</string>
+    <string name="downloaded">Downloaded</string>
+    <string name="download_retry">Retry download</string>
+    <string name="delete_download">Delete download</string>
+
+    <!-- Sharing -->
+    <string name="share_track">Share track</string>
+    <string name="share_subject">Listen to %1$s on LibertyMP3</string>
+    <string name="share_message">Listen to \"%1$s\" by %2$s on LibertyMP3: %3$s</string>
+    <string name="share_chooser_title">Share track</string>
+
+    <!-- For you / recommendations -->
+    <string name="for_you_title">For you</string>
+    <string name="for_you_subtitle">Personal mix based on your favorites and downloads</string>
+    <string name="for_you_refresh">Refresh mix</string>
+    <string name="for_you_loading">Tuning your personal mix…</string>
+    <string name="for_you_empty_title">No picks yet</string>
+    <string name="for_you_empty_subtitle">Refresh the mix or like a few tracks.</string>
+    <string name="for_you_mix_personal">Your personal mix</string>
+    <string name="for_you_mix_cold">A taste of LibertyMP3</string>
+    <string name="for_you_profile_title">Your taste profile</string>
+    <string name="for_you_profile_counts">%1$d favorites · %2$d downloads</string>
+    <string name="for_you_profile_text">Picks are scored by the artists, genres and keywords in your favorites and downloads, with fresh discoveries mixed in.</string>
+    <string name="for_you_cold_text">Like or download a few tracks — the mix will adapt to your taste. For now, enjoy a balanced selection across genres.</string>
+    <string name="for_you_top_artists">Top artists</string>
+    <string name="for_you_top_genres">Top genres</string>
+    <string name="for_you_play_all">Play mix</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_appearance_sub">Choose a look for the player</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_sub">Interface language</string>
+    <string name="settings_about">About</string>
+
+    <string name="theme_device">Device</string>
+    <string name="theme_device_desc">System mode and wallpaper colors</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_light_desc">Airy, clean and bright</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_dark_desc">Calm palette for night listening</string>
+    <string name="theme_cream">Soft cream</string>
+    <string name="theme_cream_desc">Warm ivory with caramel notes</string>
+    <string name="theme_azure">Azure blue</string>
+    <string name="theme_azure_desc">Fresh sky gradient and deep azure</string>
+    <string name="theme_space">Deep space blue</string>
+    <string name="theme_space_desc">Starry night with neon glow</string>
+
+    <string name="language_system">System default</string>
+    <string name="language_system_desc">Follows your device language</string>
+    <string name="language_english">English</string>
+    <string name="language_russian">Русский</string>
+    <string name="language_portuguese">Português</string>
+    <string name="language_chinese">简体中文</string>
+
+    <string name="about_text">LibertyMP3 streams free and legal music from the Internet Archive: Creative Commons netlabel releases, live concerts and vintage 78 rpm records. Save tracks for offline listening, get a personal mix based on your taste and share songs with friends. No ads, no account, no subscription — just music.</string>
+    <string name="about_note">Streaming and downloads require an internet connection.</string>
+    <string name="about_open_source">archive.org</string>
+    <string name="about_github">GitHub</string>
+    <string name="about_version">Version %1$s</string>
+</resources>

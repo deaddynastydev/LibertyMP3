@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LibertyMP3</string>
+    <string name="tagline">Бесплатная музыка из Internet Archive</string>
+    <string name="free_badge">БЕСПЛАТНО • ЛЕГАЛЬНО</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Главная</string>
+    <string name="nav_for_you">Для вас</string>
+    <string name="nav_search">Поиск</string>
+    <string name="nav_library">Библиотека</string>
+    <string name="nav_settings">Настройки</string>
+
+    <!-- Home -->
+    <string name="home_hero_title">Музыка без границ</string>
+    <string name="home_hero_subtitle">Альбомы Creative Commons, живые концерты и винтаж — бесплатно и легально. Сохраняйте треки офлайн и получайте персональные подборки.</string>
+    <string name="home_play_featured">Слушать</string>
+    <string name="load_more">Загрузить ещё</string>
+    <string name="loading_music">Загружаем музыку…</string>
+    <string name="feed_empty_title">Здесь пока нет музыки</string>
+    <string name="feed_empty_subtitle">Попробуйте другую категорию или загляните чуть позже.</string>
+
+    <!-- Categories -->
+    <string name="category_featured">Витрина</string>
+    <string name="category_live">Живые концерты</string>
+    <string name="category_vintage">Винтаж 78 об/мин</string>
+    <string name="category_jazz">Джаз</string>
+    <string name="category_electronic">Электроника</string>
+    <string name="category_classical">Классика</string>
+    <string name="category_ambient">Эмбиент</string>
+    <string name="category_rock">Рок</string>
+    <string name="category_blues">Блюз</string>
+    <string name="category_folk">Фолк</string>
+    <string name="category_hiphop">Хип-хоп</string>
+    <string name="category_pop">Поп</string>
+    <string name="category_soul">Соул</string>
+    <string name="category_funk">Фанк</string>
+    <string name="category_reggae">Регги</string>
+    <string name="category_metal">Метал</string>
+    <string name="category_punk">Панк</string>
+    <string name="category_indie">Инди</string>
+    <string name="category_country">Кантри</string>
+    <string name="category_latin">Латина</string>
+    <string name="category_lofi">Lo-Fi</string>
+    <string name="category_soundtrack">Саундтреки</string>
+    <string name="category_gospel">Госпел</string>
+    <string name="category_instrumental">Инструментал</string>
+
+    <!-- Common states -->
+    <string name="error_title">Не удалось загрузить музыку</string>
+    <string name="error_subtitle">Проверьте подключение к интернету и попробуйте снова.</string>
+    <string name="retry">Повторить</string>
+
+    <plurals name="tracks_count">
+        <item quantity="one">%d трек</item>
+        <item quantity="few">%d трека</item>
+        <item quantity="many">%d треков</item>
+        <item quantity="other">%d трека</item>
+    </plurals>
+    <plurals name="favorites_count">
+        <item quantity="one">%d в избранном</item>
+        <item quantity="few">%d в избранном</item>
+        <item quantity="many">%d в избранном</item>
+        <item quantity="other">%d в избранном</item>
+    </plurals>
+    <plurals name="downloads_count">
+        <item quantity="one">%d загрузка</item>
+        <item quantity="few">%d загрузки</item>
+        <item quantity="many">%d загрузок</item>
+        <item quantity="other">%d загрузки</item>
+    </plurals>
+
+    <!-- Search -->
+    <string name="search_title">Поиск</string>
+    <string name="search_hint">Исполнители, альбомы, жанры…</string>
+    <string name="clear_search">Очистить поиск</string>
+    <string name="searching">Ищем…</string>
+    <string name="search_prompt_title">Найдите следующий любимый трек</string>
+    <string name="search_prompt_subtitle">Ищите бесплатную музыку в Internet Archive.</string>
+    <string name="search_suggestions_title">Попробуйте найти</string>
+    <string name="search_empty_title">Ничего не найдено</string>
+    <string name="search_empty_subtitle">Попробуйте другого исполнителя, альбом или жанр.</string>
+
+    <!-- Library / favorites / downloads -->
+    <string name="library_title">Библиотека</string>
+    <string name="library_favorites">Избранное</string>
+    <string name="library_downloads">Загрузки</string>
+    <string name="favorites_title">Избранное</string>
+    <string name="favorites_empty_title">Пока нет избранного</string>
+    <string name="favorites_empty_subtitle">Нажмите на сердечко у любого трека, чтобы сохранить его здесь без скачивания.</string>
+    <string name="downloads_empty_title">Пока нет загрузок</string>
+    <string name="downloads_empty_subtitle">Нажмите на значок загрузки у любого трека, чтобы слушать его офлайн.</string>
+
+    <!-- Player -->
+    <string name="now_playing">Сейчас играет</string>
+    <string name="buffering">Буферизация…</string>
+    <string name="close_player">Закрыть плеер</string>
+    <string name="open_source_page">Открыть страницу источника</string>
+    <string name="queue_title">Далее в очереди</string>
+    <string name="queue_empty">Очередь пуста</string>
+    <string name="playback_error">Не удалось воспроизвести этот трек. Возможно, он недоступен.</string>
+    <string name="play">Слушать</string>
+    <string name="pause">Пауза</string>
+    <string name="next">Следующий трек</string>
+    <string name="previous">Предыдущий трек</string>
+    <string name="shuffle">Перемешать</string>
+    <string name="repeat">Повтор</string>
+    <string name="favorite_add">Добавить в избранное</string>
+    <string name="favorite_remove">Убрать из избранного</string>
+    <string name="download_track">Скачать трек</string>
+    <string name="cancel_download">Отменить загрузку</string>
+    <string name="downloaded">Скачано</string>
+    <string name="download_retry">Повторить загрузку</string>
+    <string name="delete_download">Удалить загрузку</string>
+
+    <!-- Sharing -->
+    <string name="share_track">Поделиться треком</string>
+    <string name="share_subject">Послушайте %1$s в LibertyMP3</string>
+    <string name="share_message">Послушайте «%1$s» — %2$s в LibertyMP3: %3$s</string>
+    <string name="share_chooser_title">Поделиться треком</string>
+
+    <!-- For you / recommendations -->
+    <string name="for_you_title">Для вас</string>
+    <string name="for_you_subtitle">Персональная подборка по избранному и загрузкам</string>
+    <string name="for_you_refresh">Обновить подборку</string>
+    <string name="for_you_loading">Настраиваем вашу подборку…</string>
+    <string name="for_you_empty_title">Пока нет рекомендаций</string>
+    <string name="for_you_empty_subtitle">Обновите подборку или добавьте несколько треков.</string>
+    <string name="for_you_mix_personal">Ваша персональная подборка</string>
+    <string name="for_you_mix_cold">Знакомство с LibertyMP3</string>
+    <string name="for_you_profile_title">Ваш музыкальный вкус</string>
+    <string name="for_you_profile_counts">%1$d в избранном · %2$d загрузок</string>
+    <string name="for_you_profile_text">Треки оцениваются по исполнителям, жанрам и словам из вашего избранного и загрузок, а также разбавляются новыми находками.</string>
+    <string name="for_you_cold_text">Добавьте несколько треков в избранное или скачайте их — и подборка подстроится под ваш вкус. Пока что послушайте сбалансированную подборку из разных жанров.</string>
+    <string name="for_you_top_artists">Любимые исполнители</string>
+    <string name="for_you_top_genres">Любимые жанры</string>
+    <string name="for_you_play_all">Слушать подборку</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_appearance">Оформление</string>
+    <string name="settings_appearance_sub">Выберите внешний вид плеера</string>
+    <string name="settings_language">Язык</string>
+    <string name="settings_language_sub">Язык интерфейса</string>
+    <string name="settings_about">О приложении</string>
+
+    <string name="theme_device">Как на устройстве</string>
+    <string name="theme_device_desc">Режим системы и цвета обоев</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_light_desc">Воздушная, чистая и светлая</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="theme_dark_desc">Спокойная палитра для вечера</string>
+    <string name="theme_cream">Нежный кремовый</string>
+    <string name="theme_cream_desc">Тёплый крем с карамельными нотами</string>
+    <string name="theme_azure">Лазурная синева</string>
+    <string name="theme_azure_desc">Небесный градиент и лазурь</string>
+    <string name="theme_space">Тёмно-синий космос</string>
+    <string name="theme_space_desc">Звёздная ночь с неоновым свечением</string>
+
+    <string name="language_system">Как в системе</string>
+    <string name="language_system_desc">Использует язык устройства</string>
+    <string name="language_english">English</string>
+    <string name="language_russian">Русский</string>
+    <string name="language_portuguese">Português</string>
+    <string name="language_chinese">简体中文</string>
+
+    <string name="about_text">LibertyMP3 проигрывает бесплатную и легальную музыку из Internet Archive: релизы нетлейблов под лицензией Creative Commons, живые концерты и винтажные записи 78 об/мин. Сохраняйте треки для офлайн-прослушивания, получайте персональные подборки по вашему вкусу и делитесь песнями с друзьями. Без рекламы, аккаунтов и подписок — только музыка.</string>
+    <string name="about_note">Для стриминга и загрузки требуется подключение к интернету.</string>
+    <string name="about_open_source">archive.org</string>
+    <string name="about_github">GitHub</string>
+    <string name="about_version">Версия %1$s</string>
+</resources>

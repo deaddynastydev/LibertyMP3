@@ -1,0 +1,138 @@
+# LibertyMP3
+
+**基于 Internet Archive 的 Android 免费正版音乐流媒体应用。**
+
+**语言：** [English](README.md) | [Русский](README.ru.md) | [Português (Brasil)](README.pt-BR.md) | 简体中文
+
+**版本：** 0.1.0
+
+> **Android 兼容性：** LibertyMP3 支持 **Android 8.0 Oreo（API 26）及以上版本**。
+> 使用 `compileSdk 36` / `targetSdk 36` 构建，并已在 **Android 16（API 36）** 上测试。
+> 支持手机、平板和折叠屏，以及竖屏和横屏布局。
+
+[下载最新 APK](https://github.com/deaddynastydev/LibertyMP3/releases/latest) · [分享落地页](https://deaddynastydev.github.io/LibertyMP3/share/) · [项目主页](https://deaddynastydev.github.io/LibertyMP3/)
+
+---
+
+## 功能
+
+- **来自 Internet Archive 的免费流媒体** — Creative Commons 网络厂牌发行、Live Music Archive 现场演出以及公有领域 78 转老唱片。无需 API 密钥、无需账号、没有订阅和广告。
+- **24 个分类** — 精选、现场演出、78转老唱片、爵士、电子、古典、氛围、摇滚、布鲁斯、民谣、嘻哈、流行、灵魂乐、放克、雷鬼、金属、朋克、独立、乡村、拉丁、Lo-fi、原声带、福音、器乐。
+- **每首曲目两个独立按钮** — **爱心**将曲目加入收藏（*不下载*）；**下载图标**将音频保存到设备以便离线收听。
+- **离线下载** — 曲目保存在应用专属存储（`Android/data/com.libertymp3.player/files/Music/downloads`），显示下载进度，可在无网络时播放，并可在 **资料库 → 下载** 中删除。
+- **个性化推荐「为你推荐」** — 类似 Yandex Music 的推荐算法：根据**收藏**（权重 1.0）、**下载**（更强信号，权重 1.35）和最近播放历史（弱信号，权重 0.45）构建口味画像。从多流派候选池中按艺人、流派、专辑和关键词亲和度给未听过的曲目打分；限制同一艺人/专辑的重复，并混入约 25% 来自较少收听流派的探索曲目。所有计算都在设备本地完成，无服务器、无追踪。没有任何信号时，会展示跨流派的均衡精选。
+- **通过链接分享曲目** — 点击**分享**会发送形如 `https://deaddynastydev.github.io/LibertyMP3/share/?t=…` 的链接。
+  - 如果对方已安装 LibertyMP3，落地页会立即通过 `libertymp3://track?t=…` 深链打开应用，并在播放器中播放分享的曲目。
+  - 如果未安装，页面会跳转到 [GitHub Releases](https://github.com/deaddynastydev/LibertyMP3/releases/latest) 供对方下载。
+- **6 套主题** — 跟随设备（跟随系统深浅色模式与壁纸取色，Android 12+ Material You）、浅色、深色、柔和奶油、蔚蓝晴空、深蓝太空。
+- **4 种语言** — English、Русский、Português、简体中文，以及「跟随系统」。可在设置中切换语言，并接入 Android 13+ 的系统按应用语言设置。
+- **完整播放器** — 播放/暂停、上一首/下一首、拖动进度、随机播放、循环播放（关闭/列表/单曲）、播放队列、收藏、下载、带媒体通知的后台播放、音频焦点、耳机拔出处理以及不可用曲目自动跳过。
+- **搜索** — 搜索 Internet Archive 的艺人、专辑和流派，带搜索建议与防抖。
+- **自适应布局** — edge-to-edge 界面、动态系统栏、横屏双栏播放器以及平板响应式网格。
+
+## 截图
+
+| | |
+|---|---|
+| ![首页](screenshots/01_home_english_device.png) | ![为你推荐](screenshots/02_for_you_english.png) |
+| ![播放器](screenshots/03_player_english.png) | ![柔和奶油主题](screenshots/05_home_soft_cream.png) |
+| ![深蓝太空主题](screenshots/06_home_space.png) | ![俄语首页](screenshots/08_home_russian_space.png) |
+| ![葡萄牙语首页](screenshots/12_home_portuguese.png) | ![中文首页](screenshots/14_home_chinese.png) |
+
+更多截图见 [`screenshots/`](screenshots) 文件夹。
+
+## 安装
+
+1. 打开 [GitHub Releases](https://github.com/deaddynastydev/LibertyMP3/releases/latest)，下载 `LibertyMP3-v0.1.0.apk`。
+2. 在设备上允许「安装未知来源应用」，然后安装 APK。
+3. 或通过 ADB 安装：
+
+```bash
+adb install -r LibertyMP3-v0.1.0.apk
+```
+
+最低要求：**Android 8.0（API 26）**，流媒体播放与下载需要网络连接。
+
+## 推荐算法说明
+
+「为你推荐」完全由设备本地的 `RecommendationEngine` 计算：
+
+1. **口味画像** — 收藏、下载和最近 20 首播放过的曲目共同生成加权词元（标题、艺人、专辑、archive.org 标识符），以及艺人亲和度、流派/分类亲和度和专辑亲和度映射。
+2. **打分** — 来自 15 个不同流派候选池的每首未听曲目，按艺人亲和度（×3.2）、流派亲和度（×2.4）、专辑亲和度（×1.6）和封顶的关键词重合度（×0.9）计分。
+3. **多样性** — 通过贪心策略挑选最高分曲目，对重复的艺人/专辑施加惩罚并设置硬性上限（主体部分同一艺人最多 3 首、同一专辑最多 2 首）。
+4. **探索** — 约 25% 的推荐按轮转方式来自信号较少的流派以及尚未出现的艺人/专辑，持续发现新音乐。
+5. **冷启动** — 没有收藏、下载或历史时，展示跨流派的均衡轮转精选，并提示用户收藏或下载一些曲目。
+6. 已在收藏、下载或历史中的曲目不会被再次推荐。
+
+## 分享 — 技术细节
+
+- 分享链接由 `ShareLinks.kt` 生成：曲目被编码为 URL 安全的 Base64 JSON — `https://deaddynastydev.github.io/LibertyMP3/share/?t=<payload>`。
+- 静态落地页位于 [`docs/share/index.html`](docs/share/index.html)，托管在 GitHub Pages 上。
+- 应用注册了 `libertymp3://track` 深链协议。落地页会尝试打开深链两次；如果页面仍然可见（未安装应用），则跳转到 GitHub Releases。
+- 冷启动时和 `onNewIntent` 中都会处理深链；Activity 重建（切换主题/语言、旋转屏幕）不会重复播放旧的分享曲目。
+
+## 数据来源与合法性
+
+- 搜索：`https://archive.org/advancedsearch.php`
+- 元数据：`https://archive.org/metadata/{identifier}`
+- 音频流/下载：`https://archive.org/download/{identifier}/{file}`（MP3/Ogg/FLAC）
+- 封面：`https://archive.org/services/img/{identifier}`
+
+应用本身不托管或再分发音乐：所有内容都直接从 Internet Archive 流式播放或下载，遵循上传者选择的许可（Creative Commons、公有领域、Live Music Archive 条款等）。播放器内提供 archive.org 来源页面链接以便署名。
+
+## 技术栈
+
+- Kotlin、Jetpack Compose（BOM 2026.05.01，Material 3 1.4.0）、AGP 9.0.1（内置 Kotlin）、Compose 编译器插件 2.4.10、Gradle 9.1.0
+- Media3 ExoPlayer / MediaSession 1.11.2
+- OkHttp 4.12、Gson 2.11、Coil 2.7
+- `compileSdk = 36`、`targetSdk = 36`、`minSdk = 26`
+
+## 项目结构
+
+```
+app/src/main/java/com/libertymp3/player/
+├── HarmoniaApp.kt              Application + AppContainer（HTTP 客户端、存储）
+├── MainActivity.kt             AppCompatActivity、edge-to-edge、深链入口
+├── data/
+│   ├── Models.kt               Track、FeedCategory、FeedCatalog（24 个分类）
+│   ├── ArchiveParser.kt        archive.org JSON、时长与 URL 解析
+│   ├── ArchiveApi.kt           OkHttp API 客户端
+│   ├── ArchiveRepository.kt    信息流、搜索、推荐候选池
+│   ├── RecommendationEngine.kt 个性化推荐算法
+│   ├── DownloadStore.kt        离线下载、进度与持久化
+│   ├── FavoritesStore.kt       收藏（SharedPreferences 中的 JSON）
+│   ├── ListeningHistoryStore.kt 最近播放历史
+│   ├── ShareLinks.kt           分享链接编解码
+│   └── SettingsStore.kt        主题与按应用语言管理
+├── playback/PlaybackService.kt MediaSessionService + ExoPlayer
+└── ui/                         ViewModel、主题、组件、页面
+docs/share/index.html           分享落地页（GitHub Pages）
+screenshots/                    应用截图
+```
+
+## 从源码构建
+
+要求：JDK 17+（已用 Zulu JDK 21 测试）、Android SDK Platform 36、Build-Tools 36.1.0。
+
+```bash
+./gradlew :app:assembleDebug :app:testDebugUnitTest
+# Windows: gradlew.bat :app:assembleDebug :app:testDebugUnitTest
+```
+
+Debug APK：`app/build/outputs/apk/debug/app-debug.apk`。
+
+单元测试（14 项）：archive.org 解析、MP3/Ogg/FLAC 选择与私有文件过滤、URL 编码、分享链接往返，以及 6 项推荐引擎测试（冷启动、艺人/专辑加权、下载优于收藏、多样性上限、历史信号、排除已知曲目）。
+
+## 隐私与权限
+
+- 无账号、无统计分析、无广告；所有个性化均在本地完成。
+- 权限：`INTERNET`、`ACCESS_NETWORK_STATE`（流媒体/下载）、`WAKE_LOCK` + `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_MEDIA_PLAYBACK`（后台播放）、`POST_NOTIFICATIONS`（Android 13+ 媒体通知）。
+- 网络请求发往 archive.org（音乐、元数据、封面）、GitHub Pages（分享落地页）以及 github.com（仅在打开 GitHub 链接或未安装应用时打开分享链接时）。
+
+## 版本 0.1.0
+
+首个公开版本：Internet Archive 流媒体、24 个分类、搜索、收藏与离线下载分离按钮、个性化「为你推荐」、带深链与 GitHub 回退的链接分享、6 套主题、4 种语言（English、Русский、Português、简体中文）以及后台播放。
+
+## 许可证
+
+应用代码：[MIT](LICENSE)。音乐内容归其作者所有，由 Internet Archive 依据相应许可进行分发。

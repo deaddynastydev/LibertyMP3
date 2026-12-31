@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LibertyMP3</string>
+    <string name="tagline">来自 Internet Archive 的免费音乐</string>
+    <string name="free_badge">免费 • 合法</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">首页</string>
+    <string name="nav_for_you">为你推荐</string>
+    <string name="nav_search">搜索</string>
+    <string name="nav_library">资料库</string>
+    <string name="nav_settings">设置</string>
+
+    <!-- Home -->
+    <string name="home_hero_title">音乐无界</string>
+    <string name="home_hero_subtitle">在线收听 Creative Commons 专辑、现场演出与老唱片——免费且合法。可离线保存曲目，并获得专属推荐。</string>
+    <string name="home_play_featured">播放</string>
+    <string name="load_more">加载更多</string>
+    <string name="loading_music">正在加载音乐…</string>
+    <string name="feed_empty_title">这里暂无音乐</string>
+    <string name="feed_empty_subtitle">试试其他分类，或稍后再来。</string>
+
+    <!-- Categories -->
+    <string name="category_featured">精选</string>
+    <string name="category_live">现场演出</string>
+    <string name="category_vintage">78转老唱片</string>
+    <string name="category_jazz">爵士</string>
+    <string name="category_electronic">电子</string>
+    <string name="category_classical">古典</string>
+    <string name="category_ambient">氛围</string>
+    <string name="category_rock">摇滚</string>
+    <string name="category_blues">布鲁斯</string>
+    <string name="category_folk">民谣</string>
+    <string name="category_hiphop">嘻哈</string>
+    <string name="category_pop">流行</string>
+    <string name="category_soul">灵魂乐</string>
+    <string name="category_funk">放克</string>
+    <string name="category_reggae">雷鬼</string>
+    <string name="category_metal">金属</string>
+    <string name="category_punk">朋克</string>
+    <string name="category_indie">独立</string>
+    <string name="category_country">乡村</string>
+    <string name="category_latin">拉丁</string>
+    <string name="category_lofi">Lo-fi</string>
+    <string name="category_soundtrack">原声带</string>
+    <string name="category_gospel">福音</string>
+    <string name="category_instrumental">器乐</string>
+
+    <!-- Common states -->
+    <string name="error_title">无法加载音乐</string>
+    <string name="error_subtitle">请检查网络连接后重试。</string>
+    <string name="retry">重试</string>
+
+    <plurals name="tracks_count">
+        <item quantity="other">%d 首曲目</item>
+    </plurals>
+    <plurals name="favorites_count">
+        <item quantity="other">%d 首收藏</item>
+    </plurals>
+    <plurals name="downloads_count">
+        <item quantity="other">%d 首下载</item>
+    </plurals>
+
+    <!-- Search -->
+    <string name="search_title">搜索</string>
+    <string name="search_hint">艺人、专辑、流派…</string>
+    <string name="clear_search">清除搜索</string>
+    <string name="searching">搜索中…</string>
+    <string name="search_prompt_title">找到下一首心头好</string>
+    <string name="search_prompt_subtitle">搜索来自 Internet Archive 的免费音乐。</string>
+    <string name="search_suggestions_title">试试搜索</string>
+    <string name="search_empty_title">未找到内容</string>
+    <string name="search_empty_subtitle">试试其他艺人、专辑或流派。</string>
+
+    <!-- Library / favorites / downloads -->
+    <string name="library_title">资料库</string>
+    <string name="library_favorites">收藏</string>
+    <string name="library_downloads">下载</string>
+    <string name="favorites_title">收藏</string>
+    <string name="favorites_empty_title">还没有收藏</string>
+    <string name="favorites_empty_subtitle">点击任意曲目的爱心即可收藏，无需下载。</string>
+    <string name="downloads_empty_title">还没有下载</string>
+    <string name="downloads_empty_subtitle">点击任意曲目的下载图标即可离线收听。</string>
+
+    <!-- Player -->
+    <string name="now_playing">正在播放</string>
+    <string name="buffering">缓冲中…</string>
+    <string name="close_player">关闭播放器</string>
+    <string name="open_source_page">打开来源页面</string>
+    <string name="queue_title">接下来播放</string>
+    <string name="queue_empty">播放队列为空</string>
+    <string name="playback_error">无法播放此曲目，它可能已不可用。</string>
+    <string name="play">播放</string>
+    <string name="pause">暂停</string>
+    <string name="next">下一首</string>
+    <string name="previous">上一首</string>
+    <string name="shuffle">随机播放</string>
+    <string name="repeat">循环播放</string>
+    <string name="favorite_add">添加到收藏</string>
+    <string name="favorite_remove">取消收藏</string>
+    <string name="download_track">下载曲目</string>
+    <string name="cancel_download">取消下载</string>
+    <string name="downloaded">已下载</string>
+    <string name="download_retry">重试下载</string>
+    <string name="delete_download">删除下载</string>
+
+    <!-- Sharing -->
+    <string name="share_track">分享曲目</string>
+    <string name="share_subject">在 LibertyMP3 收听 %1$s</string>
+    <string name="share_message">在 LibertyMP3 收听 %2$s 的《%1$s》：%3$s</string>
+    <string name="share_chooser_title">分享曲目</string>
+
+    <!-- For you / recommendations -->
+    <string name="for_you_title">为你推荐</string>
+    <string name="for_you_subtitle">根据你的收藏和下载生成专属 mix</string>
+    <string name="for_you_refresh">刷新推荐</string>
+    <string name="for_you_loading">正在调制你的专属推荐…</string>
+    <string name="for_you_empty_title">暂无推荐</string>
+    <string name="for_you_empty_subtitle">刷新推荐或收藏几首曲目吧。</string>
+    <string name="for_you_mix_personal">你的专属 mix</string>
+    <string name="for_you_mix_cold">初识 LibertyMP3</string>
+    <string name="for_you_profile_title">你的音乐口味</string>
+    <string name="for_you_profile_counts">%1$d 首收藏 · %2$d 首下载</string>
+    <string name="for_you_profile_text">根据你收藏和下载中的艺人、流派与关键词为曲目评分，并混入新鲜发现。</string>
+    <string name="for_you_cold_text">收藏或下载几首曲目后，推荐会逐渐贴合你的口味。现在先听听跨流派的均衡精选吧。</string>
+    <string name="for_you_top_artists">常听艺人</string>
+    <string name="for_you_top_genres">偏好流派</string>
+    <string name="for_you_play_all">播放推荐</string>
+
+    <!-- Settings -->
+    <string name="settings_title">设置</string>
+    <string name="settings_appearance">外观</string>
+    <string name="settings_appearance_sub">选择播放器的外观</string>
+    <string name="settings_language">语言</string>
+    <string name="settings_language_sub">界面语言</string>
+    <string name="settings_about">关于</string>
+
+    <string name="theme_device">跟随设备</string>
+    <string name="theme_device_desc">系统模式与壁纸取色</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_light_desc">通透、干净、明亮</string>
+    <string name="theme_dark">深色</string>
+    <string name="theme_dark_desc">适合夜间聆听的沉静配色</string>
+    <string name="theme_cream">柔和奶油</string>
+    <string name="theme_cream_desc">温暖象牙白与焦糖色调</string>
+    <string name="theme_azure">蔚蓝晴空</string>
+    <string name="theme_azure_desc">清新天空渐变与深邃蔚蓝</string>
+    <string name="theme_space">深蓝太空</string>
+    <string name="theme_space_desc">星空与霓虹光晕</string>
+
+    <string name="language_system">跟随系统</string>
+    <string name="language_system_desc">使用设备语言</string>
+    <string name="language_english">English</string>
+    <string name="language_russian">Русский</string>
+    <string name="language_portuguese">Português</string>
+    <string name="language_chinese">简体中文</string>
+
+    <string name="about_text">LibertyMP3 免费且合法地播放来自 Internet Archive 的音乐：Creative Commons 网络厂牌发行、现场演出以及 78 转老唱片。可保存曲目离线收听，获得贴合口味的专属推荐，还能与朋友分享歌曲。没有广告、无需账号、没有订阅——只有音乐。</string>
+    <string name="about_note">在线播放和下载需要网络连接。</string>
+    <string name="about_open_source">archive.org</string>
+    <string name="about_github">GitHub</string>
+    <string name="about_version">版本 %1$s</string>
+</resources>

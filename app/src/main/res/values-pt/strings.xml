@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LibertyMP3</string>
+    <string name="tagline">Música grátis do Internet Archive</string>
+    <string name="free_badge">GRÁTIS • LEGAL</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Início</string>
+    <string name="nav_for_you">Para você</string>
+    <string name="nav_search">Buscar</string>
+    <string name="nav_library">Biblioteca</string>
+    <string name="nav_settings">Ajustes</string>
+
+    <!-- Home -->
+    <string name="home_hero_title">Música sem limites</string>
+    <string name="home_hero_subtitle">Álbuns Creative Commons, shows ao vivo e gravações antigas — grátis e legais. Salve faixas offline e receba seleções pessoais.</string>
+    <string name="home_play_featured">Tocar</string>
+    <string name="load_more">Carregar mais</string>
+    <string name="loading_music">Carregando músicas…</string>
+    <string name="feed_empty_title">Nenhuma música aqui</string>
+    <string name="feed_empty_subtitle">Tente outra categoria ou volte mais tarde.</string>
+
+    <!-- Categories -->
+    <string name="category_featured">Destaques</string>
+    <string name="category_live">Shows ao vivo</string>
+    <string name="category_vintage">Clássicos 78 rpm</string>
+    <string name="category_jazz">Jazz</string>
+    <string name="category_electronic">Eletrônica</string>
+    <string name="category_classical">Clássica</string>
+    <string name="category_ambient">Ambient</string>
+    <string name="category_rock">Rock</string>
+    <string name="category_blues">Blues</string>
+    <string name="category_folk">Folk</string>
+    <string name="category_hiphop">Hip-hop</string>
+    <string name="category_pop">Pop</string>
+    <string name="category_soul">Soul</string>
+    <string name="category_funk">Funk</string>
+    <string name="category_reggae">Reggae</string>
+    <string name="category_metal">Metal</string>
+    <string name="category_punk">Punk</string>
+    <string name="category_indie">Indie</string>
+    <string name="category_country">Country</string>
+    <string name="category_latin">Latino</string>
+    <string name="category_lofi">Lo-fi</string>
+    <string name="category_soundtrack">Trilhas sonoras</string>
+    <string name="category_gospel">Gospel</string>
+    <string name="category_instrumental">Instrumental</string>
+
+    <!-- Common states -->
+    <string name="error_title">Não foi possível carregar as músicas</string>
+    <string name="error_subtitle">Verifique sua conexão com a internet e tente novamente.</string>
+    <string name="retry">Tentar novamente</string>
+
+    <plurals name="tracks_count">
+        <item quantity="one">%d faixa</item>
+        <item quantity="other">%d faixas</item>
+    </plurals>
+    <plurals name="favorites_count">
+        <item quantity="one">%d favorito</item>
+        <item quantity="other">%d favoritos</item>
+    </plurals>
+    <plurals name="downloads_count">
+        <item quantity="one">%d download</item>
+        <item quantity="other">%d downloads</item>
+    </plurals>
+
+    <!-- Search -->
+    <string name="search_title">Buscar</string>
+    <string name="search_hint">Artistas, álbuns, gêneros…</string>
+    <string name="clear_search">Limpar busca</string>
+    <string name="searching">Buscando…</string>
+    <string name="search_prompt_title">Encontre sua próxima faixa favorita</string>
+    <string name="search_prompt_subtitle">Busque música grátis do Internet Archive.</string>
+    <string name="search_suggestions_title">Tente buscar por</string>
+    <string name="search_empty_title">Nada encontrado</string>
+    <string name="search_empty_subtitle">Tente outro artista, álbum ou gênero.</string>
+
+    <!-- Library / favorites / downloads -->
+    <string name="library_title">Biblioteca</string>
+    <string name="library_favorites">Favoritos</string>
+    <string name="library_downloads">Downloads</string>
+    <string name="favorites_title">Favoritos</string>
+    <string name="favorites_empty_title">Nenhum favorito ainda</string>
+    <string name="favorites_empty_subtitle">Toque no coração de qualquer faixa para salvá-la aqui sem baixar.</string>
+    <string name="downloads_empty_title">Nenhum download ainda</string>
+    <string name="downloads_empty_subtitle">Toque no ícone de download de qualquer faixa para ouvir offline.</string>
+
+    <!-- Player -->
+    <string name="now_playing">Tocando agora</string>
+    <string name="buffering">Carregando…</string>
+    <string name="close_player">Fechar player</string>
+    <string name="open_source_page">Abrir página da fonte</string>
+    <string name="queue_title">A seguir</string>
+    <string name="queue_empty">A fila está vazia</string>
+    <string name="playback_error">Não foi possível tocar esta faixa. Ela pode estar indisponível.</string>
+    <string name="play">Tocar</string>
+    <string name="pause">Pausar</string>
+    <string name="next">Próxima faixa</string>
+    <string name="previous">Faixa anterior</string>
+    <string name="shuffle">Aleatório</string>
+    <string name="repeat">Repetir</string>
+    <string name="favorite_add">Adicionar aos favoritos</string>
+    <string name="favorite_remove">Remover dos favoritos</string>
+    <string name="download_track">Baixar faixa</string>
+    <string name="cancel_download">Cancelar download</string>
+    <string name="downloaded">Baixada</string>
+    <string name="download_retry">Tentar baixar novamente</string>
+    <string name="delete_download">Excluir download</string>
+
+    <!-- Sharing -->
+    <string name="share_track">Compartilhar faixa</string>
+    <string name="share_subject">Ouça %1$s no LibertyMP3</string>
+    <string name="share_message">Ouça \"%1$s\" de %2$s no LibertyMP3: %3$s</string>
+    <string name="share_chooser_title">Compartilhar faixa</string>
+
+    <!-- For you / recommendations -->
+    <string name="for_you_title">Para você</string>
+    <string name="for_you_subtitle">Mix pessoal baseado nos seus favoritos e downloads</string>
+    <string name="for_you_refresh">Atualizar mix</string>
+    <string name="for_you_loading">Preparando seu mix pessoal…</string>
+    <string name="for_you_empty_title">Nenhuma sugestão ainda</string>
+    <string name="for_you_empty_subtitle">Atualize o mix ou curta algumas faixas.</string>
+    <string name="for_you_mix_personal">Seu mix pessoal</string>
+    <string name="for_you_mix_cold">Um gostinho do LibertyMP3</string>
+    <string name="for_you_profile_title">Seu perfil musical</string>
+    <string name="for_you_profile_counts">%1$d favoritos · %2$d downloads</string>
+    <string name="for_you_profile_text">As faixas são pontuadas pelos artistas, gêneros e palavras-chave dos seus favoritos e downloads, com novas descobertas misturadas.</string>
+    <string name="for_you_cold_text">Curta ou baixe algumas faixas — o mix vai se adaptar ao seu gosto. Por enquanto, aproveite uma seleção equilibrada de vários gêneros.</string>
+    <string name="for_you_top_artists">Artistas favoritos</string>
+    <string name="for_you_top_genres">Gêneros favoritos</string>
+    <string name="for_you_play_all">Tocar mix</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Configurações</string>
+    <string name="settings_appearance">Aparência</string>
+    <string name="settings_appearance_sub">Escolha o visual do player</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_sub">Idioma da interface</string>
+    <string name="settings_about">Sobre</string>
+
+    <string name="theme_device">Dispositivo</string>
+    <string name="theme_device_desc">Modo do sistema e cores do papel de parede</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_light_desc">Leve, limpo e brilhante</string>
+    <string name="theme_dark">Escuro</string>
+    <string name="theme_dark_desc">Paleta calma para ouvir à noite</string>
+    <string name="theme_cream">Creme suave</string>
+    <string name="theme_cream_desc">Marfim quente com toques de caramelo</string>
+    <string name="theme_azure">Azul celeste</string>
+    <string name="theme_azure_desc">Gradiente de céu fresco e azul profundo</string>
+    <string name="theme_space">Azul espacial profundo</string>
+    <string name="theme_space_desc">Noite estrelada com brilho neon</string>
+
+    <string name="language_system">Padrão do sistema</string>
+    <string name="language_system_desc">Segue o idioma do dispositivo</string>
+    <string name="language_english">English</string>
+    <string name="language_russian">Русский</string>
+    <string name="language_portuguese">Português</string>
+    <string name="language_chinese">简体中文</string>
+
+    <string name="about_text">O LibertyMP3 transmite música grátis e legal do Internet Archive: lançamentos de netlabels Creative Commons, shows ao vivo e gravações antigas de 78 rpm. Salve faixas para ouvir offline, receba um mix pessoal baseado no seu gosto e compartilhe músicas com os amigos. Sem anúncios, sem conta, sem assinatura — só música.</string>
+    <string name="about_note">Transmissão e downloads exigem conexão com a internet.</string>
+    <string name="about_open_source">archive.org</string>
+    <string name="about_github">GitHub</string>
+    <string name="about_version">Versão %1$s</string>
+</resources>
