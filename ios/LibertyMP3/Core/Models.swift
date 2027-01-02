@@ -46,6 +46,14 @@ public struct Track: Identifiable, Codable, Equatable, Hashable {
         self.categoryId = categoryId
     }
 
+    public func withCategory(_ categoryId: String?) -> Track {
+        Track(
+            id: id, title: title, artist: artist, album: album, identifier: identifier,
+            fileName: fileName, streamUrl: streamUrl, pageUrl: pageUrl, artworkUrl: artworkUrl,
+            durationMs: durationMs, licenseUrl: licenseUrl, source: source, categoryId: categoryId
+        )
+    }
+
     public var isThirdParty: Bool {
         let hasCategory = !(categoryId ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         let isArchive = source.caseInsensitiveCompare("Internet Archive") == .orderedSame

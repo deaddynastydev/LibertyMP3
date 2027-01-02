@@ -1,0 +1,8 @@
+.build/
+build/
+DerivedData/
+LibertyMP3.xcodeproj/
+LibertyMP3/Info.plist
+*.ipa
+xcodebuild.log
+.DS_Store
