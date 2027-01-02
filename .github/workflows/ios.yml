@@ -1,0 +1,59 @@
+name: iOS build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  core-tests:
+    name: Swift core unit tests
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift version
+        run: swift --version
+      - name: Run core unit tests
+        working-directory: ios
+        run: swift test --parallel
+
+  ios-ipa:
+    name: Build unsigned IPA
+    needs: core-tests
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show Xcode version
+        run: xcodebuild -version
+      - name: Install XcodeGen
+        run: command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+      - name: Build unsigned iOS app
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild -project LibertyMP3.xcodeproj -scheme LibertyMP3 -configuration Release \
+            -sdk iphoneos -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tee xcodebuild.log | tail -n 80
+          APP="build/Build/Products/Release-iphoneos/LibertyMP3.app"
+          test -d "$APP"
+          file "$APP/LibertyMP3"
+          plutil -p "$APP/Info.plist" | head -n 30
+          rm -rf build/Payload && mkdir -p build/Payload
+          cp -R "$APP" build/Payload/
+          (cd build && zip -qry ../LibertyMP3-unsigned.ipa Payload)
+          ls -lh LibertyMP3-unsigned.ipa
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: LibertyMP3-unsigned-ipa
+          path: ios/LibertyMP3-unsigned.ipa
+          if-no-files-found: error
