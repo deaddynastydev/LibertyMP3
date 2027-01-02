@@ -1,0 +1,39 @@
+{
+  "name": "LibertyMP3",
+  "identifier": "com.deaddynastydev.libertymp3.source",
+  "subtitle": "Free legal music, radio and Sound Wave",
+  "description": "LibertyMP3 brings free and legal music from the Internet Archive to your iPhone and iPad: 24 curated categories, the animated Sound Wave with personal recommendations and third-party picks, search, favorites, offline downloads, radio-vibe.com internet radio, built-in sources (Zaycev.net, Hitmo.net, Hitmos.fm) and streaming services opened as their official web players. This source serves the unsigned LibertyMP3 IPA, which AltStore/SideStore/Sideloadly sign on device with your Apple ID.",
+  "iconURL": "https://deaddynastydev.github.io/LibertyMP3/icon-1024.png",
+  "website": "https://deaddynastydev.github.io/LibertyMP3/ios.html",
+  "tintColor": "#455CA8",
+  "featuredApps": [
+    "com.libertymp3.player"
+  ],
+  "apps": [
+    {
+      "name": "LibertyMP3",
+      "bundleIdentifier": "com.libertymp3.player",
+      "developerName": "deaddynastydev",
+      "subtitle": "Free music from the Internet Archive",
+      "localizedDescription": "Free and legal music streaming powered by the Internet Archive: 24 categories, an animated Sound Wave (35% third-party picks), search, favorites and offline downloads, radio-vibe.com radio, Zaycev.net / Hitmo.net / Hitmos.fm sources, streaming services as official web players, background playback with lock-screen controls, and search inputs that keep the caret and spaces while typing. No ads, no account, no subscription. You are personally responsible for how you use third-party sources and streaming services; LibertyMP3 does not host their music, bypass DRM or unlock paid features.",
+      "icon": "https://deaddynastydev.github.io/LibertyMP3/icon-1024.png",
+      "tintColor": "#455CA8",
+      "category": "music",
+      "versions": [
+        {
+          "version": "0.6.0",
+          "date": "2027-01-02T14:00:00Z",
+          "localizedDescription": "First iOS release: native SwiftUI app (iOS 16+) with Home, Sound Wave, Search (caret- and space-safe inputs), Library with offline downloads, Radio, Zaycev.net/Hitmo.net/Hitmos.fm, streaming services in an embedded web player, background audio, 4 languages and an update check. Unsigned IPA — AltStore/SideStore re-sign it on device with your Apple ID.",
+          "downloadURL": "https://github.com/deaddynastydev/LibertyMP3/releases/download/v0.6.0/LibertyMP3-v0.6.0-unsigned.ipa",
+          "size": 0,
+          "minOSVersion": "16.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    }
+  ],
+  "news": []
+}

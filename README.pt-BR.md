@@ -1,16 +1,17 @@
 # LibertyMP3
 
-**Streaming de música grátis e legal para Android, com o poder do Internet Archive.**
+**Streaming de música grátis e legal para Android e iOS, com o poder do Internet Archive.**
 
 **Idiomas:** [English](README.md) | [Русский](README.ru.md) | Português (Brasil) | [简体中文](README.zh-CN.md)
 
-**Versão:** 0.5.0
+**Versão:** 0.6.0
 
 > **Compatibilidade com Android:** o LibertyMP3 funciona no **Android 8.0 Oreo (API 26) ou superior**.
 > Compilado com `compileSdk 36` / `targetSdk 36` e testado no **Android 16 (API 36)**.
 > Suporta celulares, tablets e dobráveis, em retrato e paisagem.
+> **iOS 16+:** app nativo em SwiftUI distribuído como IPA sem assinatura para AltStore/SideStore. Adicione a fonte `https://deaddynastydev.github.io/LibertyMP3/altstore-source.json` ou siga o [guia do iOS](docs/IOS.md).
 
-[Baixar o APK mais recente](https://github.com/deaddynastydev/LibertyMP3/releases/latest) · [Página de compartilhamento](https://deaddynastydev.github.io/LibertyMP3/share/) · [Página do projeto](https://deaddynastydev.github.io/LibertyMP3/)
+[Baixar o APK mais recente](https://github.com/deaddynastydev/LibertyMP3/releases/latest) · [Página de compartilhamento](https://deaddynastydev.github.io/LibertyMP3/share/) · [Página do projeto](https://deaddynastydev.github.io/LibertyMP3/) · [IPA iOS (sem assinatura)](https://github.com/deaddynastydev/LibertyMP3/releases/latest) · [Instalação no iOS](docs/IOS.md)
 
 ---
 
@@ -32,6 +33,8 @@
 - **Atualizações do app pelo GitHub** — ao iniciar, o app verifica a versão mais recente no GitHub e oferece atualizar quando uma nova versão é publicada. O APK é baixado dentro do app com progresso, verificado pelo digest SHA-256 da versão e pelo certificado de assinatura do app e instalado pelo instalador do Android (com o fluxo da permissão “Instalar apps desconhecidos”). Configurações → “Atualizações do app” mostra a versão atual, qualquer atualização disponível e um botão manual “Verificar atualizações”.
 - **Onda sonora (antigo “Para você”)** — a aba de recomendações agora é a Onda sonora animada: cabeçalho em gradiente com onda sonora viva, um botão “Iniciar a onda”, a lista de fontes da onda e um contador de faixas de terceiros. A onda mistura o Internet Archive com Zaycev.net, Hitmo.net, Hitmos.fm e até três sites adicionados pelo usuário; pelo menos ~35% do fluxo de 30 faixas vem de fontes de terceiros, mantendo as escolhas pessoais no topo. Faixas externas tocam, podem ser favorited e baixadas como qualquer outra; curtidas e downloads reajustam a onda.
 - **Carregamento infinito da busca nas fontes integradas** — os resultados continuam carregando ao rolar até o site acabar: o Hitmo.net agora usa a ação de paginação Next.js do próprio site e carrega todas as páginas (por exemplo, todas as 300 faixas de “linkin park” em vez de parar em 60), o Zaycev.net percorre todo o resultado da API e o Hitmos.fm carrega todos os resultados que seu backend fornece.
+- **Campos de busca corrigidos em todos os painéis** — digitar na Busca do Archive, no Rádio, nas fontes integradas de terceiros (Zaycev.net, Hitmo.net, Hitmos.fm) e na busca interna dos serviços de streaming não reinicia mais o cursor nem perde espaços. Cada campo mantém o próprio estado de texto (cursor e composição do IME preservados) e a busca com debounce usa uma cópia sem espaços nas pontas, sem alterar o texto digitado; assim “rock fm” ou “linkin park” podem ser digitados em qualquer ritmo.
+- **App para iOS (SwiftUI, iOS 16+)** — port nativo com Início, Onda sonora animada, Busca, Biblioteca (favoritos + downloads offline), Rádio, fontes integradas de terceiros, serviços de streaming como players web oficiais em WKWebView, reprodução em segundo plano com controles na tela de bloqueio, Configurações (aparência, 4 idiomas, verificação de atualizações) e a mesma correção da busca. É distribuído como **IPA sem assinatura**, que AltStore/SideStore/Sideloadly assinam no aparelho com o seu Apple ID; a fonte AltStore é `docs/altstore-source.json`. Veja o [guia do iOS](docs/IOS.md).
 - **Rádio** — aba dedicada “Rádio” com radio-vibe.com: Populares, Avaliação, Gêneros e Países, busca de estações e carregamento contínuo das listas. Streams MP3 e HLS (`.m3u8`) tocam no player em segundo plano (inclui módulo HLS leve).
 - **6 temas** — Dispositivo (segue o modo claro/escuro do sistema e as cores do papel de parede / Material You no Android 12+), Claro, Escuro, Creme suave, Azul celeste, Azul espacial profundo.
 - **4 idiomas** — English, Русский, Português, 简体中文 + “Padrão do sistema”. O idioma pode ser alterado em Configurações e também aparece nas configurações de idioma por app do Android 13+.
@@ -73,20 +76,30 @@
 | ![Aviso de login para buscar no VK Music](screenshots/64_streaming_vk_login.png) | |
 | ![Onda sonora](screenshots/65_sound_wave.png) | ![Onda sonora com faixas de terceiros](screenshots/66_sound_wave_tracks.png) |
 | ![Onda sonora tocando uma faixa do Hitmo.net](screenshots/67_sound_wave_playing.png) | ![Busca do Hitmo.net carregada até o fim (300 faixas)](screenshots/68_hitmo_search_300.png) |
+| ![Busca mantém o espaço em "rock fm"](screenshots/69_search_rock_space_fm.png) | ![Busca de rádio "rock fm"](screenshots/70_radio_rock_fm.png) |
+| ![Busca do Hitmo.net "linkin park"](screenshots/71_hitmo_linkin_park.png) | ![Diálogo de busca do streaming "linkin park"](screenshots/72_streaming_search_space.png) |
 
 Mais capturas na pasta [`screenshots/`](screenshots).
 
 ## Instalação
 
-1. Abra o [GitHub Releases](https://github.com/deaddynastydev/LibertyMP3/releases/latest) e baixe `LibertyMP3-v0.5.0.apk`.
+1. Abra o [GitHub Releases](https://github.com/deaddynastydev/LibertyMP3/releases/latest) e baixe `LibertyMP3-v0.6.0.apk`.
 2. Permita a instalação de fontes desconhecidas no aparelho e instale o APK.
 3. Ou instale via ADB:
 
 ```bash
-adb install -r LibertyMP3-v0.5.0.apk
+adb install -r LibertyMP3-v0.6.0.apk
 ```
 
 Requisitos mínimos: **Android 8.0 (API 26)** e conexão com a internet para streaming e downloads.
+
+### iOS 16+ (IPA sem assinatura)
+
+1. Instale o **AltStore** (com AltServer) ou o **SideStore** e adicione a fonte `https://deaddynastydev.github.io/LibertyMP3/altstore-source.json`.
+2. Abra **LibertyMP3** na fonte e toque em **Get** — o AltStore/SideStore baixa `LibertyMP3-v0.6.0-unsigned.ipa` do GitHub Releases e assina com o seu Apple ID.
+3. Ou instale `LibertyMP3-v0.6.0-unsigned.ipa` manualmente com Sideloadly/AltStore, confie no certificado do Apple ID em Ajustes → Geral → VPN e Gerenciamento de Dispositivos e ative o Modo de Desenvolvedor se solicitado.
+
+Instruções completas, limitações e passos de compilação: [docs/IOS.md](docs/IOS.md).
 
 ## Como funciona o algoritmo de recomendação
 
@@ -137,6 +150,7 @@ O app não hospeda nem redistribui música: tudo é transmitido ou baixado diret
 - Media3 ExoPlayer / MediaSession / HLS (`media3-exoplayer-hls`) 1.11.2
 - OkHttp 4.12, Gson 2.11, Coil 2.7, Jsoup 1.18.3
 - `compileSdk = 36`, `targetSdk = 36`, `minSdk = 26`
+- iOS: SwiftUI (iOS 16+), AVFoundation / MediaPlayer (áudio em segundo plano, tela de bloqueio), WKWebView para serviços de streaming, pacote SwiftPM do núcleo `LibertyMP3Core`, XcodeGen (`ios/project.yml`), compilado no macOS via GitHub Actions (`.github/workflows/ios.yml`)
 
 ## Estrutura do projeto
 
@@ -172,6 +186,11 @@ app/src/main/java/com/libertymp3/player/
 └── ui/                         ViewModel, tema, componentes, telas
 docs/share/index.html           landing page de compartilhamento (GitHub Pages)
 screenshots/                    capturas de tela
+ios/LibertyMP3/                 native SwiftUI app (Core, Views, Resources: icon + en/ru/pt-BR/zh-Hans)
+ios/Tests/CoreTests.swift       SwiftPM unit tests for the shared core (parsers, recommender, sources)
+ios/project.yml                 XcodeGen spec (bundle com.libertymp3.player, iOS 16.0, 0.6.0 / build 8)
+docs/altstore-source.json       AltStore/SideStore source pointing at the release IPA
+docs/IOS.md, docs/ios.html      iOS installation, limitations and build guide
 ```
 
 ## Compilar do código-fonte
@@ -185,13 +204,21 @@ Requisitos: JDK 17+ (testado com Zulu JDK 21), Android SDK Platform 36, Build-To
 
 APK de debug: `app/build/outputs/apk/debug/app-debug.apk`.
 
-Testes unitários (55): parsing do archive.org, seleção MP3/Ogg/FLAC e filtro de arquivos privados, codificação de URL, ida e volta de links de compartilhamento, 6 testes do motor de recomendação (início a frio, bônus de artista/álbum, downloads acima de favoritos, limites de diversidade, sinais de histórico, exclusão de faixas conhecidas), 5 testes dos parsers Zaycev / Hitmo / Hitmos, 6 testes de coleções/artistas, cartões, limites de paginação, parsers do radio-vibe.com e extração de áudio de sites próprios, 6 testes do parser adaptativo de sites próprios (contêineres HTML, feeds iTunes, JSON-LD + data-tralbum, JSON RSC escapado, JSON API, classificação de URLs, estilos de paginação e durações), além de 10 testes de atualizações pelo GitHub (parsing/comparação de versões, seleção de APK e arquivo de checksum, formatos de digest, rejeição de rascunhos/pré-lançamentos e JSON inválido), além de 4 testes do catálogo de serviços de streaming (seleção do player web completo, seleção de User-Agent, modelos oficiais de URL de busca e codificação de consultas, tratamento de consulta vazia), além de 6 testes de parsing e paginação da busca Hitmo/Hitmos (descoberta do id Next-Action, corpo JSON da action, parsing da resposta RSC/paginação, deduplicação de título, capa opcional) e 4 testes das recomendações da Onda sonora (mix de terceiros no início a frio, álbum-placeholder da fonte, cota de terceiros na onda personalizada, neutralidade da afinidade de álbum).
+Testes unitários Android (55): parsing do archive.org, seleção MP3/Ogg/FLAC e filtro de arquivos privados, codificação de URL, ida e volta de links de compartilhamento, 6 testes do motor de recomendação (início a frio, bônus de artista/álbum, downloads acima de favoritos, limites de diversidade, sinais de histórico, exclusão de faixas conhecidas), 5 testes dos parsers Zaycev / Hitmo / Hitmos, 6 testes de coleções/artistas, cartões, limites de paginação, parsers do radio-vibe.com e extração de áudio de sites próprios, 6 testes do parser adaptativo de sites próprios (contêineres HTML, feeds iTunes, JSON-LD + data-tralbum, JSON RSC escapado, JSON API, classificação de URLs, estilos de paginação e durações), além de 10 testes de atualizações pelo GitHub (parsing/comparação de versões, seleção de APK e arquivo de checksum, formatos de digest, rejeição de rascunhos/pré-lançamentos e JSON inválido), além de 4 testes do catálogo de serviços de streaming (seleção do player web completo, seleção de User-Agent, modelos oficiais de URL de busca e codificação de consultas, tratamento de consulta vazia), além de 6 testes de parsing e paginação da busca Hitmo/Hitmos (descoberta do id Next-Action, corpo JSON da action, parsing da resposta RSC/paginação, deduplicação de título, capa opcional) e 4 testes das recomendações da Onda sonora (mix de terceiros no início a frio, álbum-placeholder da fonte, cota de terceiros na onda personalizada, neutralidade da afinidade de álbum). Port iOS: 18 testes unitários do núcleo Swift (`swift test` em `ios/`) cobrem o parser do Internet Archive, o catálogo de 24 categorias, o motor da Onda sonora (incluindo a cota de terceiros) e os parsers de Zaycev / Hitmo / Hitmos / radio-vibe; o app SwiftUI é compilado e empacotado no IPA sem assinatura pelo workflow `iOS build` do GitHub Actions (`.github/workflows/ios.yml`).
 
 ## Privacidade e permissões
 
 - Sem contas, análises ou anúncios; toda a personalização acontece localmente.
 - Permissões: `INTERNET`, `ACCESS_NETWORK_STATE` (streaming/downloads), `WAKE_LOCK` + `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_MEDIA_PLAYBACK` (reprodução em segundo plano), `POST_NOTIFICATIONS` (notificação de mídia no Android 13+), `REQUEST_INSTALL_PACKAGES` (atualizações do APK pelo app a partir do GitHub; cada instalação é confirmada pelo usuário no instalador do Android). O tráfego HTTP sem criptografia é permitido apenas para rádios antigas.
 - As requisições de rede vão para archive.org (música, metadados, capas), as fontes de terceiros que você abre (zaycev.net, music.hitmo.net, rus.hitmos.fm, radio-vibe.com), sites adicionados por você, GitHub Pages (página de compartilhamento), GitHub API (api.github.com — verificação de atualizações) e github.com (página da versão, download do APK), além dos sites dos serviços de streaming abertos na seção “Serviços de streaming” (music.yandex.ru, zvuk.com, music.apple.com, vk.com, music.youtube.com, open.spotify.com, deezer.com, soundcloud.com e seus CDNs).
+
+## Versão 0.6.0
+
+- **Correção da busca em todos os painéis:** a Busca do Archive, o Rádio, as fontes integradas de terceiros e o diálogo de busca dos serviços de streaming agora usam campos com estado próprio que preservam o cursor e a composição do IME ao digitar, e a busca com debounce não sobrescreve mais a consulta digitada com a versão sem espaços. Verificado em emulador Android 16: “rock” → pausa → espaço → pausa → “fm” continua “rock fm” na Busca, no Rádio e nas fontes de terceiros, e “linkin park” funciona na busca do Hitmo.net e na busca interna do SoundCloud.
+- **Port para iOS (SwiftUI, iOS 16+):** app nativo com Início (24 categorias do Internet Archive), Onda sonora (35% de faixas de terceiros de Zaycev.net, Hitmo.net e Hitmos.fm), Busca, Biblioteca (favoritos + downloads offline), Rádio (radio-vibe.com Popular/Genres/Rating/Countries/busca), fontes integradas de terceiros, serviços de streaming como players web oficiais em WKWebView com aviso obrigatório de responsabilidade, áudio em segundo plano com tela de bloqueio e controles remotos, Configurações (System/Light/Dark, 4 idiomas, verificação de atualizações no GitHub, aviso legal, sobre) e compartilhamento.
+- **Distribuição iOS:** `LibertyMP3-v0.6.0-unsigned.ipa` sem assinatura no GitHub Releases (compilado e testado pelo novo workflow `iOS build` no GitHub Actions com macOS: 18 testes unitários do núcleo Swift + `xcodebuild`), além da fonte AltStore/SideStore em `docs/altstore-source.json` e do guia de instalação/compilação em [docs/IOS.md](docs/IOS.md). AltStore/SideStore/Sideloadly assinam o IPA no aparelho com o Apple ID do usuário.
+- **Limitações do iOS:** o crawler de sites personalizados do Android (“Add site”) não faz parte da versão iOS; a reprodução depende dos formatos suportados pelo AVPlayer (MP3 é preferido ao analisar itens do archive); a interface iOS foi compilada e verificada estruturalmente na CI, mas não foi testada interativamente em um iPhone físico neste ambiente.
+- 4 novas capturas Android da correção de busca (69–72); os testes unitários Android continuam 55, todos passando.
 
 ## Versão 0.5.0
 

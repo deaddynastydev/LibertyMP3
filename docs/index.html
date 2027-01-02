@@ -4,43 +4,57 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#070b22">
-  <title>LibertyMP3 — free music streaming for Android</title>
+  <title>LibertyMP3 — free music streaming for Android and iOS</title>
   <style>
     :root { color-scheme: dark; }
     body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #e7ebff;
       background: radial-gradient(circle at 15% 10%, #1c2a78 0%, transparent 45%),
                   linear-gradient(160deg, #080c24 0%, #0b1238 55%, #040614 100%); }
-    .card { width: min(560px, 100%); padding: 32px 26px; border-radius: 30px; background: rgba(12, 18, 48, .78);
+    .card { width: min(620px, 100%); padding: 32px 26px; border-radius: 30px; background: rgba(12, 18, 48, .78);
       border: 1px solid rgba(165, 180, 252, .25); box-shadow: 0 24px 80px rgba(0, 0, 0, .45); }
     h1 { margin: 0 0 6px; font-size: 30px; }
+    h2 { font-size: 18px; margin: 22px 0 8px; }
     p { color: #b8c2f0; line-height: 1.55; margin: 10px 0; }
     .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
-    a { padding: 12px 18px; border-radius: 50px; text-decoration: none; font-weight: 650; }
+    a.btn { padding: 12px 18px; border-radius: 50px; text-decoration: none; font-weight: 650; }
     .p { background: #9aa8ff; color: #0a1035; }
     .g { background: rgba(255,255,255,.08); color: #e7ebff; border: 1px solid rgba(165,180,252,.25); }
     ul { color: #b8c2f0; line-height: 1.6; padding-left: 20px; }
+    code { background: rgba(255,255,255,.08); padding: 2px 6px; border-radius: 6px; color: #e7ebff; word-break: break-all; }
+    .ios a { color: #9aa8ff; }
   </style>
 </head>
 <body>
   <main class="card">
     <h1>LibertyMP3</h1>
-    <p>Free and legal music streaming for Android, powered by the Internet Archive. Offline downloads, an animated Sound Wave with personal recommendations from the Internet Archive and third-party sources, third-party sources with panels and infinite loading, custom music sites, internet radio, a streaming-services section with official web players, in-app GitHub updates, six themes and four languages (English, Русский, Português, 简体中文).</p>
-    <ul>
-      <li>Android 8.0+ (API 26+)</li>
-      <li>Version 0.5.0</li>
-      <li>Third-party sources Zaycev.net, Hitmo.net and Hitmos.fm: 7 panels, live loading beyond 25 tracks, blocking responsibility warning</li>
-      <li>Adaptive custom music sites to the right of built-in sources: same 7 panels (genres, charts, rated, collections, albums, artists, new releases), cards, search, infinite scroll; HTML/JSON-LD/embedded JSON/RSS + WebView fallback</li>
-      <li>Radio tab powered by radio-vibe.com: Popular, Genres, Rating, Countries, search, MP3 + HLS streams</li>
-      <li>Streaming services section: Yandex Music, Zvuk (SberZvuk), Apple Music, VK Music, YouTube Music, Spotify, Deezer and SoundCloud in an embedded browser, with a mandatory responsibility warning on every entry; VK Music and Yandex Music load their full desktop web player, every service has in-app search, playlists and pop-up navigation work</li>
-      <li>In-app updates from GitHub: launch check, update prompt, APK download with progress, SHA-256 + signing-certificate verification, Android package installer and manual check in Settings</li>
-      <li>Sound Wave: animated personal recommendations mixing the Internet Archive with Zaycev.net, Hitmo.net, Hitmos.fm and user-added sites (at least ~35% third-party picks)</li>
-      <li>Unlimited external search pagination: Hitmo.net loads every result page via the site's Next.js action (e.g. 300 tracks for “linkin park”), Zaycev.net pages through its API, Hitmos.fm loads every available result</li>
-    </ul>
+    <p>Free and legal music streaming for <strong>Android and iOS</strong>, powered by the Internet Archive. Offline downloads, an animated Sound Wave with personal recommendations from the Internet Archive and third-party sources, built-in third-party sources (Zaycev.net, Hitmo.net, Hitmos.fm), internet radio from radio-vibe.com, a streaming-services section with official web players, search fields that keep the caret and spaces while typing, in-app GitHub updates on Android, six themes and four languages (English, Русский, Português, 简体中文).</p>
     <div class="btns">
-      <a class="p" href="https://github.com/deaddynastydev/LibertyMP3/releases/latest">Download APK</a>
-      <a class="g" href="https://github.com/deaddynastydev/LibertyMP3">GitHub repository</a>
+      <a class="btn p" href="https://github.com/deaddynastydev/LibertyMP3/releases/latest">Download APK</a>
+      <a class="btn p" href="ios.html">LibertyMP3 for iOS</a>
+      <a class="btn g" href="https://github.com/deaddynastydev/LibertyMP3/releases/latest">Download IPA (unsigned)</a>
+      <a class="btn g" href="altstore-source.json">AltStore source</a>
+      <a class="btn g" href="https://github.com/deaddynastydev/LibertyMP3">GitHub repository</a>
     </div>
+
+    <h2>Android</h2>
+    <ul>
+      <li>Android 8.0+ (API 26+) · Version 0.6.0</li>
+      <li><strong>Search fix in every panel:</strong> Archive Search, Radio, built-in third-party sources and the streaming-services search dialog keep the raw typed text while results refresh, so the caret never jumps and spaces between words are never dropped</li>
+      <li>Third-party sources Zaycev.net, Hitmo.net and Hitmos.fm: charts and search, unlimited search pagination (Hitmo.net loads every result page, e.g. 300 tracks for “linkin park”)</li>
+      <li>Adaptive custom music sites on Android: same panels (genres, charts, rated, collections, albums, artists, new releases), cards, search, infinite scroll; HTML/JSON-LD/embedded JSON/RSS + WebView fallback</li>
+      <li>Radio tab powered by radio-vibe.com: Popular, Genres, Rating, Countries, search, MP3 + HLS streams</li>
+      <li>Streaming services section: Yandex Music, Zvuk (SberZvuk), Apple Music, VK Music, YouTube Music, Spotify, Deezer and SoundCloud as official web players in an embedded browser, with a mandatory responsibility warning on every entry and in-app search</li>
+      <li>In-app updates from GitHub: launch check, update prompt, APK download with progress, SHA-256 + signing-certificate verification and Android package installer</li>
+      <li>Sound Wave: animated personal recommendations mixing the Internet Archive with Zaycev.net, Hitmo.net, Hitmos.fm and user-added sites (at least ~35% third-party picks)</li>
+    </ul>
+
+    <h2>iOS</h2>
+    <ul class="ios">
+      <li>iOS 16+ · Version 0.6.0 · native SwiftUI app (unsigned IPA, re-signed on device by AltStore/SideStore/Sideloadly)</li>
+      <li>Home, Sound Wave, Search, Library (favorites + offline downloads), Radio, built-in third-party sources, streaming services in an embedded WKWebView, background audio with lock-screen controls, Settings (appearance, 4 languages, update check) and the same search-input fix</li>
+      <li>Add the AltStore/SideStore source: <code>https://deaddynastydev.github.io/LibertyMP3/altstore-source.json</code> — see the <a href="ios.html">iOS install page</a> and <a href="IOS.md">full iOS guide</a></li>
+    </ul>
   </main>
 </body>
 </html>

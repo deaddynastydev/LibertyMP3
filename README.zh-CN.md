@@ -1,16 +1,17 @@
 # LibertyMP3
 
-**基于 Internet Archive 的 Android 免费正版音乐流媒体应用。**
+**基于 Internet Archive 的 Android 与 iOS 免费正版音乐流媒体应用。**
 
 **语言：** [English](README.md) | [Русский](README.ru.md) | [Português (Brasil)](README.pt-BR.md) | 简体中文
 
-**版本：** 0.5.0
+**版本：** 0.6.0
 
 > **Android 兼容性：** LibertyMP3 支持 **Android 8.0 Oreo（API 26）及以上版本**。
 > 使用 `compileSdk 36` / `targetSdk 36` 构建，并已在 **Android 16（API 36）** 上测试。
 > 支持手机、平板和折叠屏，以及竖屏和横屏布局。
+> **iOS 16+：** 原生 SwiftUI 应用，以未签名 IPA 形式发布，供 AltStore/SideStore 重签名。请添加源 `https://deaddynastydev.github.io/LibertyMP3/altstore-source.json` 或参阅 [iOS 指南](docs/IOS.md)。
 
-[下载最新 APK](https://github.com/deaddynastydev/LibertyMP3/releases/latest) · [分享落地页](https://deaddynastydev.github.io/LibertyMP3/share/) · [项目主页](https://deaddynastydev.github.io/LibertyMP3/)
+[下载最新 APK](https://github.com/deaddynastydev/LibertyMP3/releases/latest) · [分享落地页](https://deaddynastydev.github.io/LibertyMP3/share/) · [项目主页](https://deaddynastydev.github.io/LibertyMP3/) · [iOS IPA（未签名）](https://github.com/deaddynastydev/LibertyMP3/releases/latest) · [iOS 安装指南](docs/IOS.md)
 
 ---
 
@@ -32,6 +33,8 @@
 - **从 GitHub 更新应用** — 启动时应用会检查 GitHub 最新版本，如有新版本则提示更新。APK 在应用内下载并显示进度，使用发布版的 SHA-256 摘要和应用签名证书进行校验，然后通过 Android 系统安装程序安装（包含必要的「安装未知应用」权限流程）。设置 →「应用更新」显示当前版本、可用更新以及手动「检查更新」按钮。
 - **声波（原「为你推荐」）** — 推荐标签页升级为动画「声波」：渐变头部配实时声波条、单一「开启声波」按钮、声波来源列表以及第三方曲目计数。声波将 Internet Archive 与 Zaycev.net、Hitmo.net、Hitmos.fm 以及最多三个用户添加的网站混合；30 首曲目的音乐流中至少约 35% 来自第三方来源，同时个人推荐仍排在最前。外部曲目可像其他曲目一样播放、收藏和下载；收藏或下载会重新调校声波。
 - **内置来源搜索无限加载** — 搜索结果会随滚动持续加载，直到网站没有更多曲目：Hitmo.net 现使用网站自身的 Next.js 分页操作并加载全部页面（例如搜索 “linkin park” 会加载全部 300 首，而不是停在 60 首），Zaycev.net 遍历 API 的全部页面，Hitmos.fm 则加载其后端提供的所有结果。
+- **修复所有搜索框的输入问题** — 在 Archive 搜索、电台、内置第三方来源（Zaycev.net、Hitmo.net、Hitmos.fm）以及流媒体服务的应用内搜索中输入时，光标不再被重置，单词间的空格也不再丢失。每个搜索框都维护自己的文本状态（保留光标与输入法组合状态），防抖请求使用去除首尾空白的副本，而原始输入文本保持不变，因此可以按任意速度输入 “rock fm” 或 “linkin park”。
+- **iOS 应用（SwiftUI，iOS 16+）** — 原生移植版，包含首页、动画声波、搜索、资料库（收藏 + 离线下载）、电台、内置第三方来源、在 WKWebView 中作为官方网页播放器打开的流媒体服务、带锁屏控制的背景播放、设置（外观、4 种语言、更新检查）以及同样的搜索输入修复。以**未签名 IPA** 形式发布，由 AltStore/SideStore/Sideloadly 在设备上使用你的 Apple ID 重签名；AltStore 源为 `docs/altstore-source.json`。详见 [iOS 指南](docs/IOS.md)。
 - **电台** — 由 radio-vibe.com 提供支持的独立「电台」标签页：热门、评分榜、曲风和国家/地区、电台搜索以及电台列表无限加载；MP3 与 HLS（`.m3u8`）流可在后台播放器中播放（内置轻量 HLS 模块）。
 - **6 套主题** — 跟随设备（跟随系统深浅色模式与壁纸取色，Android 12+ Material You）、浅色、深色、柔和奶油、蔚蓝晴空、深蓝太空。
 - **4 种语言** — English、Русский、Português、简体中文，以及「跟随系统」。可在设置中切换语言，并接入 Android 13+ 的系统按应用语言设置。
@@ -73,20 +76,30 @@
 | ![VK Music 搜索登录提示](screenshots/64_streaming_vk_login.png) | |
 | ![声波](screenshots/65_sound_wave.png) | ![包含第三方曲目的声波](screenshots/66_sound_wave_tracks.png) |
 | ![声波正在播放 Hitmo.net 曲目](screenshots/67_sound_wave_playing.png) | ![Hitmo.net 搜索加载到末尾（300 首）](screenshots/68_hitmo_search_300.png) |
+| ![搜索保留 "rock fm" 中的空格](screenshots/69_search_rock_space_fm.png) | ![电台搜索 "rock fm"](screenshots/70_radio_rock_fm.png) |
+| ![Hitmo.net 搜索 "linkin park"](screenshots/71_hitmo_linkin_park.png) | ![流媒体搜索对话框 "linkin park"](screenshots/72_streaming_search_space.png) |
 
 更多截图见 [`screenshots/`](screenshots) 文件夹。
 
 ## 安装
 
-1. 打开 [GitHub Releases](https://github.com/deaddynastydev/LibertyMP3/releases/latest)，下载 `LibertyMP3-v0.5.0.apk`。
+1. 打开 [GitHub Releases](https://github.com/deaddynastydev/LibertyMP3/releases/latest)，下载 `LibertyMP3-v0.6.0.apk`。
 2. 在设备上允许「安装未知来源应用」，然后安装 APK。
 3. 或通过 ADB 安装：
 
 ```bash
-adb install -r LibertyMP3-v0.5.0.apk
+adb install -r LibertyMP3-v0.6.0.apk
 ```
 
 最低要求：**Android 8.0（API 26）**，流媒体播放与下载需要网络连接。
+
+### iOS 16+（未签名 IPA）
+
+1. 安装 **AltStore**（配合 AltServer）或 **SideStore**，然后添加源 `https://deaddynastydev.github.io/LibertyMP3/altstore-source.json`。
+2. 在源中打开 **LibertyMP3** 并点击 **Get** — AltStore/SideStore 会从 GitHub Releases 下载 `LibertyMP3-v0.6.0-unsigned.ipa` 并使用你的 Apple ID 签名。
+3. 也可以使用 Sideloadly/AltStore 手动侧载 `LibertyMP3-v0.6.0-unsigned.ipa`，在「设置 → 通用 → VPN 与设备管理」中信任你的 Apple ID 证书，并按提示开启开发者模式。
+
+完整说明、限制与构建步骤：[docs/IOS.md](docs/IOS.md)。
 
 ## 推荐算法说明
 
@@ -137,6 +150,7 @@ adb install -r LibertyMP3-v0.5.0.apk
 - Media3 ExoPlayer / MediaSession / HLS (`media3-exoplayer-hls`) 1.11.2
 - OkHttp 4.12、Gson 2.11、Coil 2.7, Jsoup 1.18.3
 - `compileSdk = 36`、`targetSdk = 36`、`minSdk = 26`
+- iOS：SwiftUI（iOS 16+）、AVFoundation / MediaPlayer（后台音频、锁屏控制）、用于流媒体服务的 WKWebView、SwiftPM 核心包 `LibertyMP3Core`、XcodeGen（`ios/project.yml`），通过 GitHub Actions 在 macOS 上构建（`.github/workflows/ios.yml`）
 
 ## 项目结构
 
@@ -172,6 +186,11 @@ app/src/main/java/com/libertymp3/player/
 └── ui/                         ViewModel、主题、组件、页面
 docs/share/index.html           分享落地页（GitHub Pages）
 screenshots/                    应用截图
+ios/LibertyMP3/                 native SwiftUI app (Core, Views, Resources: icon + en/ru/pt-BR/zh-Hans)
+ios/Tests/CoreTests.swift       SwiftPM unit tests for the shared core (parsers, recommender, sources)
+ios/project.yml                 XcodeGen spec (bundle com.libertymp3.player, iOS 16.0, 0.6.0 / build 8)
+docs/altstore-source.json       AltStore/SideStore source pointing at the release IPA
+docs/IOS.md, docs/ios.html      iOS installation, limitations and build guide
 ```
 
 ## 从源码构建
@@ -185,13 +204,21 @@ screenshots/                    应用截图
 
 Debug APK：`app/build/outputs/apk/debug/app-debug.apk`。
 
-单元测试（55 项）：archive.org 解析、MP3/Ogg/FLAC 选择与私有文件过滤、URL 编码、分享链接往返、6 项推荐引擎测试（冷启动、艺人/专辑加权、下载优于收藏、多样性上限、历史信号、排除已知曲目）、5 项 Zaycev / Hitmo / Hitmos 解析测试、6 项歌单/歌手、卡片、分页上限、radio-vibe.com 解析和自定义网站提取测试、6 项自适应自定义网站解析测试（HTML 容器、iTunes 订阅源、JSON-LD + data-tralbum、转义 RSC JSON、JSON API、URL 分类、分页样式与时长），以及 10 项 GitHub 更新测试（版本解析/比较、APK/校验文件选择、发布摘要格式、拒绝草稿/预发布版本以及格式错误的 JSON），以及 4 项流媒体服务目录测试（完整网页播放器选择、User-Agent 选择、官方搜索 URL 模板与查询编码、空查询处理），以及 6 项 Hitmo/Hitmos 搜索解析与分页测试（Next-Action id 发现、操作 JSON 请求体、RSC 响应/分页解析、标题去重、可选封面）和 4 项声波推荐测试（冷启动第三方混合、来源占位专辑、个性化第三方占比、专辑相似度中立）。
+Android 单元测试（55 项）：archive.org 解析、MP3/Ogg/FLAC 选择与私有文件过滤、URL 编码、分享链接往返、6 项推荐引擎测试（冷启动、艺人/专辑加权、下载优于收藏、多样性上限、历史信号、排除已知曲目）、5 项 Zaycev / Hitmo / Hitmos 解析测试、6 项歌单/歌手、卡片、分页上限、radio-vibe.com 解析和自定义网站提取测试、6 项自适应自定义网站解析测试（HTML 容器、iTunes 订阅源、JSON-LD + data-tralbum、转义 RSC JSON、JSON API、URL 分类、分页样式与时长），以及 10 项 GitHub 更新测试（版本解析/比较、APK/校验文件选择、发布摘要格式、拒绝草稿/预发布版本以及格式错误的 JSON），以及 4 项流媒体服务目录测试（完整网页播放器选择、User-Agent 选择、官方搜索 URL 模板与查询编码、空查询处理），以及 6 项 Hitmo/Hitmos 搜索解析与分页测试（Next-Action id 发现、操作 JSON 请求体、RSC 响应/分页解析、标题去重、可选封面）和 4 项声波推荐测试（冷启动第三方混合、来源占位专辑、个性化第三方占比、专辑相似度中立）。 iOS 移植版：18 项 Swift 核心单元测试（在 `ios/` 中运行 `swift test`）覆盖 Internet Archive 解析器、24 个分类的目录、声波推荐引擎（含第三方占比）以及 Zaycev / Hitmo / Hitmos / radio-vibe 解析器；SwiftUI 应用由 GitHub Actions 的「iOS build」工作流（`.github/workflows/ios.yml`）编译并打包为未签名 IPA。
 
 ## 隐私与权限
 
 - 无账号、无统计、无广告；所有个性化均在本地完成。
 - 权限：`INTERNET`、`ACCESS_NETWORK_STATE`（流媒体/下载）、`WAKE_LOCK` + `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_MEDIA_PLAYBACK`（后台播放）、`POST_NOTIFICATIONS`（Android 13+ 媒体通知）、`REQUEST_INSTALL_PACKAGES`（从 GitHub 在应用内更新 APK；每次安装都由用户在 Android 系统安装程序中确认）。仅允许明文 HTTP 流量，以便播放旧式网络电台流。
 - 网络请求会访问 archive.org（音乐、元数据、封面）、您打开的第三方来源（zaycev.net、music.hitmo.net、rus.hitmos.fm、radio-vibe.com）、您添加的网站、GitHub Pages（分享落地页）、GitHub API（api.github.com — 检查更新）以及 github.com（发布页面、下载 APK），以及在「流媒体服务」栏目中打开的服务网站（music.yandex.ru、zvuk.com、music.apple.com、vk.com、music.youtube.com、open.spotify.com、deezer.com、soundcloud.com 及其 CDN）。
+
+## 版本 0.6.0
+
+- **全面修复搜索框：** Archive 搜索、电台、内置第三方来源和流媒体服务搜索对话框现在使用有状态搜索框，在输入时保留光标和输入法组合状态，防抖搜索也不再使用去除首尾空白的副本覆盖原始查询。已在 Android 16 模拟器上验证：「rock」→ 等待 → 空格 → 等待 →「fm」在搜索、电台和第三方来源中均保持为「rock fm」，「linkin park」在 Hitmo.net 搜索和 SoundCloud 应用内搜索中也可正常输入。
+- **iOS 移植版（SwiftUI，iOS 16+）：** 原生应用，包含首页（24 个 Internet Archive 分类）、声波（35% 曲目来自 Zaycev.net、Hitmo.net 和 Hitmos.fm）、搜索、资料库（收藏 + 离线下载）、电台（radio-vibe.com 的热门/流派/评分/国家/搜索）、内置第三方来源、在 WKWebView 中作为官方网页播放器打开并带责任提示的流媒体服务、带锁屏控制和远程控制的后台音频、设置（跟随系统/浅色/深色、4 种语言、GitHub 更新检查、免责声明、关于）以及分享链接。
+- **iOS 分发：** GitHub Releases 提供未签名的 `LibertyMP3-v0.6.0-unsigned.ipa`（由新增的 GitHub Actions「iOS build」工作流在 macOS 上构建和测试：18 项 Swift 核心单元测试 + `xcodebuild`），并在 `docs/altstore-source.json` 提供 AltStore/SideStore 源，在 [docs/IOS.md](docs/IOS.md) 提供安装和构建指南。AltStore/SideStore/Sideloadly 会在设备上使用用户的 Apple ID 为 IPA 签名。
+- **iOS 限制：** Android 版的自定义网站爬虫（「添加网站」）未包含在 iOS 版本中；音频播放依赖 AVPlayer 支持的格式（解析 archive 条目时优先选择 MP3）；iOS 界面已在 CI 中完成编译和结构检查，但在本环境中未在真机 iPhone 上进行交互测试。
+- 新增 4 张 Android 搜索修复截图（69–72）；Android 单元测试仍为 55 项，全部通过。
 
 ## 版本 0.5.0
 
