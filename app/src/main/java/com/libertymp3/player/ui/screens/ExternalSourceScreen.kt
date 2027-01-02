@@ -25,11 +25,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Refresh
@@ -43,8 +40,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -62,11 +57,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -82,6 +75,7 @@ import com.libertymp3.player.ui.PlayerUiState
 import com.libertymp3.player.ui.components.EmptyState
 import com.libertymp3.player.ui.components.ErrorState
 import com.libertymp3.player.ui.components.HarmoniaChip
+import com.libertymp3.player.ui.components.HarmoniaSearchField
 import com.libertymp3.player.ui.components.LoadingState
 import com.libertymp3.player.ui.components.TrackCard
 import com.libertymp3.player.ui.theme.LocalHarmoniaStyle
@@ -114,7 +108,6 @@ fun ExternalSourceScreen(
     if (source == null && custom == null) return
     val colors = MaterialTheme.colorScheme
     val style = LocalHarmoniaStyle.current
-    val focusManager = LocalFocusManager.current
     val panel = state.panel ?: source?.defaultPanel ?: ExternalPanel.TOP_CHARTS
     val sourceName = custom?.name ?: source!!.displayName
     var confirmDelete by remember { mutableStateOf(false) }
@@ -226,44 +219,16 @@ fun ExternalSourceScreen(
             }
         }
         Spacer(Modifier.height(10.dp))
-        OutlinedTextField(
-            value = state.query,
-            onValueChange = onQueryChange,
+        HarmoniaSearchField(
+            query = state.query,
+            onQueryChange = onQueryChange,
+            placeholder = if (custom != null) {
+                stringResource(R.string.custom_search_hint, custom.name)
+            } else {
+                stringResource(R.string.external_search_hint, sourceName)
+            },
+            onSearch = onSubmitSearch,
             modifier = Modifier.fillMaxWidth(),
-            placeholder = {
-                Text(
-                    if (custom != null) {
-                        stringResource(R.string.custom_search_hint, custom.name)
-                    } else {
-                        stringResource(R.string.external_search_hint, sourceName)
-                    }
-                )
-            },
-            leadingIcon = {
-                Icon(Icons.Rounded.Search, contentDescription = null)
-            },
-            trailingIcon = {
-                if (state.query.isNotEmpty()) {
-                    IconButton(onClick = { onQueryChange("") }) {
-                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.clear_search))
-                    }
-                }
-            },
-            singleLine = true,
-            shape = RoundedCornerShape(20.dp),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(
-                onSearch = {
-                    focusManager.clearFocus()
-                    onSubmitSearch()
-                }
-            ),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = colors.surfaceContainer.copy(alpha = style.cardAlpha),
-                unfocusedContainerColor = colors.surfaceContainer.copy(alpha = style.cardAlpha),
-                focusedBorderColor = colors.primary,
-                unfocusedBorderColor = style.cardBorder ?: colors.outlineVariant,
-            ),
         )
         Spacer(Modifier.height(8.dp))
         // Panel selector: Genres / Top charts / Rated / Collections / Albums / Artists / New

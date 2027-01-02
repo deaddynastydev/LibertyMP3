@@ -81,6 +81,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -1124,15 +1125,15 @@ private fun StreamingSearchDialog(
     onDismiss: () -> Unit,
     onSearch: (String) -> Unit,
 ) {
-    var query by rememberSaveable(service.key) { mutableStateOf("") }
+    var query by remember(service.key) { mutableStateOf(TextFieldValue("")) }
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     val colors = MaterialTheme.colorScheme
 
     fun submit() {
-        if (query.isNotBlank()) {
+        if (query.text.isNotBlank()) {
             focusManager.clearFocus()
-            onSearch(query)
+            onSearch(query.text)
         }
     }
 
@@ -1175,7 +1176,7 @@ private fun StreamingSearchDialog(
         confirmButton = {
             Button(
                 onClick = { submit() },
-                enabled = query.isNotBlank(),
+                enabled = query.text.isNotBlank(),
             ) {
                 Text(stringResource(R.string.streaming_search_action))
             }

@@ -25,7 +25,7 @@
           "date": "2027-01-02T14:00:00Z",
           "localizedDescription": "First iOS release: native SwiftUI app (iOS 16+) with Home, Sound Wave, Search (caret- and space-safe inputs), Library with offline downloads, Radio, Zaycev.net/Hitmo.net/Hitmos.fm, streaming services in an embedded web player, background audio, 4 languages and an update check. Unsigned IPA — AltStore/SideStore re-sign it on device with your Apple ID.",
           "downloadURL": "https://github.com/deaddynastydev/LibertyMP3/releases/download/v0.6.0/LibertyMP3-v0.6.0-unsigned.ipa",
-          "size": 0,
+          "size": 1101457,
           "minOSVersion": "16.0"
         }
       ],

@@ -13,17 +13,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -31,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.libertymp3.player.R
@@ -42,9 +33,9 @@ import com.libertymp3.player.ui.SearchUiState
 import com.libertymp3.player.ui.components.EmptyState
 import com.libertymp3.player.ui.components.ErrorState
 import com.libertymp3.player.ui.components.HarmoniaChip
+import com.libertymp3.player.ui.components.HarmoniaSearchField
 import com.libertymp3.player.ui.components.LoadingState
 import com.libertymp3.player.ui.components.TrackCard
-import com.libertymp3.player.ui.theme.LocalHarmoniaStyle
 
 private val searchSuggestions = listOf(
     "jazz", "electronic", "classical", "ambient", "rock", "blues", "folk", "piano", "hip-hop", "live",
@@ -66,7 +57,6 @@ fun SearchScreen(
     onDownloadClick: (Track) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val style = LocalHarmoniaStyle.current
     val colors = MaterialTheme.colorScheme
     val focusManager = LocalFocusManager.current
 
@@ -82,39 +72,12 @@ fun SearchScreen(
             color = colors.onBackground,
         )
         Spacer(Modifier.height(12.dp))
-        OutlinedTextField(
-            value = search.query,
-            onValueChange = onQueryChange,
+        HarmoniaSearchField(
+            query = search.query,
+            onQueryChange = onQueryChange,
+            placeholder = stringResource(R.string.search_hint),
+            onSearch = onSubmit,
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text(stringResource(R.string.search_hint)) },
-            leadingIcon = {
-                Icon(Icons.Rounded.Search, contentDescription = null)
-            },
-            trailingIcon = {
-                if (search.query.isNotEmpty()) {
-                    IconButton(onClick = { onQueryChange("") }) {
-                        Icon(
-                            imageVector = Icons.Rounded.Close,
-                            contentDescription = stringResource(R.string.clear_search),
-                        )
-                    }
-                }
-            },
-            singleLine = true,
-            shape = RoundedCornerShape(20.dp),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(
-                onSearch = {
-                    focusManager.clearFocus()
-                    onSubmit()
-                }
-            ),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = colors.surfaceContainer.copy(alpha = style.cardAlpha),
-                unfocusedContainerColor = colors.surfaceContainer.copy(alpha = style.cardAlpha),
-                focusedBorderColor = colors.primary,
-                unfocusedBorderColor = style.cardBorder ?: colors.outlineVariant,
-            ),
         )
         Spacer(Modifier.height(12.dp))
 

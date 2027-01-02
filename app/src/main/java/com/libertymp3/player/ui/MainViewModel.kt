@@ -406,7 +406,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         searchJob?.cancel()
         val trimmed = query.trim()
         if (trimmed.isEmpty()) {
-            _search.value = SearchUiState()
+            // Keep the raw text (including spaces) so the input is never rewritten under the
+            // cursor; only the search results are reset.
+            _search.update {
+                it.copy(tracks = emptyList(), isLoading = false, hasSearched = false, error = null)
+            }
             return
         }
         if (trimmed.length < 2) {
@@ -804,7 +808,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         externalSearchJob?.cancel()
         val trimmed = query.trim()
         if (trimmed.isEmpty()) {
-            externalBackToPanel()
+            // Only an actually empty field returns to the panel. Whitespace-only input is kept
+            // verbatim so typing spaces (or replacing the whole query) never moves the caret.
+            if (query.isEmpty()) externalBackToPanel()
             return
         }
         if (trimmed.length < 2) return
@@ -828,23 +834,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun startExternalSearch(query: String) {
         externalJob?.cancel()
-        val state = _external.value
-        val custom = state.customSource
-        _external.value = if (custom != null) {
-            ExternalUiState(
-                customSource = custom,
-                panel = state.panel,
+        // Preserve the raw text in `query` (it may end with a space the user has just typed);
+        // only `activeQuery`, which is sent to the site, uses the trimmed value.
+        _external.update { state ->
+            state.copy(
                 activeQuery = query,
-                query = query,
+                detailRef = null,
+                detailTitle = null,
+                tracks = emptyList(),
+                cards = emptyList(),
                 isLoading = true,
-            )
-        } else {
-            ExternalUiState(
-                source = state.source,
-                panel = state.panel,
-                activeQuery = query,
-                query = query,
-                isLoading = true,
+                isLoadingMore = false,
+                error = null,
+                hasMore = false,
+                nextPage = 2,
+                customUseWeb = false,
+                customFinalUrl = null,
             )
         }
         loadExternalPage(page = 1, append = false)
@@ -1039,7 +1044,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         radioSearchJob?.cancel()
         val trimmed = query.trim()
         if (trimmed.isEmpty()) {
-            if (_radio.value.activeQuery != null) radioBackToPanel()
+            // Preserve raw whitespace while typing; only an empty field resets an active search.
+            if (query.isEmpty() && _radio.value.activeQuery != null) radioBackToPanel()
             return
         }
         if (trimmed.length < 2) return
@@ -1061,10 +1067,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun startRadioSearch(query: String) {
         radioJob?.cancel()
+        // Keep `query` exactly as typed (including trailing spaces); `activeQuery` is the
+        // trimmed term sent to radio-vibe.com.
         _radio.update {
             it.copy(
                 activeQuery = query,
-                query = query,
                 detailRef = null,
                 detailTitle = null,
                 tracks = emptyList(),
