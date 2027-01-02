@@ -85,13 +85,13 @@ struct SettingsView: View {
     private var languageSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             sectionTitle(L("settings_language"), subtitle: L("settings_language_sub"), icon: "globe")
-            ForEach(LanguageStore.options, id: \.code) { option in
-                Button(action: { language.code = option.code }) {
+            ForEach(LanguageStore.options) { option in
+                Button(action: { language.code = option.id }) {
                     HStack(spacing: 10) {
-                        Image(systemName: language.code == option.code ? "largecircle.fill.circle" : "circle")
-                            .foregroundColor(language.code == option.code ? .harmoniaPrimary : .secondary)
+                        Image(systemName: language.code == option.id ? "largecircle.fill.circle" : "circle")
+                            .foregroundColor(language.code == option.id ? .harmoniaPrimary : .secondary)
                         Text(L(option.labelKey))
-                            .font(.body.weight(language.code == option.code ? .semibold : .regular))
+                            .font(.body.weight(language.code == option.id ? .semibold : .regular))
                             .foregroundColor(.primary)
                         Spacer()
                     }
@@ -99,7 +99,7 @@ struct SettingsView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                if option.code != LanguageStore.options.last?.code {
+                if option.id != LanguageStore.options.last?.id {
                     Divider().opacity(0.5)
                 }
             }

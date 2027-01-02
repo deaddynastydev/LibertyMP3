@@ -38,7 +38,7 @@ struct SearchView: View {
                     )
                 } else {
                     HStack {
-                        Text(model.searchActiveQuery ?? "")
+                        Text(model.searchActiveQuery)
                             .font(.caption)
                             .foregroundColor(.secondary)
                             .lineLimit(1)

@@ -184,7 +184,6 @@ private struct WaveBanner: View {
                     )
                 )
             AnimatedWaveformView()
-                .stroke(Color.white.opacity(0.35), lineWidth: 2)
                 .frame(height: 110)
                 .offset(y: 34)
                 .clipped()
@@ -254,6 +253,7 @@ private struct AnimatedWaveformView: View {
 
     var body: some View {
         AnimatedWaveform(phase: phase)
+            .stroke(Color.white.opacity(0.35), lineWidth: 2)
             .onAppear {
                 withAnimation(.linear(duration: 5).repeatForever(autoreverses: false)) {
                     phase = .pi * 2

@@ -58,15 +58,20 @@ extension View {
 
 /// In-app language selection. Mirrors the Android language options: system, English,
 /// Russian, Portuguese (Brazil) and Simplified Chinese.
+struct LanguageOption: Identifiable, Equatable {
+    let id: String
+    let labelKey: String
+}
+
 final class LanguageStore: ObservableObject {
     static let shared = LanguageStore()
 
-    static let options: [(code: String, labelKey: String)] = [
-        ("system", "language_system"),
-        ("en", "language_english"),
-        ("ru", "language_russian"),
-        ("pt-BR", "language_portuguese"),
-        ("zh-Hans", "language_chinese")
+    static let options: [LanguageOption] = [
+        LanguageOption(id: "system", labelKey: "language_system"),
+        LanguageOption(id: "en", labelKey: "language_english"),
+        LanguageOption(id: "ru", labelKey: "language_russian"),
+        LanguageOption(id: "pt-BR", labelKey: "language_portuguese"),
+        LanguageOption(id: "zh-Hans", labelKey: "language_chinese")
     ]
 
     @Published var code: String {

@@ -70,8 +70,8 @@ final class AppModel: ObservableObject {
     @Published var searchHasSearched = false
     @Published var searchError: String?
     @Published var searchHasMore = false
+    @Published var searchActiveQuery = ""
     private var searchQuery = ""
-    private var searchActiveQuery = ""
     private var searchPage = 1
     private var searchTask: Task<Void, Never>?
 
@@ -156,7 +156,7 @@ final class AppModel: ObservableObject {
         // Views that observe AppModel (track rows, mini player slot, etc.) need to refresh when
         // the active track or play state changes, but not on every playback position tick.
         Publishers.CombineLatest(player.$currentTrack, player.$isPlaying)
-            .sink { [weak self] _, _ in
+            .sink { [weak self] _ in
                 self?.objectWillChange.send()
             }
             .store(in: &cancellables)
@@ -494,9 +494,8 @@ final class AppModel: ObservableObject {
 
     private func safeFileName(_ value: String) -> String {
         let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_")
-        let mapped = value.unicodeScalars.map { allowed.contains($0) ? Character($0) : "_" }
-        let result = String(mapped)
-        return result.isEmpty ? UUID().uuidString : String(result.prefix(120))
+        let mapped = value.unicodeScalars.map { allowed.contains($0) ? String($0) : "_" }.joined()
+        return mapped.isEmpty ? UUID().uuidString : String(mapped.prefix(120))
     }
 
     private func loadStoredLibrary() {

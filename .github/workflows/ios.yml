@@ -34,23 +34,50 @@ jobs:
         run: command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
       - name: Generate Xcode project
         working-directory: ios
-        run: xcodegen generate
+        run: |
+          xcodegen generate
+          echo "--- Localizable.strings in project ---"
+          grep -c "Localizable.strings" LibertyMP3.xcodeproj/project.pbxproj || true
+          echo "--- Info.plist ---"
+          plutil -p LibertyMP3/Info.plist | head -n 25
       - name: Build unsigned iOS app
         working-directory: ios
         run: |
           set -o pipefail
-          xcodebuild -project LibertyMP3.xcodeproj -scheme LibertyMP3 -configuration Release \
+          if ! xcodebuild -project LibertyMP3.xcodeproj -scheme LibertyMP3 -configuration Release \
             -sdk iphoneos -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            build | tee xcodebuild.log | tail -n 80
+            build > xcodebuild.log 2>&1; then
+            echo "=== BUILD ERRORS ==="
+            grep -n "error:" xcodebuild.log | head -n 100 || true
+            echo "=== BUILD LOG TAIL ==="
+            tail -n 30 xcodebuild.log
+            exit 1
+          fi
+          echo "=== BUILD WARNINGS (first 30) ==="
+          grep -n "warning:" xcodebuild.log | head -n 30 || true
+          tail -n 8 xcodebuild.log
           APP="build/Build/Products/Release-iphoneos/LibertyMP3.app"
           test -d "$APP"
           file "$APP/LibertyMP3"
-          plutil -p "$APP/Info.plist" | head -n 30
+          echo "--- App bundle contents ---"
+          ls -la "$APP" | head -n 40
+          echo "--- Info.plist of built app ---"
+          plutil -p "$APP/Info.plist" | head -n 40
+          echo "--- Localizations in bundle ---"
+          ls -d "$APP"/*.lproj || true
           rm -rf build/Payload && mkdir -p build/Payload
           cp -R "$APP" build/Payload/
           (cd build && zip -qry ../LibertyMP3-unsigned.ipa Payload)
-          ls -lh LibertyMP3-unsigned.ipa
+          ls -l LibertyMP3-unsigned.ipa
+          shasum -a 256 LibertyMP3-unsigned.ipa
+      - name: Upload xcodebuild log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-log
+          path: ios/xcodebuild.log
+          if-no-files-found: ignore
       - name: Upload unsigned IPA
         uses: actions/upload-artifact@v4
         with:
