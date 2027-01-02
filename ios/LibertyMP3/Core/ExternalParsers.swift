@@ -299,10 +299,17 @@ public enum ThirdPartyParsers {
     }
 
     public static func parseHitmoSearchActionResponse(text: String, limit: Int = 100) -> HitmoSearchActionPage? {
-        guard let line = text.components(separatedBy: .newlines).first(where: { $0.hasPrefix("1:") }),
-              let root = jsonObject(String(line.dropFirst(2))) as? [String: Any],
-              let items = root["items"] as? [[String: Any]]
-        else { return nil }
+        let lines = text.components(separatedBy: .newlines)
+        guard let start = lines.firstIndex(where: { $0.hasPrefix("1:") }) else { return nil }
+        let head = String(lines[start].dropFirst(2))
+        // Real RSC payloads keep the record on one line; tolerate pretty-printed payloads by
+        // falling back to the remaining text when the single line is not complete JSON.
+        var root = jsonObject(head) as? [String: Any]
+        if root == nil {
+            let joined = ([head] + Array(lines[(start + 1)...])).joined(separator: "\n")
+            root = jsonObject(joined) as? [String: Any]
+        }
+        guard let root = root, let items = root["items"] as? [[String: Any]] else { return nil }
         var tracks: [Track] = []
         for obj in items {
             guard let track = hitmoActionTrack(obj) else { continue }

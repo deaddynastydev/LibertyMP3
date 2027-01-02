@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b22">
+  <title>LibertyMP3 for iOS — install with AltStore / SideStore</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #e7ebff;
+      background: radial-gradient(circle at 15% 10%, #1c2a78 0%, transparent 45%),
+                  linear-gradient(160deg, #080c24 0%, #0b1238 55%, #040614 100%); }
+    .card { width: min(640px, 100%); padding: 32px 26px; border-radius: 30px; background: rgba(12, 18, 48, .78);
+      border: 1px solid rgba(165, 180, 252, .25); box-shadow: 0 24px 80px rgba(0, 0, 0, .45); }
+    h1 { margin: 0 0 6px; font-size: 30px; }
+    h2 { font-size: 19px; margin: 24px 0 8px; }
+    p, li { color: #b8c2f0; line-height: 1.55; }
+    code { background: rgba(255,255,255,.08); padding: 2px 6px; border-radius: 6px; color: #e7ebff; word-break: break-all; }
+    .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    a.btn { padding: 12px 18px; border-radius: 50px; text-decoration: none; font-weight: 650; }
+    .p { background: #9aa8ff; color: #0a1035; }
+    .g { background: rgba(255,255,255,.08); color: #e7ebff; border: 1px solid rgba(165,180,252,.25); }
+    ol { padding-left: 20px; }
+    .note { font-size: 14px; color: #9aa5d6; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>LibertyMP3 for iOS</h1>
+    <p>Native SwiftUI music app for <strong>iOS 16+</strong>: free music from the Internet Archive, the animated Sound Wave, search, favorites and offline downloads, radio-vibe.com radio, Zaycev.net / Hitmo.net / Hitmos.fm sources, streaming services as official web players, and four languages. Search inputs keep your caret and spaces while typing.</p>
+    <div class="btns">
+      <a class="btn p" href="https://github.com/deaddynastydev/LibertyMP3/releases/latest">Download unsigned IPA</a>
+      <a class="btn g" href="altstore-source.json">AltStore source JSON</a>
+      <a class="btn g" href="IOS.md">Full iOS guide</a>
+    </div>
+
+    <h2>Install with AltStore or SideStore (recommended)</h2>
+    <ol>
+      <li>Install <strong>AltStore</strong> (with AltServer on a PC/Mac) or <strong>SideStore</strong> on your iPhone or iPad.</li>
+      <li>Add this source URL in <strong>My Apps → +</strong> (AltStore) or <strong>Sources → +</strong> (SideStore):
+        <br><code>https://deaddynastydev.github.io/LibertyMP3/altstore-source.json</code></li>
+      <li>Open <strong>LibertyMP3</strong> in the source and tap <strong>Get</strong>. AltStore/SideStore downloads the unsigned IPA from GitHub Releases and signs it on the device with your Apple ID.</li>
+      <li>Keep AltServer running (AltStore) or use SideStore's WireGuard pairing so the app is refreshed before the 7-day free provisioning expires.</li>
+    </ol>
+
+    <h2>Manual sideload</h2>
+    <p>Download <code>LibertyMP3-v0.6.0-unsigned.ipa</code> and <code>LibertyMP3-v0.6.0-unsigned.ipa.sha256</code> from the <a href="https://github.com/deaddynastydev/LibertyMP3/releases/tag/v0.6.0" style="color:#9aa8ff">v0.6.0 release</a>, install it with Sideloadly or AltStore, then trust your Apple ID certificate in <strong>Settings → General → VPN &amp; Device Management</strong> and enable <strong>Developer Mode</strong> if iOS asks for it.</p>
+    <p class="note">The IPA is unsigned on purpose: LibertyMP3 does not ship DRM or paid-content bypasses; streaming services open only as their official web players. On iOS the Android custom-site crawler ("Add site") is not included.</p>
+  </main>
+</body>
+</html>
